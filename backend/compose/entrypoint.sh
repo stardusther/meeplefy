@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Wait for the database to be ready before running the Django migrations
+# Wait for the database to be ready before running Django
 echo "Waiting for MariaDB..."
 
 while ! nc -z $DATABASE_HOST 3306; do
