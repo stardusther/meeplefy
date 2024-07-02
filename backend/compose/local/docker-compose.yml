@@ -1,0 +1,33 @@
+version: '1'
+
+services:
+
+  mariadb:
+    image: mariadb:latest
+    environment:
+      MYSQL_DATABASE: meeplefy-db
+      MYSQL_USER: meeplefy
+      MYSQL_PASSWORD: meeplefy
+      MYSQL_ROOT_PASSWORD: meeplefy
+    volumes:
+        - mariadb_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ../..
+      dockerfile: compose/local/Dockerfile
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ../../src:/app
+    ports:
+        - "8000:8000"
+    depends_on:
+        - mariadb
+    environment:
+      - DATABASE_NAME=meeplefy-db
+      - DATABASE_USER=meeplefy
+      - DATABASE_PASSWORD=meeplefy
+      - DATABASE_HOST=mariadb
+
+volumes:
+  mariadb_data:
