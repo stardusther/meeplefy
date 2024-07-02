@@ -2,10 +2,12 @@ FROM python:3.11.1
 
 ENV PYTHONUNBUFFERED=1
 
+# Install Debian packages
 RUN apt update && apt install -y \
     gettext \
     netcat
 
+# Set the workdir
 WORKDIR /app
 
 # Copy requirements.txt
@@ -17,10 +19,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the app in the container
 COPY ../../src /app/
 
-# Copiar el script de entrypoint
+# Copy the entrypoint
 COPY ../../compose/entrypoint.sh /entrypoint.sh
 
-# Asegurarse de que el script de entrypoint tenga permisos de ejecución
+# Give the entrypoint execution permissions
 RUN chmod +x /entrypoint.sh
 
 # Expose django port
@@ -29,5 +31,5 @@ EXPOSE 8000
 # Set the entrypoint
 ENTRYPOINT ["/entrypoint.sh"]
 
-# Comando para correr el servidor de desarrollo de Django
+# Run the server
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

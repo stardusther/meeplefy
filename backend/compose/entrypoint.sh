@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Esperar a que MariaDB esté disponible
+# Wait for the database to be ready before running the Django migrations
 echo "Waiting for MariaDB..."
 
 while ! nc -z $DATABASE_HOST 3306; do
@@ -9,5 +9,4 @@ done
 
 echo "MariaDB started"
 
-# Ejecutar cualquier comando pasado al contenedor (por ejemplo, runserver)
 exec "$@"
