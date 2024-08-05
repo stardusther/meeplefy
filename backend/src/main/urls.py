@@ -13,9 +13,43 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+# Django imports
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path, re_path
+# DRF imports
+from rest_framework import permissions
+from rest_framework.routers import DefaultRouter
+from drf_yasg.views import get_schema_view
+from drf_yasg import openapi
+
+# Set the schema view for swagger
+schema_view = get_schema_view(
+   info=openapi.Info(
+      title="Meeplefy API",
+      default_version='0.1.0',
+      description="App to manage a game library",
+      terms_of_service="https://www.google.com/policies/terms/",
+      contact=openapi.Contact(name="Esther García Gallego", email="29974046+stardusther@users.noreply.github.com"),
+   ),
+   public=True,
+   permission_classes=[permissions.AllowAny,],
+)
+
+router = DefaultRouter()
+
 
 urlpatterns = [
+    re_path(r'^api/', include(router.urls)),
     path('admin/', admin.site.urls),
+    # Swagger
+    re_path(
+        r'^swagger/$',
+        schema_view.with_ui('swagger', cache_timeout=0),
+        name='schema-swagger-ui',
+    ),
+    re_path(
+        r'^redoc/$',
+        schema_view.with_ui('redoc', cache_timeout=0),
+        name='schema-redoc',
+    ),
 ]
