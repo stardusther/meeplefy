@@ -1,0 +1,38 @@
+version: '1'
+
+services:
+
+  mariadb:
+    image: mariadb:10.5
+    restart: on-failure
+    ports:
+      - "3333:3306"
+    environment:
+      - MYSQL_DATABASE=meeplefy-db
+      - MYSQL_USER=meeplefy
+      - MYSQL_PASSWORD=meeplefy
+      - MYSQL_ROOT_PASSWORD=meeplefy
+      - MYSQL_HOST=mariadb
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ./compose/local/Dockerfile
+    volumes:
+      - ./backend/src:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mariadb
+    environment:
+#      - MYSQL_DATABASE=meeplefy-db
+      - MYSQL_USER=meeplefy
+      - MYSQL_PASSWORD=meeplefy
+#      - MYSQL_ROOT_PASSWORD=meeplefy
+      - MYSQL_HOST=mariadb
+      - MYSQL_PORT=3306
+
+volumes:
+  mariadb_data:
