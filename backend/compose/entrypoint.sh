@@ -29,6 +29,6 @@ remove_innodb_logs() {
 
 # Wait for the database to be ready before running Django
 mariadb_ready
-django_migrate
+#django_migrate
 
 exec "$@"
