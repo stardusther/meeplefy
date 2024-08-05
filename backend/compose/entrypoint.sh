@@ -10,7 +10,7 @@ django_migrate() {
 
 mariadb_ready() {
   # Wait for MariaDB to start up before doing anything.
-  until nc -z $MYSQL_HOST $MYSQL_PORT; do
+  until nc -z $DATABASE_HOST $MYSQL_PORT; do
     echo "Waiting for MariaDB"...
     sleep 1
   done

@@ -27,11 +27,11 @@ services:
     depends_on:
       - mariadb
     environment:
-#      - MYSQL_DATABASE=meeplefy-db
-      - MYSQL_USER=meeplefy
-      - MYSQL_PASSWORD=meeplefy
-#      - MYSQL_ROOT_PASSWORD=meeplefy
-      - MYSQL_HOST=mariadb
+      - DATABASE_NAME=meeplefy-db
+      - DATABASE_USER=meeplefy
+      - DATABASE_PASSWORD=meeplefy
+      - MYSQL_ROOT_PASSWORD=meeplefy
+      - DATABASE_HOST=mariadb
       - MYSQL_PORT=3306
 
 volumes:
