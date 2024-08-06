@@ -148,15 +148,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Swagger settings
 # https://drf-yasg.readthedocs.io/en/stable/settings.html
 SWAGGER_SETTINGS = {
-    'SECURITY_DEFINITIONS': {
-        'DRF Token': {
-            'type': 'apiKey',
-            'name': 'Authorization',
-            'in': 'header'
-        }
+    "SECURITY_DEFINITIONS": {
+        "DRF Token": {"type": "apiKey", "name": "Authorization", "in": "header"}
     },
+    'PERSIST_AUTH': True, # Persist authentication in Swagger ONLY FOR DEBUG TODO: Remove in production
     # 'DEFAULT_AUTO_SCHEMA_CLASS': 'main.swagger.SwaggerAutoSchema',  # Expands fields in Swagger
-    "DEFAULT_FIELD_INSPECTORS": [
+    'DEFAULT_FIELD_INSPECTORS': [
         'drf_yasg.inspectors.CamelCaseJSONFilter',
         'drf_yasg.inspectors.ReferencingSerializerInspector',
         'drf_yasg.inspectors.RelatedFieldInspector',
@@ -168,9 +165,19 @@ SWAGGER_SETTINGS = {
         'drf_yasg.inspectors.SerializerMethodFieldInspector',
         'drf_yasg.inspectors.SimpleFieldInspector',
         'drf_yasg.inspectors.StringDefaultFieldInspector',
-        ]
+    ]
 }
 
 # Set the custom user model
 # https://docs.djangoproject.com/en/2.2/topics/auth/customizing/#substituting-a-custom-user-model
 AUTH_USER_MODEL = 'user.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+}

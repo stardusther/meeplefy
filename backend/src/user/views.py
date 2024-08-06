@@ -1,8 +1,9 @@
 import logging
 # Django imports
 from django_filters.rest_framework import DjangoFilterBackend
+from django.utils.translation import gettext as _
 # DRF imports
-from drf_yasg.utils import swagger_auto_schema
+from drf_yasg.utils import swagger_auto_schema, no_body
 from rest_framework import mixins, status
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework.decorators import action
@@ -10,6 +11,8 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+from rest_framework.authtoken.models import Token
+
 # App imports
 from user import models as user_models
 from user import serializers as user_serializers
@@ -117,3 +120,28 @@ class UserViewSet(
 
         # Create a new token
         return Token.objects.create(user=user)
+
+    @swagger_auto_schema(method='post', request_body=no_body)
+    @action(detail=False, methods=['post'])
+    def logout(self, request):
+        """
+        Handles user logout.
+
+        This method deletes the user's authentication token, thus logging them out.
+
+        Returns:
+            200: Logout successful.
+            400: Bad request.
+        """
+
+        try:
+            # Get the user
+            user = request.user
+            # Get the user's token
+            token = Token.objects.get(user=user)
+            # Delete the token
+            token.delete()
+        except Exception as err:
+            logger.error(f'Error logging out: {err}')
+            return Response({'error': _('Something went wrong while logging out')}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(_('Logged out successfully'), status=status.HTTP_200_OK)
