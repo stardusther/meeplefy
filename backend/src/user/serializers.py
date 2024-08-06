@@ -8,6 +8,8 @@ from user import models as user_models
 
 class UserSerializer(serializers.ModelSerializer):
     """Class to serialize the user model"""
+    # The password field is write only, so it is not shown in the response
+    password = serializers.CharField(write_only=True)
 
     def validate_password(self, password):
         """Method to encrypt the password before storing it in the database"""
@@ -18,5 +20,3 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ('id', 'email', 'password', 'first_name', 'last_name', 'is_active', 'is_staff',
                   'is_superuser', 'date_joined', 'last_login')
         read_only_fields = ('id', 'date_joined', 'last_login')
-        # The password field is write only, so it is not shown in the response
-        extra_kwargs = {'password': {'write_only': True}, }
