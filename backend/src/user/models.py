@@ -7,6 +7,13 @@ from django.utils.translation import gettext_lazy as _
 # Create your models here.
 
 class User(AbstractUser):
+    """
+    Class to store the database users.
+
+    Attributes
+        email: The user's email. It must be unique, as it is the user's login
+        password: The user's password. It is encrypted
+    """
     email = models.CharField(
         verbose_name=_("Email"),
         unique=True,
