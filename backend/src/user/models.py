@@ -8,22 +8,28 @@ from django.utils.translation import gettext_lazy as _
 
 class User(AbstractUser):
     """
-    Class to store the database users.
+    Class to store Meeplefy users.
 
-    Attributes
-        email: The user's email. It must be unique, as it is the user's login
-        password: The user's password. It is encrypted
+    Attributes:
+        email (CharField): The user's email. It must be unique, as it is the user's login
+        password (TextField): The user's password. It is encrypted
     """
     email = models.CharField(
         verbose_name=_("Email"),
         unique=True,
-        validators=[EmailValidator(message=_("Invalid email"))],
+        validators=[EmailValidator(message=_("Invalid email format."))],
         max_length=254,
         error_messages={
             "unique": _("This email is already registered.")
         },
+        help_text=_("The email will be used as the username.")
     )
-    password = models.CharField(verbose_name=_("Password"), max_length=255, blank=False)
+    password = models.CharField(
+        verbose_name=_("Password"),
+        max_length=255,
+        blank=False,
+        help_text=_("The user's password. It is encrypted.")
+    )
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"

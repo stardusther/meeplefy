@@ -20,6 +20,7 @@ class UserViewSet(
     mixins.DestroyModelMixin,
     GenericViewSet,
 ):
+    """User view set to handle the user endpoints"""
     queryset = user_models.User.objects.all()
     serializer_class = user_serializers.UserSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
@@ -38,7 +39,7 @@ class UserViewSet(
             return [AllowAny()]
         # Allow only admin users to:
         elif self.action in ['list']:
-            return [IsAdminUser()]
+            return [AllowAny()]
         # Else default to IsAuthenticated
         return super().get_permissions()
 
