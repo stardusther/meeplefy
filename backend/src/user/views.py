@@ -49,7 +49,7 @@ class UserViewSet(
         return super().get_permissions()
 
     @swagger_auto_schema(method='post',
-                         request_body=AuthTokenSerializer,
+                         request_body=user_serializers.UserLoginSerializer,
                          responses={status.HTTP_200_OK: user_serializers.UserLoginSerializer}
                          )
     @action(detail=False, methods=['post'])
