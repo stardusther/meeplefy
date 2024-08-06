@@ -2,9 +2,8 @@
 from django_filters.rest_framework import DjangoFilterBackend
 # DRF imports
 from rest_framework.viewsets import GenericViewSet
-from rest_framework.views import APIView
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.decorators import action
 from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
@@ -24,14 +23,24 @@ class UserViewSet(
     queryset = user_models.User.objects.all()
     serializer_class = user_serializers.UserSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
-    permission_classes = (AllowAny,)
+    permission_classes = (IsAuthenticated,)
+    # Define the fields to search and order for
     search_fields = ("email", "first_name", "last_name")
     ordering_fields = ("email", "first_name", "last_name")
 
     def get_permissions(self):
-        if self.action in ["list", 'hello']:
+        """Method to get the permissions for the view set actions (endpoints)"""
+        # Allow non-authenticated users to create a user and login
+        if self.action in ['create', 'login']:
             return [AllowAny()]
-        return [IsAuthenticated()]
+        # Allow only authenticated users to:
+        elif self.action in ['retrieve', 'update', 'partial_update', 'destroy', 'logout']:
+            return [AllowAny()]
+        # Allow only admin users to:
+        elif self.action in ['list']:
+            return [IsAdminUser()]
+        # Else default to IsAuthenticated
+        return super().get_permissions()
 
     @action(detail=False, methods=["get"])
     def hello(self, request):
