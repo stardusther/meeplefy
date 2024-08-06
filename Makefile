@@ -23,13 +23,17 @@ api-newapp: ## Create new app in backend. Expects name argument (i.e.: make api-
 	mkdir ./backend/src/$(name)/validators
 	touch ./backend/src/$(name)/validators/__init__.py
 api-makemigrations: ## Run Django's manage.py 'makemigrations' command
-	$(COMPOSE_DEV) run --rm api python manage.py makemigrations
+	$(COMPOSE_DEV) run --rm backend python manage.py makemigrations user
 	sudo chown -R ${UID}:${GID} ./backend/src/
 api-mergemigrations: ## Run Django's merge migrations command
-	$(COMPOSE_DEV) run --rm api python manage.py makemigrations --merge
+	$(COMPOSE_DEV) run --rm backend python manage.py makemigrations --merge
 	sudo chown -R ${UID}:${GID} ./backend/src/
 api-migrate: ## Run backend Django's manage.py 'migrate' command
-	$(COMPOSE_DEV) run --rm api python manage.py migrate
+	$(COMPOSE_DEV) run --rm backend python manage.py migrate
 	sudo chown -R ${UID}:${GID} ./backend/src/
 api-createsuperuser: ## Run backend Django's manage.py 'createsuperuser' command
-	$(COMPOSE_DEV) run --rm api python manage.py createsuperuser
+	$(COMPOSE_DEV) run --rm backend python manage.py createsuperuser
+down-dev: ## Stop and remove all developer service's containers
+	$(COMPOSE_DEV) down --remove-orphans
+wipe-dev-api-database: down-dev## Wipe local api database volumes
+	docker volume rm $(PROJECTNAME_DEV)_mariadb_data
