@@ -1,15 +1,20 @@
+import logging
 # Django imports
 from django_filters.rest_framework import DjangoFilterBackend
 # DRF imports
-from rest_framework.viewsets import GenericViewSet
+from drf_yasg.utils import swagger_auto_schema
+from rest_framework import mixins, status
+from rest_framework.authtoken.serializers import AuthTokenSerializer
+from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
-from rest_framework.decorators import action
-from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 # App imports
 from user import models as user_models
 from user import serializers as user_serializers
+
+logger = logging.getLogger(__name__)
 
 # Create your views here.
 class UserViewSet(
@@ -36,13 +41,79 @@ class UserViewSet(
             return [AllowAny()]
         # Allow only authenticated users to:
         elif self.action in ['retrieve', 'update', 'partial_update', 'destroy', 'logout']:
-            return [AllowAny()]
+            return [IsAuthenticated()]
         # Allow only admin users to:
         elif self.action in ['list']:
-            return [AllowAny()]
+            return [IsAdminUser()]
         # Else default to IsAuthenticated
         return super().get_permissions()
 
-    @action(detail=False, methods=["get"])
-    def hello(self, request):
-        return Response({"message": "Hello world!"}, status=status.HTTP_200_OK)
+    @swagger_auto_schema(method='post',
+                         request_body=AuthTokenSerializer,
+                         responses={status.HTTP_200_OK: user_serializers.UserLoginSerializer}
+                         )
+    @action(detail=False, methods=['post'])
+    def login(self, request):
+        """
+        Handles user login.
+
+        Parameters:
+            email (str): The user's email.
+            password (str): The user's password.
+
+        Returns:
+            email (str): The user's email.
+            token (str): The user's authentication token.
+        """
+        # Get the user data
+        email = request.data.get('email', None)
+        password = request.data.get('password', None)
+
+        # If an email and password were provided
+        if email and password:
+            try:
+                # Get the user
+                user = user_models.User.objects.get(email=email)  # Raises exception if not found
+                # Check the password
+                serializer = AuthTokenSerializer(data={'username': email, 'password': password})
+                serializer.is_valid(raise_exception=True)  # Raises exception if not valid
+                # Get the user from the validated data
+                user = serializer.validated_data['user']
+
+                # Generate the token
+                token = self.__generate_auth_token(user)
+
+                # Serialize the user data
+                serializer = user_serializers.UserLoginSerializer(user)
+                data = serializer.data
+                data['token'] = token.key
+            except Exception:
+                # Do not give information about whether the email or password is incorrect
+                return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(data, status=status.HTTP_200_OK)
+
+    def __generate_auth_token(self, user):
+        """
+        Generates a new authentication token for the user.
+
+        Parameters:
+            user (User): The user for whom the token will be generated.
+
+        Returns:
+            Token: The newly generated authentication token.
+
+        This method deletes any existing token for the user before generating a new one.
+        """
+        from rest_framework.authtoken.models import Token
+
+        # If the token already exists, delete the old token as a new one will be generated
+        try:
+            token = Token.objects.get(user=user)
+            logger.debug('Deleting existing token')
+            token.delete()
+        except Token.DoesNotExist:
+            logger.debug('Token does not exist')
+            pass
+
+        # Create a new token
+        return Token.objects.create(user=user)
