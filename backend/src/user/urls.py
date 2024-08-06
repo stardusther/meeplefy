@@ -1,5 +1,5 @@
 # Django imports
-from django.urls import include, re_path
+from django.urls import include, path
 # DRF imports
 from rest_framework import routers
 # App imports
@@ -7,11 +7,9 @@ from user import views as user_views
 
 # To register all the urls, add one for each view created
 router = routers.DefaultRouter()
-
+# User view set endpoints
 router.register(r'user', user_views.UserViewSet, basename="user")
 
 urlpatterns = [
-    re_path(r"^", include(router.urls)),
+    path('', include((router.urls, "user"), namespace="user")),
 ]
-
-print('hola')
