@@ -20,6 +20,8 @@ class User(AbstractUser):
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
-    AbstractUser._meta.get_field("username").blank = True
-
     REQUIRED_FIELDS = ['username']
+
+    class Meta:
+        verbose_name = _('User')
+        verbose_name_plural = _('Users')
