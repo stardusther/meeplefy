@@ -155,7 +155,7 @@ SWAGGER_SETTINGS = {
             'in': 'header'
         }
     },
-    'DEFAULT_AUTO_SCHEMA_CLASS': 'main.swagger.SwaggerAutoSchema',  # Expands fields in Swagger
+    # 'DEFAULT_AUTO_SCHEMA_CLASS': 'main.swagger.SwaggerAutoSchema',  # Expands fields in Swagger
     "DEFAULT_FIELD_INSPECTORS": [
         'drf_yasg.inspectors.CamelCaseJSONFilter',
         'drf_yasg.inspectors.ReferencingSerializerInspector',
