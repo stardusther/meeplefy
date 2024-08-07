@@ -6,6 +6,9 @@ build-backend = "hatchling.build"
 name = "plataforma_digital_a360"
 version = "1.0"
 dependencies = [
+    # Python
+    # ------------------------------------------------------------------------------
+    "python-decouple >= 3", #
     # Django
     # ------------------------------------------------------------------------------
     "django >= 4.1", # https://www.djangoproject.com/
