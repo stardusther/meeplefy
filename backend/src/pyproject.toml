@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "plataforma_digital_a360"
+version = "1.0"
+dependencies = [
+    # Django
+    # ------------------------------------------------------------------------------
+    "django >= 4.1", # https://www.djangoproject.com/
+    "django-model-utils >= 4.3", # https://github.com/jazzband/django-model-utils
+    "django-filter >= 23.2", # https://django-filter.readthedocs.io/en/stable/
+    "django-cors-headers >= 4.2.0", #
+    "django-extensions == 3.2.1", #https://github.com/django-extensions/django-extensions
+    "django-allauth == 0.52.0", #https://django-allauth.readthedocs.io/en/latest/
+
+    # Django REST Framework
+    # ------------------------------------------------------------------------------
+    "djangorestframework >= 3.14", # https://www.django-rest-framework.org/
+
+    # Django REST Swagger
+    # ------------------------------------------------------------------------------
+    "drf-yasg >= 1.21.4", # https://drf-yasg.readthedocs.io/en/stable/
+    "swagger-spec-validator >= 3.0.3", # https://pypi.org/project/swagger-spec-validator
+
+    # Mysql
+    # ------------------------------------------------------------------------------
+    "mysqlclient == 2.1.1",
+    "pymysql == 1.0.2",
+
+    # Testing
+    # ------------------------------------------------------------------------------
+    "model_bakery >= 1.17.0" # https://model-bakery.readthedocs.io/en/latest/
+
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pylint",
+#    "rust",
+#    "coverage == 7.4.1",
+]
+
+prod = [
+    "uwsgi >= 2.0.21"
+]
+
+[tool.pip-tools]
+generate-hashes = true
+
+# Coverage configuration
+#[tool.coverage.run]
+## Reference: https://coverage.readthedocs.io/en/7.4.1/branch.html
+#branch = true
+#omit = [
+#    "*/migrations/*",
+#    "*/tests/*",
+#]
+#
+#[tool.coverage.report]
+#skip_empty = true
+#exclude_also = [
+#    # Don't complain about missing debug-only code:
+#    "if self\\.debug",
+#    # Don't complain about abstract methods, they aren't run:
+#    "@(abc\\.)?abstractmethod",
+#]

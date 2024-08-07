@@ -33,7 +33,15 @@ api-migrate: ## Run backend Django's manage.py 'migrate' command
 	sudo chown -R ${UID}:${GID} ./backend/src/
 api-createsuperuser: ## Run backend Django's manage.py 'createsuperuser' command
 	$(COMPOSE_DEV) run --rm backend python manage.py createsuperuser
+api-test: ## Run api tests
+	$(COMPOSE_DEV) run --rm backend python manage.py test $(test_path)
+api-pip-compile-dev: ## Generate dev-requirements.txt (only for local development)
+	$(COMPOSE_DEV) run --rm backend pip-compile -v --extra dev -o requirements/dev-requirements.txt pyproject.toml
+api-pip-compile-prod: ## Generate prod-requirements.txt (for production environments)
+	$(COMPOSE_DEV) run --rm backend pip-compile -v --extra prod -o requirements/prod-requirements.txt pyproject.toml
+api-pip-compile: api-pip-compile-prod api-pip-compile-dev ## Alias for 'api-pip-compile-prod' and 'api-pip-compile-dev'
+
 down-dev: ## Stop and remove all developer service's containers
 	$(COMPOSE_DEV) down --remove-orphans
-wipe-dev-api-database: down-dev## Wipe local api database volumes
+wipe-dev-api-database: down-dev ## Wipe local api database volumes
 	docker volume rm $(PROJECTNAME_DEV)_mariadb_data

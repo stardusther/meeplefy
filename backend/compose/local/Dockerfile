@@ -10,11 +10,14 @@ RUN apt update && apt install -y \
 # Set the workdir
 WORKDIR /app
 
+# Install pip-tools
+RUN pip install pip-tools
+
 # Copy requirements.txt
-COPY ../../src/requirements.txt /app/
+COPY ../../src/requirements/* /app/
 
 # Install dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip==24.2 pip-tools==7.3.0 && pip-sync dev-requirements.txt
 
 # Copy the app in the container
 COPY ../../src /app/
