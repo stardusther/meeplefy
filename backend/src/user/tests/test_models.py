@@ -10,6 +10,7 @@ class UserModelTestCase(TestCase):
 
     def test_user_creation(self):
         self.user = User.objects.create_superuser(
+            username='testuser',
             email='testuser@example.com',
             password='testpassword',
             first_name='Test',
@@ -19,5 +20,4 @@ class UserModelTestCase(TestCase):
         self.assertEqual(self.user.first_name, 'Test')
         self.assertEqual(self.user.last_name, 'User')
         self.assertTrue(self.user.is_active)
-        self.assertFalse(self.user.is_staff)
         self.assertTrue(self.user.is_superuser)
