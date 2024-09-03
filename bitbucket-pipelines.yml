@@ -6,30 +6,64 @@
 image: atlassian/default-image:3
 
 pipelines:
-  default:
-    - parallel:
+  custom:
+    backend:
       - step:
-          name: 'Build and Test'
+          name: Build and Deploy Backend
+          caches:
+            - pip
           script:
-            - echo "Your build and test goes here..."
-      - step:
-          name: 'Lint'
-          script:
-            - echo "Your linting goes here..."
-      - step:
-          name: 'Security scan'
-          script:
-            - echo "Your security scan goes here..."
+            - echo "Building Backend..."
+            - pip install -r backend/requirements.txt
+            - python backend/manage.py collectstatic --noinput
+            - docker-compose -f docker-compose.prod.yml build backend
+            - docker-compose -f docker-compose.prod.yml up -d backend
+          services:
+            - docker
 
-    # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
-    - step:
-        name: 'Deployment to Staging'
-        deployment: staging
-        script:
-          - echo "Your deployment to staging script goes here..."
-    - step:
-        name: 'Deployment to Production'
-        deployment: production
-        trigger: 'manual'
-        script:
-          - echo "Your deployment to production script goes here..."
+    frontend:
+      - step:
+          name: Build and Deploy Frontend
+          caches:
+            - yarn
+          script:
+            - echo "Building Frontend..."
+            - cd frontend
+            - yarn install
+            - yarn build
+            - docker-compose -f ../docker-compose.prod.yml build frontend
+            - docker-compose -f ../docker-compose.prod.yml up -d frontend
+          services:
+            - docker
+
+    full_deploy:
+      - step:
+          name: Build and Deploy Backend
+          caches:
+            - pip
+          script:
+            - echo "Building Backend..."
+            - pip install -r backend/requirements.txt
+            - python backend/manage.py collectstatic --noinput
+            - docker-compose -f docker-compose.prod.yml build backend
+            - docker-compose -f docker-compose.prod.yml up -d backend
+          services:
+            - docker
+      - step:
+          name: Build and Deploy Frontend
+          caches:
+            - yarn
+          script:
+            - echo "Building Frontend..."
+            - cd frontend
+            - yarn install
+            - yarn build
+            - docker-compose -f ../docker-compose.prod.yml build frontend
+            - docker-compose -f ../docker-compose.prod.yml up -d frontend
+          services:
+            - docker
+
+definitions:
+  services:
+    docker:
+      memory: 2048
