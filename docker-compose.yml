@@ -31,6 +31,18 @@ services:
       - MYSQL_ROOT_PASSWORD=meeplefy
       - DATABASE_HOST=mariadb
       - MYSQL_PORT=3306
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ./compose/local/Dockerfile
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    command: yarn dev
+    depends_on:
+      - backend
 
 volumes:
   mariadb_data:
