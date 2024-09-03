@@ -14,10 +14,10 @@ services:
     volumes:
       - mariadb_data:/var/lib/mysql
 
-  backend:
+  api:
     build:
       context: ./backend
-      dockerfile: ./compose/local/Dockerfile
+      dockerfile: ./compose/prod/Dockerfile
     volumes:
       - ./backend/src:/app
     ports:
@@ -39,4 +39,4 @@ services:
     ports:
       - '80:80'
     depends_on:
-      - backend
+      - api
