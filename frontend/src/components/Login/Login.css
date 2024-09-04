@@ -1,0 +1,25 @@
+/* Estilo del contenedor principal */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: auto;
+}
+
+/* Estilo de la tarjeta de login */
+.login-card {
+  padding: 20px;
+  max-width: 400px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilo del título */
+.login-title {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+/* Márgenes para los inputs */
+.login-input {
+  margin-bottom: 16px;
+}
