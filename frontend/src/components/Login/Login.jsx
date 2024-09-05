@@ -28,7 +28,7 @@ function Login() {
         event.preventDefault();
 
         try {
-            const response = await axios.post('http://localhost:8000/api/user/login/', {
+            const response = await axios.post('http://localhost:8000/api/user/', {
                 email,
                 password,
             });
@@ -71,7 +71,7 @@ function Login() {
                 {/* Texto de bienvenida */}
                 <SportsEsportsRoundedIcon color='primary' fontSize='large'/>
                 <Typography component="h1" variant="h4" gutterBottom color='primary'>
-                    ¡Bienvenido!
+                    ¡Hola de nuevo!
                 </Typography>
                 <Divider role="presentation" variant='middle' flexItem sx={{
                     margin: 2,
