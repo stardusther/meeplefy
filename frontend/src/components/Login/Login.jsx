@@ -1,97 +1,145 @@
 import {useState} from 'react';
-import {Button, Input, Typography, Card, Box, Link, FormLabel} from '@mui/joy';
-import {Divider} from '@mui/material';
-import {LockOutlined, MailOutlineRounded} from "@mui/icons-material";
-import './Login.css';
-import {meeplefyTheme} from "../../themes/theme.js";
+
+import {
+    Box,
+    Button,
+    Card,
+    Container,
+    Divider,
+    InputAdornment,
+    Link,
+    TextField,
+    Typography
+} from '@mui/material';
+
+import {LockOutlined, MailOutlined} from '@mui/icons-material';
+import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded';
+import { useNavigate } from 'react-router-dom';
+import axios from "axios";
 
 function Login() {
-    // Estados para almacenar el email y la contraseña
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
 
-    // Función que maneja el envío del formulario
-    const handleSubmit = (event) => {
+    const navigate = useNavigate();
+
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        // Aquí puedes manejar el login, como enviar datos al backend
-        console.log('Email:', email);
-        console.log('Password:', password);
+
+        try {
+            const response = await axios.post('http://localhost:8000/api/user/login/', {
+                email,
+                password,
+            });
+            const token = response.data.token;
+            localStorage.setItem('token', token);
+
+            navigate('/dashboard');
+        } catch (error) {
+            if (error.response) {
+                setErrorMessage(error.response.data.message || 'Login failed');
+            } else {
+                setErrorMessage('Something went wrong.');
+            }
+        }
     };
 
     return (
-        <Box
-            sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: '100vh',
-                padding: 2,
-
-            }}
+        <Container maxWidth="xs"
+                   sx={{
+                       minHeight: '100vh',
+                       display: 'flex',
+                       flexDirection: 'column',
+                       justifyContent: 'center',
+                       alignItems: 'center',
+                   }}
         >
+            {/* Contenedor principal */}
             <Card
-                variant="outlined"
                 sx={{
-                    padding: 3,
-                    width: {
-                        xs: '90%',   // Para pantallas pequeñas
-                        sm: '400px', // Para pantallas medianas
-                        md: '450px', // Para pantallas grandes
-                    },
-                    maxWidth: '100%',
-                    boxShadow: 'sm',
-                    minHeight: '400px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    p: 3.5,
+                    borderRadius: 2,
+                    boxShadow: 3,
+                    minHeight: '60vh',
                 }}
             >
-                <Typography level="h2" component="h1" textAlign="center" color="primary"
-                            fontWeight="light" marginBottom={2}>
+                {/* Texto de bienvenida */}
+                <SportsEsportsRoundedIcon color='primary' fontSize='large'/>
+                <Typography component="h1" variant="h4" gutterBottom color='primary'>
                     ¡Bienvenido!
                 </Typography>
-                <Divider role="presentation" inset="none" sx={{
-                }}>o</Divider>
-                <Box
-                    sx={{
+                <Divider role="presentation" variant='middle' flexItem sx={{
+                    margin: 2,
+                }}/>
+                {/* Formulario */}
+
+                <Box component="form" onSubmit={handleSubmit} sx={{mt: 2, width: '100%'}}>
+                    {/* Campo de correo electrónico */}
+                    <TextField
+                        label="Correo Electrónico"
+                        type="email"
+                        fullWidth
+                        required
+                        margin="normal"
+                        value={email}
+                        size='small'
+                        onChange={(e) => setEmail(e.target.value)}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <MailOutlined fontSize='small'/>
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+
+                    {/* Campo de contraseña */}
+                    <TextField
+                        label="Contraseña"
+                        type="password"
+                        fullWidth
+                        required
+                        margin="normal"
+                        value={password}
+                        size='small'
+                        onChange={(e) => setPassword(e.target.value)}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <LockOutlined fontSize='small'/>
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+
+                    {/* Botón para enviar */}
+                    <Button type="submit" fullWidth variant="contained" color="primary"
+                            sx={{mt: 3, mb: 2}}>
+                        Iniciar Sesión
+                    </Button>
+
+                    {/* Link para registro */}
+                    <Box sx={{
                         display: 'flex',
                         flexDirection: 'column',
-                    }}
-                >
-                    <form onSubmit={handleSubmit} style={{marginTop: '10%'}}>
-                        <FormLabel>Correo
-                        <Input
-                            startDecorator={<MailOutlineRounded color="neutral.200"/>}
-                            type="email"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            sx={{marginBottom: 3}}
-                            fullWidth
-                        /></FormLabel>
-
-                        <FormLabel>Contraseña
-                        <Input
-                            startDecorator={<LockOutlined/>}
-                            type="password"
-                            required
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            sx={{marginBottom: 3}}
-                            fullWidth
-                        /></FormLabel>
-
-                        <Button type="submit" variant="solid" color="primary" fullWidth>
-                            Iniciar Sesión
-                        </Button>
-                        <Typography
-                            textAlign="center"
-                            endDecorator={<Link href="/sign-up">Regístrate</Link>}
-                            sx={{fontSize: 'sm', alignSelf: 'center', marginTop: 2}}
-                        >
-                            ¿No tienes cuenta?
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}>
+                        <Typography align="center" variant='p' width='inherit'>
+                            ¿No tienes una cuenta?{' '}
+                            <Link href="/sign-up" variant="body2">
+                                Regístrate
+                            </Link>
                         </Typography>
-                    </form>
+                    </Box>
                 </Box>
             </Card>
-        </Box>
+        </Container>
     );
 }
 
