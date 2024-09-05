@@ -15,32 +15,39 @@ import {
 import {LockOutlined, MailOutlined} from '@mui/icons-material';
 import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded';
 import { useNavigate } from 'react-router-dom';
-import axios from "axios";
+import api from "../../axiosConfig.js";
 
 function Signup() {
     const [email, setEmail] = useState('');
+    const [confirmEmail, setConfirmEmail] = useState('');
+
     const [password, setPassword] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
+    const [emailError, setEmailError] = useState('');
 
     const navigate = useNavigate();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
 
-        try {
-            const response = await axios.post('http://localhost:8000/api/user/login/', {
-                email,
-                password,
-            });
-            const token = response.data.token;
-            localStorage.setItem('token', token);
+        if (email !== confirmEmail) {
+            setEmailError('Los correos electrónicos no coinciden'); // Mostrar mensaje de error
+            return;
+        } else {
+            setEmailError(''); // Limpiar el mensaje de error si coinciden
+        }
 
-            navigate('/dashboard');
+        try {
+            await api.post('/user/', {
+                email: email,
+                password: password,
+            });
+            navigate('/login');
         } catch (error) {
             if (error.response) {
-                setErrorMessage(error.response.data.message || 'Login failed');
+                setErrorMessage(error.response.data.message || 'Fallo al iniciar sesión');
             } else {
-                setErrorMessage('Something went wrong.');
+                setErrorMessage('Algo salió mal.');
             }
         }
     };
@@ -89,6 +96,25 @@ function Signup() {
                         value={email}
                         size='small'
                         onChange={(e) => setEmail(e.target.value)}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <MailOutlined fontSize='small'/>
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                    <TextField
+                        label="Confirme el Correo Electrónico"
+                        type="email"
+                        fullWidth
+                        required
+                        margin="normal"
+                        value={confirmEmail}
+                        size='small'
+                        onChange={(e) => setConfirmEmail(e.target.value)}
+                        error={Boolean(emailError)} // Mostrar estado de error
+                        helperText={emailError} // Mostrar el mensaje de error debajo del campo
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
