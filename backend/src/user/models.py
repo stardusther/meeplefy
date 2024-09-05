@@ -38,3 +38,11 @@ class User(AbstractUser):
     class Meta:
         verbose_name = _('User')
         verbose_name_plural = _('Users')
+
+    def save(self, *args, **kwargs):
+        """
+        Overriding the save method to set the email to lowercase before saving the user.
+        """
+        self.email = self.email.lower()
+        self.username = self.email
+        super(User, self).save(*args, **kwargs)
