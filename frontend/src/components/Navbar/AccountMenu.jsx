@@ -3,7 +3,7 @@ import { Avatar, Menu, MenuItem, IconButton, Typography } from '@mui/material';
 import { brown } from '@mui/material/colors';
 import { Logout } from "@mui/icons-material";
 
-const AccountMenu = () => {
+const AccountMenu = ({ handleLogout }) => {
   const [anchorEl, setAnchorEl] = useState(null);  // Estado para controlar la apertura del menú
   const open = Boolean(anchorEl);  // Verifica si el menú está abierto
 
@@ -65,15 +65,20 @@ const AccountMenu = () => {
             Configuración
           </Typography>
         </MenuItem>
-        <MenuItem onClick={handleClose}>
+        <MenuItem onClick={handleLogout} sx={{
+          display: 'flex',
+            justifyContent: 'center',
+              alignItems: 'center',
+        }}>
           <Typography
             textAlign="center"
             sx={{
               fontSize: { xs: '0.875rem', sm: '1rem' },
             }}
-            endIcon={<Logout />}
           >
-            Cerrar sesión
+            Cerrar sesión <Logout sx={{
+              fontSize: { xs: '0.875rem', sm: '1rem' },
+            }} />
           </Typography>
         </MenuItem>
       </Menu>
