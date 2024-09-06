@@ -9,13 +9,15 @@ import {
     InputAdornment,
     Link,
     TextField,
-    Typography
+    Typography,
+    Alert
 } from '@mui/material';
 
 import {LockOutlined, MailOutlined} from '@mui/icons-material';
 import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded';
 import { useNavigate } from 'react-router-dom';
 import axios from "axios";
+import { useAuth } from '../../common/AuthContext';
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -23,6 +25,7 @@ function Login() {
     const [errorMessage, setErrorMessage] = useState('');
 
     const navigate = useNavigate();
+    const { login } = useAuth();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -33,7 +36,7 @@ function Login() {
                 password,
             });
             const token = response.data.token;
-            localStorage.setItem('token', token);
+            login(token); // Llamar a la función de login del contexto (AuthContext.jsx)
 
             navigate('/dashboard');
         } catch (error) {
@@ -73,6 +76,12 @@ function Login() {
                 <Typography component="h1" variant="h4" gutterBottom color='primary'>
                     ¡Hola de nuevo!
                 </Typography>
+                {/* Mostrar el error general si existe */}
+                {errorMessage && (
+                    <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
+                        {errorMessage}
+                    </Alert>
+                )}
                 <Divider role="presentation" variant='middle' flexItem sx={{
                     margin: 2,
                 }}/>

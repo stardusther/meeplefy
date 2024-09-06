@@ -9,7 +9,8 @@ import {
     InputAdornment,
     Link,
     TextField,
-    Typography
+    Typography,
+    Alert
 } from '@mui/material';
 
 import {LockOutlined, MailOutlined} from '@mui/icons-material';
@@ -80,6 +81,12 @@ function Signup() {
                 <Typography component="h1" variant="h4" gutterBottom color='primary'>
                     ¡Bienvenido!
                 </Typography>
+                {/* Mostrar el error general si existe */}
+                {errorMessage && (
+                    <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
+                        {errorMessage}
+                    </Alert>
+                )}
                 <Divider role="presentation" variant='middle' flexItem sx={{
                     margin: 2,
                 }}/>

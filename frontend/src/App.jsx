@@ -5,8 +5,8 @@ import {ThemeProvider} from '@mui/material/styles'; // Importar ThemeProvider y 
 import CssBaseline from '@mui/material/CssBaseline'; // Para el reset de CSS predeterminado de MUI
 import {BrowserRouter as Router, Routes, Route} from 'react-router-dom';
 
-import { Login, Dashboard, Navbar, Signup} from "./components/index.js";
-
+import { Login, Dashboard, Navbar, Signup} from "./components";
+import { AuthProvider } from './common/AuthContext';
 
 
 function App() {
@@ -15,16 +15,18 @@ function App() {
         <>
             <ThemeProvider theme={meeplefyTheme}>
                 <CssBaseline/> {/* Reset CSS global de Material UI */}
-                <Router>
-                    <Navbar/>
+                <AuthProvider>
+                    <Router>
+                        <Navbar/>
 
-                    <Routes>
-                        <Route path="/" element={<Login/>}/>
-                        <Route path="/login" element={<Login/>}/>
-                        <Route path="/sign-up" element={<Signup/>}/>
-                        <Route path="/dashboard" element={<Dashboard/>}/>
-                    </Routes>
-                </Router>
+                        <Routes>
+                            <Route path="/" element={<Login/>}/>
+                            <Route path="/login" element={<Login/>}/>
+                            <Route path="/sign-up" element={<Signup/>}/>
+                            <Route path="/dashboard" element={<Dashboard/>}/>
+                        </Routes>
+                    </Router>
+                </AuthProvider>
             </ThemeProvider>
         </>
 

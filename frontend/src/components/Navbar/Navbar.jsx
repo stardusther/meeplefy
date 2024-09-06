@@ -4,25 +4,19 @@ import {useNavigate} from 'react-router-dom';
 
 import api from "../../axiosConfig.js";
 import AccountMenu from "./AccountMenu";
+import { useAuth } from '../../common/AuthContext';
 
 function Navbar() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const {isAuthenticated, logout} = useAuth();
     const [errorMessage, setErrorMessage] = useState('');
 
     const navigate = useNavigate();
-
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (token) {
-            setIsAuthenticated(true);
-        }
-    }, []);
 
     const handleLogout = async () => {
         try {
             await api.post('/user/logout/')
             localStorage.removeItem('token');
-            setIsAuthenticated(false);
+            logout();
             navigate('/');
         } catch (error) {
             if (error.response) {
