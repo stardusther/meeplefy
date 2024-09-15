@@ -1,32 +1,29 @@
-# Etapa 1: Construcción de la aplicación
-FROM node:18-alpine AS build
+# Etapa de construcción
+FROM node:18-alpine AS builder
 
-# Establece el directorio de trabajo en /app
 WORKDIR /app
 
-# Copia los archivos package.json y yarn.lock
-COPY package.json yarn.lock ./
+# Copiamos los archivos necesarios para instalar las dependencias
+COPY frontend/package.json frontend/yarn.lock ./
 
-# Instala las dependencias
+# Instalamos las dependencias
 RUN yarn install --frozen-lockfile
 
-# Copia el resto de los archivos de la aplicación
-COPY . .
+# Copiamos el resto de la aplicación
+COPY frontend/ ./
 
-# Construye la aplicación para producción
+# Construimos la aplicación usando Vite
 RUN yarn build
 
-# Etapa 2: Configuración de Nginx para servir la aplicación
-FROM nginx:alpine
+# Etapa de producción
+FROM nginx:stable-alpine
 
-# Copia los archivos estáticos desde la etapa de construcción
-COPY --from=build /app/dist /usr/share/nginx/html
+# Copiamos los archivos del build de Vite desde la etapa anterior
+COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copia la configuración personalizada de Nginx
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copiamos un archivo de configuración para nginx
+COPY ./compose/prod/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Expone el puerto en el que Nginx servirá la aplicación
 EXPOSE 80
 
-# Comando por defecto para ejecutar Nginx
 CMD ["nginx", "-g", "daemon off;"]

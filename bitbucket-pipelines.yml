@@ -1,70 +1,47 @@
-# This is an example Starter pipeline configuration
-# Use a skeleton to build, test and deploy using manual and parallel steps
-# -----
-# You can specify a custom docker image from Docker Hub as your build environment.
-
-image: docker:20.10.16
+image: atlassian/default-image:2
 
 pipelines:
-  custom:
-    backend:
+  branches:
+    master:
       - step:
-          name: Build and Deploy Backend
+          name: Build and Push Backend Image to ECR
           services:
             - docker
           caches:
             - docker
           script:
-            - echo "Building Backend..."
-            - docker run --rm -v $(pwd)/backend:/app -w /app python:3.11 bash -c "pip install pip-tools==7.3.0"
-            - docker run --rm -v $(pwd)/backend:/app -w /app python:3.11 bash -c "pip-sync prod-requirements.txt"
-            - docker run --rm -v $(pwd)/backend:/app -w /app python:3.11 bash -c "python manage.py collectstatic --noinput"
-            - docker-compose -f docker-compose.prod.yml build backend
-            - docker-compose -f docker-compose.prod.yml up -d backend
+            # 1. Log in to Amazon ECR
+            - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 241533121514.dkr.ecr.us-east-1.amazonaws.com
 
-    frontend:
-      - step:
-          name: Build and Deploy Frontend
-          caches:
-            - yarn
-          script:
-            - echo "Building Frontend..."
-            - cd frontend
-            - yarn install
-            - yarn build
-            - docker-compose -f ../docker-compose.prod.yml build frontend
-            - docker-compose -f ../docker-compose.prod.yml up -d frontend
-          services:
-            - docker
+            # 2. Build Backend Docker Image
+            - docker build -t backend ./backend
 
-    full_deploy:
+            # 3. Tag Backend Image
+            - docker tag backend:latest 241533121514.dkr.ecr.us-east-1.amazonaws.com/meeplefy/backend-repo:latest
+
+            # 4. Push Backend Image to ECR
+            - docker push 241533121514.dkr.ecr.us-east-1.amazonaws.com/meeplefy/backend-repo:latest
+
       - step:
-          name: Build and Deploy Backend
-          caches:
-            - pip
-          script:
-            - echo "Building Backend..."
-            - pip install -r backend/requirements.txt
-            - python backend/manage.py collectstatic --noinput
-            - docker-compose -f docker-compose.prod.yml build backend
-            - docker-compose -f docker-compose.prod.yml up -d backend
+          name: Build and Push Frontend Image to ECR
           services:
             - docker
-      - step:
-          name: Build and Deploy Frontend
           caches:
-            - yarn
-          script:
-            - echo "Building Frontend..."
-            - cd frontend
-            - yarn install
-            - yarn build
-            - docker-compose -f ../docker-compose.prod.yml build frontend
-            - docker-compose -f ../docker-compose.prod.yml up -d frontend
-          services:
             - docker
+          script:
+            # 1. Log in to Amazon ECR
+            - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 241533121514.dkr.ecr.us-east-1.amazonaws.com
+
+            # 2. Build Frontend Docker Image
+            - docker build -t frontend ./frontend
+
+            # 3. Tag Frontend Image
+            - docker tag frontend:latest 241533121514.dkr.ecr.us-east-1.amazonaws.com/meeplefy/frontend-repo:latest
+
+            # 4. Push Frontend Image to ECR
+            - docker push 241533121514.dkr.ecr.us-east-1.amazonaws.com/meeplefy/frontend-repo:latest
 
 definitions:
   services:
     docker:
-      memory: 2048
+      memory: 3072

@@ -10,9 +10,16 @@ django_migrate() {
 
 mariadb_ready() {
   # Wait for MariaDB to start up before doing anything.
+  local max_retries=30  # Máximo número de intentos
+  local count=0
   until nc -z $DATABASE_HOST $MYSQL_PORT; do
-    echo "Waiting for MariaDB"...
-    sleep 1
+    count=$((count+1))
+    if [ $count -ge $max_retries ]; then
+      echo "MariaDB did not start within the expected time. Exiting."
+      exit 1
+    fi
+    echo "Waiting for MariaDB ($count/$max_retries)..."
+    sleep 2  # Añadir un pequeño retraso entre intentos
   done
   echo "MariaDB started"
 }
@@ -24,11 +31,14 @@ remove_innodb_logs() {
   echo "InnoDB log files removed"
 }
 
-# Remove InnoDB log files before starting MariaDB
+# Uncomment if you need to remove InnoDB logs
 #remove_innodb_logs
 
 # Wait for the database to be ready before running Django
 mariadb_ready
-#django_migrate
 
+# Run Django migrations
+django_migrate
+
+# Execute the command passed to the container
 exec "$@"

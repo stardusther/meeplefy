@@ -1,16 +1,15 @@
+version: '3.8'
+
 services:
 
   mariadb:
     image: mariadb:10.5
     restart: on-failure
-    ports:
-      - "3333:3306"
     environment:
       - MYSQL_DATABASE=meeplefy-db
       - MYSQL_USER=meeplefy
       - MYSQL_PASSWORD=meeplefy
       - MYSQL_ROOT_PASSWORD=meeplefy
-      - MYSQL_HOST=mariadb
     volumes:
       - mariadb_data:/var/lib/mysql
 
@@ -18,8 +17,7 @@ services:
     build:
       context: ./backend
       dockerfile: ./compose/prod/Dockerfile
-    volumes:
-      - ./backend/src:/app
+    restart: on-failure
     ports:
       - "8000:8000"
     depends_on:
@@ -28,15 +26,19 @@ services:
       - DATABASE_NAME=meeplefy-db
       - DATABASE_USER=meeplefy
       - DATABASE_PASSWORD=meeplefy
-      - MYSQL_ROOT_PASSWORD=meeplefy
       - DATABASE_HOST=mariadb
-      - MYSQL_PORT=3306
+      - DATABASE_PORT=3306
+    command: gunicorn --workers 3 --bind 0.0.0.0:8000 backend.wsgi:application
 
   frontend:
     build:
       context: ./frontend/
-      dockerfile: ./compose/prod/Dockerfile
+      dockerfile: ./compose/prod/Dockerfile  # Este es el Dockerfile actualizado para Vite
     ports:
       - '80:80'
     depends_on:
       - api
+    restart: on-failure
+
+volumes:
+  mariadb_data:
