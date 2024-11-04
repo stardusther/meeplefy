@@ -54,7 +54,7 @@ function Signup() {
     };
 
     return (
-        <Container maxWidth="xs"
+        <Container maxWidth="sm"
                    sx={{
                        minHeight: '100vh',
                        display: 'flex',
