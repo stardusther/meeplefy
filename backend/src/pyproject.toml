@@ -34,7 +34,11 @@ dependencies = [
 
     # Testing
     # ------------------------------------------------------------------------------
-    "model_bakery >= 1.17.0" # https://model-bakery.readthedocs.io/en/latest/
+    "model_bakery >= 1.17.0", # https://model-bakery.readthedocs.io/en/latest/
+
+    # Images
+    # ------------------------------------------------------------------------------
+    "Pillow >= 8.4.0", # https://pillow.readthedocs.io/en/stable/
 
 ]
 

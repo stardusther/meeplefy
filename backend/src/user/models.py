@@ -30,6 +30,18 @@ class User(AbstractUser):
         blank=False,
         help_text=_("The user's password. It is encrypted.")
     )
+    picture = models.ImageField(
+        verbose_name=_("Profile picture"),
+        upload_to="user/pictures/",
+        blank=True,
+        null=True,
+        help_text=_("The user's profile picture.")
+    )
+    is_active = models.BooleanField(
+        verbose_name=_("Is active"),
+        default=True,
+        help_text=_("Indicates if the user is active.")
+    )
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
