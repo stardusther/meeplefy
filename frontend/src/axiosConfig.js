@@ -1,17 +1,17 @@
 import axios from 'axios';
 
-// Crear una instancia de axios
+// Create an axios instance
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api', // URL base de tu API
+  baseURL: 'http://localhost:8000/api', // Base URL of the backend API
 });
 
-// Interceptor para adjuntar el token a cada solicitud
+// Interceptor to add the token to the request headers
 api.interceptors.request.use(
   (config) => {
-    // Obtener el token de localStorage
+    // Get token from the localStorage
     const token = localStorage.getItem('token');
 
-    // Si existe el token, lo añade al header de Authorization
+    // If the token exists, add it to the Authorization header
     if (token) {
       config.headers.Authorization = `Token ${token}`;
     }
@@ -19,7 +19,7 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
-    // Manejar errores de la solicitud
+    // Handle the error
     return Promise.reject(error);
   }
 );
