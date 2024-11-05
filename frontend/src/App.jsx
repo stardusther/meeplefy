@@ -5,7 +5,7 @@ import {ThemeProvider} from '@mui/material/styles'; // Importar ThemeProvider y 
 import CssBaseline from '@mui/material/CssBaseline'; // Para el reset de CSS predeterminado de MUI
 import {BrowserRouter as Router, Routes, Route} from 'react-router-dom';
 
-import { Login, Dashboard, Navbar, Signup} from "./components";
+import { Login, Dashboard, Navbar, Signup, UserProfile} from "./components";
 import { AuthProvider } from './common/AuthContext';
 
 
@@ -24,6 +24,8 @@ function App() {
                             <Route path="/login" element={<Login/>}/>
                             <Route path="/sign-up" element={<Signup/>}/>
                             <Route path="/dashboard" element={<Dashboard/>}/>
+                            <Route path="/profile" element={<UserProfile/>}/>
+
                         </Routes>
                     </Router>
                 </AuthProvider>
