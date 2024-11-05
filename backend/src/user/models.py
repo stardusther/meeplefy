@@ -24,6 +24,13 @@ class User(AbstractUser):
         },
         help_text=_("The email will be used as the username.")
     )
+    username = models.CharField(
+        verbose_name=_("Username"),
+        max_length=150,
+        blank=True,
+        null=True,
+        help_text=_("The user's username.")
+    )
     password = models.CharField(
         verbose_name=_("Password"),
         max_length=255,
@@ -56,5 +63,6 @@ class User(AbstractUser):
         Overriding the save method to set the email to lowercase before saving the user.
         """
         self.email = self.email.lower()
-        self.username = self.email
+        if not self.username:
+            self.username = self.email
         super(User, self).save(*args, **kwargs)

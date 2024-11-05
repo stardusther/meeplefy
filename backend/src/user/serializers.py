@@ -18,8 +18,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = user_models.User
-        fields = ('id', 'email', 'password', 'first_name', 'last_name', 'is_active', 'is_staff',
-                  'is_superuser', 'date_joined', 'last_login', 'picture')
+        fields = ('id', 'email', 'username', 'password', 'first_name', 'last_name', 'is_active',
+                  'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture')
         read_only_fields = ('id', 'date_joined', 'last_login')
 
 class UserLoginSerializer(serializers.ModelSerializer):
