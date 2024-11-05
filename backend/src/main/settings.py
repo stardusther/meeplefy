@@ -29,7 +29,7 @@ DEBUG = config("DJANGO_DEBUG", cast=bool, default=True)
 ALLOWED_HOSTS = [
     "localhost",
     "0.0.0.0",
-    "127.0.0.1"
+    "127.0.0.1",
 ]
 
 
@@ -59,11 +59,11 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'drf_yasg.middleware.SwaggerExceptionMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -189,5 +189,8 @@ REST_FRAMEWORK = {
 
 # CORS settings
 # https://pypi.org/project/django-cors-headers/
-CORS_ALLOWED_ORIGINS = ['http://localhost:3000']
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+]
 CORS_ALLOW_CREDENTIALS = True
+# CORS_ALLOW_ALL_ORIGINS = True

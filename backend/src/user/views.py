@@ -43,7 +43,8 @@ class UserViewSet(
         if self.action in ['create', 'login']:
             return [AllowAny()]
         # Allow only authenticated users to:
-        elif self.action in ['retrieve', 'update', 'partial_update', 'destroy', 'logout']:
+        elif self.action in ['retrieve', 'update', 'partial_update', 'destroy', 'logout',
+                             'current_user']:
             return [IsAuthenticated()]
         # Allow only admin users to:
         elif self.action in ['list']:
@@ -145,3 +146,12 @@ class UserViewSet(
             logger.error(f'Error logging out: {err}')
             return Response({'error': _('Something went wrong while logging out')}, status=status.HTTP_400_BAD_REQUEST)
         return Response(_('Logged out successfully'), status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(method='get', responses={status.HTTP_200_OK: user_serializers.UserSerializer})
+    @action(detail=False, methods=['get'])
+    def current_user(self, request):
+        """
+        Get the current user.
+        """
+        serializer = self.get_serializer(request.user)
+        return Response(serializer.data)
