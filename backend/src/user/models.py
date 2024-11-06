@@ -27,9 +27,8 @@ class User(AbstractUser):
     username = models.CharField(
         verbose_name=_("Username"),
         max_length=150,
-        blank=True,
-        null=True,
-        help_text=_("The user's username.")
+        help_text=_("The user's username."),
+        unique=True
     )
     password = models.CharField(
         verbose_name=_("Password"),
@@ -39,7 +38,7 @@ class User(AbstractUser):
     )
     picture = models.ImageField(
         verbose_name=_("Profile picture"),
-        upload_to="user/pictures/",
+        upload_to="user/profile_pictures/",
         blank=True,
         null=True,
         help_text=_("The user's profile picture.")
