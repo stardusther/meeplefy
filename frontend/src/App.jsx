@@ -7,12 +7,13 @@ import {BrowserRouter as Router, Routes, Route} from 'react-router-dom';
 
 import { Login, Dashboard, Navbar, Signup, UserProfile} from "./components";
 import { AuthProvider } from './common/AuthContext';
+import background from "./media/background2.avif";
 
 
 function App() {
 
     return (
-        <>
+        <div style={{ backgroundImage: `url(${background})` }}>
             <ThemeProvider theme={meeplefyTheme}>
                 <CssBaseline/> {/* Reset CSS global de Material UI */}
                 <AuthProvider>
@@ -30,7 +31,7 @@ function App() {
                     </Router>
                 </AuthProvider>
             </ThemeProvider>
-        </>
+        </div>
 
 
     )
