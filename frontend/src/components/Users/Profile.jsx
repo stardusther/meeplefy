@@ -26,6 +26,7 @@ const UserProfile = () => {
         setUser(response.data);
         setFormData({
           first_name: response.data.first_name || '',
+          last_name: response.data.last_name || '',
           email: response.data.email || '',
           username: response.data.username || '',
           bio: response.data.bio || '',
@@ -67,10 +68,11 @@ const UserProfile = () => {
 
       // Creamos un objeto FormData para enviar la imagen y otros datos
       const updateData = new FormData();
-      updateData.append('first_name', formData.first_name);
-      updateData.append('email', formData.email);
-      updateData.append('username', formData.username);
-      updateData.append('bio', formData.bio);
+      if (formData.first_name) updateData.append('first_name', formData.first_name);
+      if (formData.last_name) updateData.append('last_name', formData.last_name);
+      if (formData.email) updateData.append('email', formData.email);
+      if (formData.username) updateData.append('username', formData.username);
+      if (formData.bio) updateData.append('bio', formData.bio);
       if (formData.profileImage instanceof File) {
         updateData.append('profileImage', formData.profileImage);
       }
@@ -118,8 +120,17 @@ const UserProfile = () => {
       </Box>
       <TextField
         label="Nombre"
-        name="name"
+        name="first_name"
         value={formData.first_name}
+        onChange={handleInputChange}
+        fullWidth
+        margin="normal"
+        disabled={!editing}
+      />
+      <TextField
+        label="Apellido"
+        name="last_name"
+        value={formData.last_name}
         onChange={handleInputChange}
         fullWidth
         margin="normal"
