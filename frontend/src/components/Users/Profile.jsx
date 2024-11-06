@@ -11,10 +11,11 @@ const UserProfile = () => {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
-    name: '',
+    first_name: '',
     email: '',
-    phone: '',
+    username: '',
     bio: '',
+    picture: null,
   });
 
   useEffect(() => {
@@ -24,11 +25,11 @@ const UserProfile = () => {
         const response = await api.get('user/current_user');
         setUser(response.data);
         setFormData({
-          name: response.data.name || '',
+          first_name: response.data.first_name || '',
           email: response.data.email || '',
           username: response.data.username || '',
           bio: response.data.bio || '',
-          profileImage: response.data.profileImage || null, // URL de la imagen de perfil
+          profileImage: response.data.picture || null, // URL de la imagen de perfil
 
         });
       } catch (err) {
@@ -53,12 +54,40 @@ const UserProfile = () => {
     setEditing(!editing);
   };
 
+  const handleImageChange = (e) => {
+    setFormData((prevData) => ({
+      ...prevData,
+      profileImage: e.target.files[0], // Almacenamos el archivo seleccionado
+    }));
+  };
+
   const handleSaveChanges = async () => {
     try {
       setLoading(true);
-      await api.patch('/api/user/', formData); // Cambia a la ruta correcta para actualizar el usuario
-      setUser(formData); // Actualiza el estado `user` con los nuevos datos
-      setEditing(false); // Sal del modo edición
+
+      // Creamos un objeto FormData para enviar la imagen y otros datos
+      const updateData = new FormData();
+      updateData.append('first_name', formData.first_name);
+      updateData.append('email', formData.email);
+      updateData.append('username', formData.username);
+      updateData.append('bio', formData.bio);
+      if (formData.profileImage instanceof File) {
+        updateData.append('profileImage', formData.profileImage);
+      }
+
+      await api.patch(`/user/${user.id}/`, updateData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      // Actualiza el estado `user` con los nuevos datos
+      setUser({
+        ...user, // Conservar `user.id` y otros posibles campos
+        ...formData,
+        profileImage: formData.profileImage instanceof File ? URL.createObjectURL(formData.profileImage) : formData.profileImage,
+      });
+      setEditing(false);
     } catch (err) {
       setError('Error al actualizar los datos del usuario');
     } finally {
@@ -71,13 +100,26 @@ const UserProfile = () => {
 
   return (
     <Box sx={{ maxWidth: 600, mx: 'auto', p: 2 }}>
-      <Typography variant="h4" gutterBottom>
-        Perfil de Usuario
-      </Typography>
+      {/*<Typography variant="h4" gutterBottom>*/}
+      {/*  Perfil de Usuario*/}
+      {/*</Typography>*/}
+      <Box display="flex" flexDirection="column" alignItems="center" mb={2}>
+        <Avatar
+          src={user?.profileImage || 'default-avatar-url.jpg'}
+          alt="Foto de perfil"
+          sx={{ width: 200, height: 200, mb: 1 }}
+        />
+        {editing && (
+          <Button variant="contained" component="label">
+            Cambiar Foto
+            <input type="file" hidden onChange={handleImageChange} />
+          </Button>
+        )}
+      </Box>
       <TextField
         label="Nombre"
         name="name"
-        value={formData.name}
+        value={formData.first_name}
         onChange={handleInputChange}
         fullWidth
         margin="normal"
