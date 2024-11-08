@@ -12,14 +12,17 @@ const UserProfile = () => {
   const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     first_name: '',
+    last_name: '',
     email: '',
     username: '',
     bio: '',
     picture: null,
   });
 
+  const [previewImage, setPreviewImage] = useState(null); // Image Preview
+
   useEffect(() => {
-    // Carga inicial de los datos del usuario
+    // Get user data from the API
     const fetchUser = async () => {
       try {
         const response = await api.get('user/current_user');
@@ -31,8 +34,11 @@ const UserProfile = () => {
           username: response.data.username || '',
           bio: response.data.bio || '',
           profileImage: response.data.picture || null, // URL de la imagen de perfil
-
         });
+
+        // Set current image as preview
+        setPreviewImage(response.data.picture);
+
       } catch (err) {
         setError('Error al cargar los datos del usuario');
       } finally {
@@ -66,7 +72,7 @@ const UserProfile = () => {
     try {
       setLoading(true);
 
-      // Creamos un objeto FormData para enviar la imagen y otros datos
+      // Create a new FormData object to send the data to the API
       const updateData = new FormData();
       if (formData.first_name) updateData.append('first_name', formData.first_name);
       if (formData.last_name) updateData.append('last_name', formData.last_name);
@@ -74,21 +80,24 @@ const UserProfile = () => {
       if (formData.username) updateData.append('username', formData.username);
       if (formData.bio) updateData.append('bio', formData.bio);
       if (formData.profileImage instanceof File) {
-        updateData.append('profileImage', formData.profileImage);
+        updateData.append('picture', formData.profileImage);
       }
 
+      // Send the data to the API
       await api.patch(`/user/${user.id}/`, updateData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
 
-      // Actualiza el estado `user` con los nuevos datos
+      // Update user data with the new values
       setUser({
         ...user, // Conservar `user.id` y otros posibles campos
         ...formData,
         profileImage: formData.profileImage instanceof File ? URL.createObjectURL(formData.profileImage) : formData.profileImage,
       });
+      // Set the new image as preview
+
       setEditing(false);
     } catch (err) {
       setError('Error al actualizar los datos del usuario');
@@ -107,7 +116,7 @@ const UserProfile = () => {
       {/*</Typography>*/}
       <Box display="flex" flexDirection="column" alignItems="center" mb={2}>
         <Avatar
-          src={user?.profileImage || 'default-avatar-url.jpg'}
+          src={user?.picture || 'default-avatar-url.jpg'}
           alt="Foto de perfil"
           sx={{ width: 200, height: 200, mb: 1 }}
         />
