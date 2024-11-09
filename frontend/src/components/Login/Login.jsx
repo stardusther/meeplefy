@@ -18,6 +18,7 @@ import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded';
 import { useNavigate } from 'react-router-dom';
 import axios from "axios";
 import { useAuth } from '../../common/AuthContext';
+import api from "../../axiosConfig.js";
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -31,7 +32,7 @@ function Login() {
         event.preventDefault();
 
         try {
-            const response = await axios.post('http://localhost:8000/api/user/login/', {
+            const response = await api.post('user/login/', {
                 email,
                 password,
             });
