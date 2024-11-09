@@ -1,38 +1,58 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import api from "../axiosConfig.js";
 
-// Crear el contexto de autenticación
+// Create a context to store authentication data
 const AuthContext = createContext();
 
-// Proveedor de autenticación
 export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [user, setUser] = useState(null); // User data
+    const [loading, setLoading] = useState(true);  // Loading state
 
-    // Al cargar la aplicación, comprobar si el token existe en localStorage
+    // Check if the user is already authenticated
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (token) {
             setIsAuthenticated(true);
+            fetchUserData(); // Get user data if the user is authenticated
+        } else {
+            setLoading(false); // Si no hay token, deja de cargar
         }
     }, []);
 
     const login = (token) => {
         localStorage.setItem('token', token);
         setIsAuthenticated(true);
+        fetchUserData(); // Get user data after login
     };
 
     const logout = () => {
         localStorage.removeItem('token');
         setIsAuthenticated(false);
+        setUser(null);  // Clear user data
+    };
+
+    // Fetch the current user's data from the API
+     const fetchUserData = async () => {
+        try {
+            const response = await api.get('user/current_user');
+            setUser(response.data);
+        } catch (error) {
+            console.error("Error al cargar los datos del usuario:", error);
+            logout(); // Si hay un error, cierra sesión para eliminar el token inválido
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
-        <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+        <AuthContext.Provider  value={{ isAuthenticated, user, setUser, login, logout, loading, setLoading }}>
             {children}
         </AuthContext.Provider>
     );
 };
 
-// Hook para usar el contexto de autenticación en los componentes
+// Hook to use the Auth context in components
 export const useAuth = () => {
     return useContext(AuthContext);
 };
