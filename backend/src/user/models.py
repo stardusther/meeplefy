@@ -39,7 +39,6 @@ class User(AbstractUser):
     picture = models.ImageField(
         verbose_name=_("Profile picture"),
         upload_to="profile_pictures/",
-        blank=True,
         null=True,
         help_text=_("The user's profile picture.")
     )

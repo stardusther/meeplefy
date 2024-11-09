@@ -10,11 +10,18 @@ class UserSerializer(serializers.ModelSerializer):
     """Class to serialize the user model.
     The password field is write only, so it is not shown in the response."""
     password = serializers.CharField(write_only=True)
-    picture = serializers.ImageField(required=False)
+    picture = serializers.ImageField(required=False, allow_null=True)
 
     def validate_password(self, password):
         """Method to encrypt the password before storing it in the database"""
         return make_password(password)
+
+    def validate_picture(self, picture):
+        """Method to validate the picture field. If the picture is not provided, it is set to None"""
+        if picture is None or picture is '' and self.instance.picture:
+            self.instance.picture.delete(save=False) # Delete the old picture
+            picture = None # Set the picture to None
+        return picture
 
     class Meta:
         model = user_models.User
