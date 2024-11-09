@@ -1,38 +1,34 @@
-import {useState, useEffect} from 'react';
-import api from '../../axiosConfig.js'; // Import axios' instance
-
+import { useState, useEffect } from 'react';
+import api from '../../axiosConfig.js';
 import {
     Box,
     Button,
     TextField,
-    Card,
-    CardContent,
     Avatar,
     Typography,
-    Divider,
     CircularProgress
 } from '@mui/material';
-// import UserInfo from './UserInfo';
-// import UserDetails from './UserDetails';
+
+import { useAuth } from '../../common/AuthContext'; // Import the useAuth hook
+import UserAvatar from './UserAvatar'; // Imports the UserAvatar component
 
 const UserProfile = () => {
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const { user, setUser, loading, setLoading } = useAuth(); // Obtiene datos y funciones del contexto
     const [editing, setEditing] = useState(false);
     const [error, setError] = useState(null);
     const [formData, setFormData] = useState({
-        first_name: '',
-        last_name: '',
-        email: '',
-        username: '',
-        bio: '',
-        picture: null,
+        first_name: user?.first_name || '',
+        last_name: user?.last_name || '',
+        email: user?.email || '',
+        username: user?.username || '',
+        bio: user?.bio || '',
+        profileImage: user?.picture || null,
     });
 
-    const [previewImage, setPreviewImage] = useState(null); // Image Preview
+    const [previewImage, setPreviewImage] = useState(null); // Para la previsualización de la imagen
 
     useEffect(() => {
-        // Get user data from the API
+        // Obtiene los datos del usuario de la API
         const fetchUser = async () => {
             try {
                 const response = await api.get('user/current_user');
@@ -46,10 +42,10 @@ const UserProfile = () => {
                     profileImage: response.data.picture || null, // URL de la imagen de perfil
                 });
 
-                // Set current image as preview
+                // Establece la imagen actual como la previsualización inicial
                 setPreviewImage(response.data.picture);
-
             } catch (err) {
+                console.error('Error al cargar los datos del usuario:', err);
                 setError('Error al cargar los datos del usuario');
             } finally {
                 setLoading(false);
@@ -60,7 +56,7 @@ const UserProfile = () => {
     }, []);
 
     const handleInputChange = (e) => {
-        const {name, value} = e.target;
+        const { name, value } = e.target;
         setFormData((prevData) => ({
             ...prevData,
             [name]: value,
@@ -72,18 +68,21 @@ const UserProfile = () => {
     };
 
     const handleImageChange = (e) => {
-        setFormData((prevData) => ({
-            ...prevData,
-            profileImage: e.target.files[0], // Almacenamos el archivo seleccionado
-        }));
+        const file = e.target.files[0];
+        if (file) {
+            setFormData((prevData) => ({
+                ...prevData,
+                profileImage: file, // Guardamos el archivo seleccionado
+            }));
+            setPreviewImage(URL.createObjectURL(file)); // Establecemos la URL de la previsualización
+        }
     };
 
     const handleSaveChanges = async () => {
         try {
-            // Start loading
             setLoading(true);
 
-            // Create a new FormData object to send the data to the API
+            // Creamos un objeto FormData para enviar los datos
             const updateData = new FormData();
             if (formData.first_name) updateData.append('first_name', formData.first_name);
             if (formData.last_name) updateData.append('last_name', formData.last_name);
@@ -94,23 +93,19 @@ const UserProfile = () => {
                 updateData.append('picture', formData.profileImage);
             }
 
-            // Send the data to the API
             const response = await api.patch(`/user/${user.id}/`, updateData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
             });
 
-            // Update user data with the new values
+            // Actualiza `user` y `previewImage` con los nuevos datos
             setUser({
-                ...user, // Keep the previous values
-                ...formData, // Update with the new values
-                picture: response.data.picture, // Add new picture's URL
+                ...user,
+                ...formData,
+                picture: response.data.picture, // URL de la imagen actualizada
             });
-
-            // Set the new image as preview
-            setPreviewImage(response.data.picture);
-            // Stop editing (toggle)
+            setPreviewImage(response.data.picture); // Actualiza la previsualización con la URL de la nueva imagen
             setEditing(false);
         } catch (err) {
             setError('Error al actualizar los datos del usuario');
@@ -119,24 +114,24 @@ const UserProfile = () => {
         }
     };
 
-    if (loading) return <CircularProgress/>;
+    if (loading) return <CircularProgress />;
     if (error) return <div>{error}</div>;
 
     return (
-        <Box sx={{maxWidth: 600, mx: 'auto', p: 2}}>
-            {/*<Typography variant="h4" gutterBottom>*/}
-            {/*  Perfil de Usuario*/}
-            {/*</Typography>*/}
+        <Box sx={{ maxWidth: 600, mx: 'auto', p: 2 }}>
+            <Typography variant="h4" gutterBottom>
+                Perfil de Usuario
+            </Typography>
             <Box display="flex" flexDirection="column" alignItems="center" mb={2}>
-                <Avatar
-                    src={previewImage || 'default-avatar-url.jpg'} // Use the preview image or a default one
-                    alt="Foto de perfil"
-                    sx={{width: 200, height: 200, mb: 1}}
+                <UserAvatar
+                    imageUrl={previewImage}
+                    userName={formData.first_name}
+                    size={200} // Avatar's size
                 />
                 {editing && (
                     <Button variant="contained" component="label">
                         Cambiar Foto
-                        <input type="file" hidden onChange={handleImageChange}/>
+                        <input type="file" hidden onChange={handleImageChange} />
                     </Button>
                 )}
             </Box>
@@ -208,5 +203,4 @@ const UserProfile = () => {
     );
 };
 
-
-export default UserProfile
+export default UserProfile;
