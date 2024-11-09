@@ -63,11 +63,13 @@ const UserProfile = () => {
         }));
     };
 
+    // Toggle edit mode
     const handleEditToggle = () => {
         setEditing(!editing);
     };
 
-    const handleImageChange = (e) => {
+    // Handle profile image change
+    const handlePictureChange = (e) => {
         const file = e.target.files[0];
         if (file) {
             setFormData((prevData) => ({
@@ -75,6 +77,18 @@ const UserProfile = () => {
                 profileImage: file, // Guardamos el archivo seleccionado
             }));
             setPreviewImage(URL.createObjectURL(file)); // Establecemos la URL de la previsualización
+        }
+    };
+
+    // Handle deletion of profile picture
+    const handleDeletePicture = async () => {
+        try {
+            // Make API request to delete the photo or set picture to null
+            await api.patch(`/user/${user.id}/`, { picture: null });
+            setUser((prevUser) => ({ ...prevUser, picture: null })); // Remove picture from context
+            setPreviewImage(null); // Clear the preview image
+        } catch (err) {
+            console.error("Error deleting profile picture:", err);
         }
     };
 
@@ -119,9 +133,9 @@ const UserProfile = () => {
 
     return (
         <Box sx={{ maxWidth: 600, mx: 'auto', p: 2 }}>
-            <Typography variant="h4" gutterBottom>
-                Perfil de Usuario
-            </Typography>
+            {/*<Typography variant="h4" gutterBottom>*/}
+            {/*    Perfil de Usuario*/}
+            {/*</Typography>*/}
             <Box display="flex" flexDirection="column" alignItems="center" mb={2}>
                 <UserAvatar
                     imageUrl={previewImage}
@@ -129,10 +143,16 @@ const UserProfile = () => {
                     size={200} // Avatar's size
                 />
                 {editing && (
-                    <Button variant="contained" component="label">
-                        Cambiar Foto
-                        <input type="file" hidden onChange={handleImageChange} />
-                    </Button>
+                    <Box display="flex" alignItems="center" mt={2} >
+                        <Button variant="contained" component="label">
+                            Cambiar Foto
+                            <input type="file" hidden onChange={handlePictureChange} />
+                        </Button>
+                        <Button variant="outlined" component="label" sx={{ ml: 1 }}
+                                onClick={handleDeletePicture}>
+                            Eliminar Foto
+                        </Button>
+                    </Box>
                 )}
             </Box>
             <TextField

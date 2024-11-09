@@ -13,7 +13,8 @@ import background from "./media/background2.avif";
 function App() {
 
     return (
-        <div style={{ backgroundImage: `url(${background})` }}>
+        <>
+        {/*<div style={{ backgroundImage: `url(${background})` }}>*/}
             <ThemeProvider theme={meeplefyTheme}>
                 <CssBaseline/> {/* Reset CSS global de Material UI */}
                 <AuthProvider>
@@ -31,9 +32,8 @@ function App() {
                     </Router>
                 </AuthProvider>
             </ThemeProvider>
-        </div>
-
-
+        {/*</div>*/}
+        </>
     )
 }
 
