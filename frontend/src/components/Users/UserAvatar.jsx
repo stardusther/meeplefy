@@ -1,43 +1,38 @@
-// UserAvatar.js is a reusable component that generates an avatar with a random background color if no image is provided.
-// It also displays the first letter of the user's name if no image is provided.
-
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Avatar } from '@mui/material';
 
-// Generates a random color for the avatar background
-const generateRandomColor = () => {
-    const letters = '0123456789ABCDEF';
+// Function to generate a consistent color based on the user's unique identifier
+const generateColorFromString = (string) => {
+    let hash = 0;
+    for (let i = 0; i < string.length; i++) {
+        hash = string.charCodeAt(i) + ((hash << 5) - hash); // Generate hash
+    }
+    // Convert the hash to a hex color
     let color = '#';
-    for (let i = 0; i < 6; i++) {
-        color += letters[Math.floor(Math.random() * 16)];
+    for (let i = 0; i < 3; i++) {
+        const value = (hash >> (i * 8)) & 0xFF;
+        color += ('00' + value.toString(16)).slice(-2);
     }
     return color;
 };
 
-const UserAvatar = ({ imageUrl, userName, size = 40 }) => {
-    const [avatarColor, setAvatarColor] = useState('#ccc'); // Default color
-
-
-    useEffect(() => {
-        if (!imageUrl) {
-            // Generates a random color if no image is provided
-            setAvatarColor(generateRandomColor());
-        }
-    }, [imageUrl]);
+const UserAvatar = ({ imageUrl, userName, userIdentifier, size = 40 }) => {
+    // Generate a color based on the unique identifier (e.g., email or username)
+    const avatarColor = generateColorFromString(userIdentifier);
 
     return (
         <Avatar
-            src={imageUrl || undefined} // If no image is provided, set src to undefined
+            src={imageUrl || undefined} // If there is an image URL, use it
             alt="Avatar"
             sx={{
                 width: size,
                 height: size,
-                bgcolor: imageUrl ? 'transparent' : avatarColor, // Creates a background color if no image is provided
-                fontSize: size / 2, // Adjusts the font size based on the avatar size
+                bgcolor: imageUrl ? 'transparent' : avatarColor, // Apply the generated color if there's no image
+                fontSize: size / 2, // Adjust font size based on avatar size
             }}
         >
-            {/* If no image is provided, uses the first letter of the user's name */}
-            {!imageUrl && userName ? userName[0] : ''}
+            {/* Show the first letter of the user's name if there is no image */}
+            {!imageUrl && userName ? userName[0].toUpperCase() : ''}
         </Avatar>
     );
 };

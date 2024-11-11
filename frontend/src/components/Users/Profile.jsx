@@ -1,19 +1,19 @@
-import { useState, useEffect } from 'react';
+import {useState, useEffect} from 'react';
 import api from '../../axiosConfig.js';
 import {
     Box,
     Button,
     TextField,
-    Avatar,
+    Card,
     Typography,
     CircularProgress
 } from '@mui/material';
 
-import { useAuth } from '../../common/AuthContext'; // Import the useAuth hook
+import {useAuth} from '../../common/AuthContext'; // Import the useAuth hook
 import UserAvatar from './UserAvatar'; // Imports the UserAvatar component
 
 const UserProfile = () => {
-    const { user, setUser, loading, setLoading } = useAuth(); // Obtiene datos y funciones del contexto
+    const {user, setUser, loading, setLoading} = useAuth(); // Obtiene datos y funciones del contexto
     const [editing, setEditing] = useState(false);
     const [error, setError] = useState(null);
     const [formData, setFormData] = useState({
@@ -56,7 +56,7 @@ const UserProfile = () => {
     }, []);
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
+        const {name, value} = e.target;
         setFormData((prevData) => ({
             ...prevData,
             [name]: value,
@@ -84,8 +84,8 @@ const UserProfile = () => {
     const handleDeletePicture = async () => {
         try {
             // Make API request to delete the photo or set picture to null
-            await api.patch(`/user/${user.id}/`, { picture: null });
-            setUser((prevUser) => ({ ...prevUser, picture: null })); // Remove picture from context
+            await api.patch(`/user/${user.id}/`, {picture: null});
+            setUser((prevUser) => ({...prevUser, picture: null})); // Remove picture from context
             setPreviewImage(null); // Clear the preview image
         } catch (err) {
             console.error("Error deleting profile picture:", err);
@@ -128,97 +128,113 @@ const UserProfile = () => {
         }
     };
 
-    if (loading) return <CircularProgress />;
+    if (loading) return <CircularProgress/>;
     if (error) return <div>{error}</div>;
 
     return (
-        <Box sx={{ maxWidth: 600, mx: 'auto', p: 2 }}>
+
+        <Box sx={{maxWidth: 600, mx: 'auto', p: 2}}>
             {/*<Typography variant="h4" gutterBottom>*/}
             {/*    Perfil de Usuario*/}
             {/*</Typography>*/}
-            <Box display="flex" flexDirection="column" alignItems="center" mb={2}>
-                <UserAvatar
-                    imageUrl={previewImage}
-                    userName={formData.first_name}
-                    size={200} // Avatar's size
-                />
-                {editing && (
-                    <Box display="flex" alignItems="center" mt={2} >
-                        <Button variant="contained" component="label">
-                            Cambiar Foto
-                            <input type="file" hidden onChange={handlePictureChange} />
-                        </Button>
-                        <Button variant="outlined" component="label" sx={{ ml: 1 }}
-                                onClick={handleDeletePicture}>
-                            Eliminar Foto
-                        </Button>
-                    </Box>
-                )}
-            </Box>
-            <TextField
-                label="Nombre"
-                name="first_name"
-                value={formData.first_name}
-                onChange={handleInputChange}
-                fullWidth
-                margin="normal"
-                disabled={!editing}
-            />
-            <TextField
-                label="Apellido"
-                name="last_name"
-                value={formData.last_name}
-                onChange={handleInputChange}
-                fullWidth
-                margin="normal"
-                disabled={!editing}
-            />
-            <TextField
-                label="Email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                fullWidth
-                margin="normal"
-                disabled={!editing}
-            />
-            <TextField
-                label="Nombre de Usuario"
-                name="username"
-                value={formData.username}
-                onChange={handleInputChange}
-                fullWidth
-                margin="normal"
-                disabled={!editing}
-            />
-            <TextField
-                label="Biografía"
-                name="bio"
-                value={formData.bio}
-                onChange={handleInputChange}
-                fullWidth
-                multiline
-                rows={4}
-                margin="normal"
-                disabled={!editing}
-            />
+            <Card
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    p: 3.5,
+                    borderRadius: 2,
+                    boxShadow: 3,
+                    minHeight: '60vh',
+                }}
+            >
 
-            <Box mt={2} display="flex" justifyContent="space-between">
-                {!editing ? (
-                    <Button variant="contained" color="primary" onClick={handleEditToggle}>
-                        Editar Perfil
-                    </Button>
-                ) : (
-                    <>
-                        <Button variant="contained" color="primary" onClick={handleSaveChanges}>
-                            Guardar Cambios
+                <Box display="flex" flexDirection="column" alignItems="center" mb={2}>
+                    <UserAvatar
+                        imageUrl={previewImage}
+                        userName={formData.first_name}
+                        userIdentifier={formData.email}
+                        size={200} // Avatar's size
+                    />
+                    {editing && (
+                        <Box display="flex" alignItems="center" mt={2}>
+                            <Button variant="contained" component="label">
+                                Cambiar Foto
+                                <input type="file" hidden onChange={handlePictureChange}/>
+                            </Button>
+                            <Button variant="outlined" component="label" sx={{ml: 1}}
+                                    onClick={handleDeletePicture}>
+                                Eliminar Foto
+                            </Button>
+                        </Box>
+                    )}
+                </Box>
+                <TextField
+                    label="Nombre"
+                    name="first_name"
+                    value={formData.first_name}
+                    onChange={handleInputChange}
+                    fullWidth
+                    margin="normal"
+                    disabled={!editing}
+                />
+                <TextField
+                    label="Apellido"
+                    name="last_name"
+                    value={formData.last_name}
+                    onChange={handleInputChange}
+                    fullWidth
+                    margin="normal"
+                    disabled={!editing}
+                />
+                <TextField
+                    label="Email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    fullWidth
+                    margin="normal"
+                    disabled={!editing}
+                />
+                <TextField
+                    label="Nombre de Usuario"
+                    name="username"
+                    value={formData.username}
+                    onChange={handleInputChange}
+                    fullWidth
+                    margin="normal"
+                    disabled={!editing}
+                />
+                <TextField
+                    label="Biografía"
+                    name="bio"
+                    value={formData.bio}
+                    onChange={handleInputChange}
+                    fullWidth
+                    multiline
+                    rows={4}
+                    margin="normal"
+                    disabled={!editing}
+                />
+
+                <Box mt={2} display="flex" justifyContent="space-between">
+                    {!editing ? (
+                        <Button variant="contained" color="primary" onClick={handleEditToggle}>
+                            Editar Perfil
                         </Button>
-                        <Button variant="outlined" onClick={handleEditToggle}>
-                            Cancelar
-                        </Button>
-                    </>
-                )}
-            </Box>
+                    ) : (
+                        <>
+                            <Button variant="contained" color="primary" onClick={handleSaveChanges}>
+                                Guardar Cambios
+                            </Button>
+                            <Button variant="outlined" onClick={handleEditToggle}>
+                                Cancelar
+                            </Button>
+                        </>
+                    )}
+                </Box>
+            </Card>
         </Box>
     );
 };

@@ -1,12 +1,12 @@
-import {useState} from 'react';
-import {useNavigate} from 'react-router-dom';
-import {Menu, MenuItem, IconButton, Typography} from '@mui/material';
-import {Logout} from "@mui/icons-material";
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Menu, MenuItem, IconButton, Typography, CircularProgress } from '@mui/material';
+import { Logout } from "@mui/icons-material";
 import UserAvatar from "../Users/UserAvatar.jsx";
-import {useAuth} from "../../common/AuthContext.jsx";
+import { useAuth } from "../../common/AuthContext.jsx";
 
 const AccountMenu = ({handleLogout}) => {
-    const {user} = useAuth(); // Obtiene datos y funciones del contexto
+    const {user, loading } = useAuth(); // Obtiene datos y funciones del contexto
 
     const [anchorEl, setAnchorEl] = useState(null);  // State to manage if the menu is open
     const open = Boolean(anchorEl);  // Checks if the menu is open
@@ -28,6 +28,9 @@ const AccountMenu = ({handleLogout}) => {
         setAnchorEl(null);
     };
 
+    if (loading) return <CircularProgress />; // Show a spinner if still loading
+    if (!user) return null; // Don't render if user is not defined
+
     return (
         <div>
             {/* Avatar con IconButton para abrir el menú */}
@@ -38,8 +41,9 @@ const AccountMenu = ({handleLogout}) => {
                 }
             }}> {/* Ajuste de margen según el tamaño de pantalla */}
                 <UserAvatar
-                    imageUrl={user?.picture}
-                    userName={user?.first_name}
+                    imageUrl={user.picture}
+                    userName={user.first_name}
+                    userIdentifier={user.email}
                     size={40} // Smaller avatar size
                 />
             </IconButton>
