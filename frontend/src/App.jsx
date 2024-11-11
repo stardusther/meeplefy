@@ -16,7 +16,16 @@ function App() {
 
     return (
         <>
-        <div style={{ backgroundImage: `url(${background})` }}>
+        <div
+          style={{
+            backgroundImage: `url(${background})`,
+            backgroundRepeat: 'repeat',
+            backgroundSize: 'auto',
+            backgroundPosition: 'top left', // Alinea el inicio del fondo en la esquina superior izquierda
+            minHeight: '100vh',         // Asegura que cubra al menos el 100% de la altura de la pantalla
+            width: '100%',              // Ocupa el ancho completo de la pantalla
+          }}
+        >
             <ThemeProvider theme={meeplefyTheme}>
                 <CssBaseline/> {/* Reset CSS global de Material UI */}
                 <AuthProvider>
