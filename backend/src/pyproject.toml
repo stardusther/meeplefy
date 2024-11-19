@@ -40,6 +40,9 @@ dependencies = [
     # ------------------------------------------------------------------------------
     "Pillow >= 8.4.0", # https://pillow.readthedocs.io/en/stable/
 
+    # Board Game Geek API
+    # ------------------------------------------------------------------------------
+    "bgg-api >= 1.1.10",  # https://github.com/SukiCZ/boardgamegeek
 ]
 
 [project.optional-dependencies]
