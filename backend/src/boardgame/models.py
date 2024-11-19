@@ -1,3 +1,62 @@
 from django.db import models
+from django_extensions.db.models import TimeStampedModel
+from django.utils.translation import gettext_lazy as _
 
-# Create your models here.
+from . import choices as boardgame_choices
+
+
+class BoardGameCategory(TimeStampedModel):
+    key = models.CharField(verbose_name='Category searchable key', null=True, max_length=250)
+    name = models.CharField(
+        verbose_name='Category name',
+        null=False,
+        max_length=250
+    )
+
+    class Meta:
+        verbose_name = _('Board game category')
+        verbose_name_plural = _('Board game categories')
+
+class BoardGameTag(TimeStampedModel):
+    key = models.CharField(verbose_name='tag searchable key', null=True, max_length=250)
+    name = models.CharField(
+        verbose_name='Tag name',
+        null=False,
+        max_length=250
+    )
+
+    class Meta:
+        verbose_name = _('Board game category')
+        verbose_name_plural = _('Board game categories')
+
+class BoardGame(TimeStampedModel):
+    name = models.CharField(
+        verbose_name='Board Game name',
+        max_length=512
+    )
+    type = models.CharField(
+        choices=boardgame_choices.BOARDGAME_TYPES,
+        verbose_name='Board Game type',
+        max_length=250
+    )
+    stars = models.FloatField(
+        verbose_name='Stars',
+        null=True
+    )
+
+    categories = models.ManyToManyField(
+        BoardGameCategory,
+        verbose_name='Categories',
+        related_name='category_boardgames',
+    )
+
+    tags = models.ManyToManyField(
+        BoardGameCategory,
+        verbose_name='Tags',
+        related_name='tags_boardgames',
+    )
+
+    class Meta:
+        verbose_name = _('Board game')
+        verbose_name_plural = _('Board games')
+

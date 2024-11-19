@@ -1,0 +1,17 @@
+# Django imports
+from django.urls import include, path
+# DRF imports
+from rest_framework import routers
+# App imports
+from . import views as boardgame_views
+
+# To register all the urls, add one for each view created
+router = routers.DefaultRouter()
+# Boardgame view set endpoints
+router.register(r'boardgame', boardgame_views.BoardGameView, basename="boardgame")
+# router.register(r'boardgame_category', boardgame_views.BoardGameView, basename="boardgame_category")
+
+urlpatterns = [
+    path('', include((router.urls, "boardgame"), namespace="boardgame")),
+    path('', include((router.urls, "boardgame_category"), namespace="boardgame_category")),
+]

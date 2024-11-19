@@ -29,6 +29,7 @@ class UserSerializer(serializers.ModelSerializer):
                   'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture')
         read_only_fields = ('id', 'date_joined', 'last_login')
 
+
 class UserLoginSerializer(serializers.ModelSerializer):
     """Class to serialize the user login. Only requires the email and password.
     The email is the username."""
