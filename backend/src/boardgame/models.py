@@ -37,7 +37,8 @@ class BoardGame(TimeStampedModel):
     type = models.CharField(
         choices=boardgame_choices.BOARDGAME_TYPES,
         verbose_name='Board Game type',
-        max_length=250
+        max_length=250,
+        default=boardgame_choices.TYPE_BOARDGAME_KEY
     )
     stars = models.FloatField(
         verbose_name='Stars',
@@ -66,6 +67,22 @@ class BoardGame(TimeStampedModel):
     )
     image = models.URLField(
         verbose_name='Image URL',
+        null=True
+    )
+    min_num_players = models.IntegerField(
+        verbose_name='Minumum number of players',
+        null=True
+    )
+    max_num_players =  models.IntegerField(
+        verbose_name='Maximum number of players',
+        null=True
+    )
+    min_playing_time = models.IntegerField(
+        verbose_name='Minimum playing time',
+        null=True
+    )
+    max_playing_time = models.IntegerField(
+        verbose_name='Maximum playing time',
         null=True
     )
 
