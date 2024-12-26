@@ -26,8 +26,8 @@ class BoardGameTag(TimeStampedModel):
     )
 
     class Meta:
-        verbose_name = _('Board game category')
-        verbose_name_plural = _('Board game categories')
+        verbose_name = _('Board game tag')
+        verbose_name_plural = _('Board game tags')
 
 class BoardGame(TimeStampedModel):
     name = models.CharField(
@@ -48,12 +48,14 @@ class BoardGame(TimeStampedModel):
         BoardGameCategory,
         verbose_name='Categories',
         related_name='category_boardgames',
+        blank=True
     )
 
     tags = models.ManyToManyField(
         BoardGameCategory,
         verbose_name='Tags',
         related_name='tags_boardgames',
+        blank=True
     )
 
     class Meta:
