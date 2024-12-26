@@ -43,19 +43,30 @@ class BoardGame(TimeStampedModel):
         verbose_name='Stars',
         null=True
     )
-
     categories = models.ManyToManyField(
         BoardGameCategory,
         verbose_name='Categories',
         related_name='category_boardgames',
         blank=True
     )
-
     tags = models.ManyToManyField(
         BoardGameCategory,
         verbose_name='Tags',
         related_name='tags_boardgames',
         blank=True
+    )
+    bgg_id = models.IntegerField(
+        verbose_name='BoardGameGeek ID',
+        unique=True,
+        null=True
+    )
+    thumbnail = models.URLField(
+        verbose_name='Thumbnail URL',
+        null=True
+    )
+    image = models.URLField(
+        verbose_name='Image URL',
+        null=True
     )
 
     class Meta:

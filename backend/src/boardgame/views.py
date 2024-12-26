@@ -1,5 +1,7 @@
 # Django imports
+import drf_yasg.utils
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_yasg.utils import swagger_auto_schema
 # DRF imports
 from rest_framework import mixins, status
 from rest_framework.viewsets import GenericViewSet
@@ -11,6 +13,7 @@ from rest_framework.response import Response
 from boardgamegeek import BGGClient
 from . import models as boardgame_models
 from . import serializers as boardgame_serializers
+from . import choices as boardgame_choices
 
 bgg = BGGClient()
 
@@ -35,18 +38,61 @@ class BoardGameView(
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
-        if self.action in ['list', 'retrieve', 'get_games_from_bgg']:
+        if self.action in ['list', 'retrieve', 'sync_games_from_bgg', 'get_most_played_games']:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
 
     @action(methods=['get'], detail=False)
-    def get_games_from_bgg(self, request, *args, **kwargs):
-        g = bgg.game("Android: Netrunner")
+    def sync_games_from_bgg(self, request, *args, **kwargs):
         print('Holaaa', g.name)
 
         return Response(status=status.HTTP_200_OK)
 
+    @swagger_auto_schema(method='get',
+                         request_body=drf_yasg.utils.no_body,
+                         responses={status.HTTP_200_OK: boardgame_serializers.HotItemsSerializer()}
+                         )
+    @action(methods=['get'], detail=False)
+    def get_most_played_games(self, request, *args, **kwargs):
+        try:
+            # Obtener lista de hot items
+            hot_items = bgg.hot_items('boardgame')[:10]
+
+            # Procesar cada hot item para obtener más detalles
+            games_details = []
+            for hot_item in hot_items:
+                data = hot_item._data
+
+                if boardgame_models.BoardGame.objects.filter(bgg_id=hot_item.id).exists():
+                    game = boardgame_models.BoardGame.objects.get(bgg_id=hot_item.id)
+                else:
+                   game = bgg.game(game_id=hot_item.id)
+                   game = boardgame_models.BoardGame.objects.create(
+                       name=game.name,
+                       image=game.image,
+                       thumbnail=game.thumbnail,
+                       bgg_id=game.id,
+                       stars=game.stats.average,
+                       type=boardgame_choices.BOARDGAME_KEY
+                   )
+                print('GAME:', game.__dict__)
+                games_details.append({
+                    "name": game.name,
+                    "rating": game.stars if game.stars else None,  # Rating promedio
+                    "thumbnail": game.thumbnail,  # Imagen principal
+                    "type": 'boardgame',
+                    "image": game.image
+                })
+
+            # Serializar y responder
+            return Response(
+                boardgame_serializers.HotItemsSerializer(games_details, many=True).data,
+                status=status.HTTP_200_OK
+            )
+        except Exception as e:
+            # Manejo de errores
+            return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class BoardGameCategoryView(
     mixins.CreateModelMixin,

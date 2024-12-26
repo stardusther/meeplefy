@@ -14,3 +14,10 @@ class BoardGameSerializer(serializers.ModelSerializer):
         model = boardgame_models.BoardGame
         fields = ('id', 'name', 'type', 'stars', 'categories', 'categories_data', 'tags')
         read_only_fields = ('id', 'stars')
+
+
+class HotItemsSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    type = serializers.CharField()
+    thumbnail = serializers.URLField()
+    image = serializers.URLField()
