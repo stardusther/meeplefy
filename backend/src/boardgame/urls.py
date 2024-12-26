@@ -9,7 +9,7 @@ from . import views as boardgame_views
 router = routers.DefaultRouter()
 # Boardgame view set endpoints
 router.register(r'boardgame', boardgame_views.BoardGameView, basename="boardgame")
-# router.register(r'boardgame_category', boardgame_views.BoardGameView, basename="boardgame_category")
+router.register(r'boardgame_category', boardgame_views.BoardGameCategoryView, basename="boardgame_category")
 
 urlpatterns = [
     path('', include((router.urls, "boardgame"), namespace="boardgame")),
