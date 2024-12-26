@@ -45,7 +45,26 @@ class BoardGameView(
 
     @action(methods=['get'], detail=False)
     def sync_games_from_bgg(self, request, *args, **kwargs):
-        print('Holaaa', g.name)
+        hot_items = bgg.hot_items('boardgame')
+
+        for hot_item in hot_items:
+            game = bgg.game(game_id=hot_item.id)._data
+            print('GAME FROM BGG', game)
+            game, created = boardgame_models.BoardGame.objects.update_or_create(
+                bgg_id=game["id"],
+                defaults={
+                    'name': game["name"],
+                    'image' : game["image"],
+                    'thumbnail' : game["thumbnail"],
+                    'stars': game["stats"]["average"],
+                    'type': boardgame_choices.TYPE_BOARDGAME_KEY,
+                    'min_num_players': game["minplayers"],
+                    'max_num_players':game["maxplayers"],
+                    'min_playing_time': game["minplaytime"],
+                    'max_playing_time': game["maxplaytime"],
+                }
+            )
+            print(created, game)
 
         return Response(status=status.HTTP_200_OK)
 
