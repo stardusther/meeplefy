@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Drawer, Box, IconButton, List, ListItem, ListItemIcon, ListItemText, Typography } from '@mui/material';
 import { styled, useTheme } from '@mui/material/styles';
+import { Link } from 'react-router-dom';
 
 // Icons
-import MenuIcon from '@mui/icons-material/Menu';
-import InboxIcon from '@mui/icons-material/MoveToInbox';
-import MailIcon from '@mui/icons-material/Mail';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
+import CasinoIcon from '@mui/icons-material/Casino';
+import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard';
 
 const drawerWidth = 210;
 const miniDrawerWidth = 60;
@@ -66,17 +66,35 @@ function Sidebar() {
 
       {/* Lista de opciones */}
       <List>
-        {['Inbox', 'Starred', 'Send email', 'Drafts'].map((text, index) => (
-          <ListItem button key={text}>
-            <ListItemIcon>
-              {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
-            </ListItemIcon>
-            <ListItemText primary={text} sx={{ opacity: open ? 1 : 0 }} />
-          </ListItem>
-        ))}
-      </List>
+      {[
+        { text: 'Dashboard', icon: <SpaceDashboardIcon />, link: '/dashboard' },
+        { text: 'Explore', icon: <SpaceDashboardIcon />, link: '/explore' },
+        { text: 'Library', icon: <CasinoIcon />, link: '/library' },
+        { text: 'Profile', icon: <ListItemIcon />, link: '/profile' },
+      ].map((item) => (
+        <ListItem
+          button
+          key={item.text}
+          component={Link}
+          to={item.link}
+          sx={{
+            textDecoration: 'none', // Sin subrayado
+            color: 'inherit', // Hereda el color de su contenedor
+            '&:visited': {
+              color: 'inherit', // Mantiene el color original
+            },
+            '&:hover': {
+              backgroundColor: 'rgba(0, 0, 0, 0.08)', // Efecto hover si deseas uno
+            },
+          }}
+        >
+          <ListItemIcon>{item.icon}</ListItemIcon>
+          <ListItemText primary={item.text} sx={{ opacity: open ? 1 : 0 }} />
+        </ListItem>
+      ))}
+    </List>
 
-      {/* Botón de colapso en la parte inferior */}
+      {/* Colapse button */}
       <Box
         sx={{
           position: 'absolute',
