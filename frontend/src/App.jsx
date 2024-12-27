@@ -6,7 +6,7 @@ import CssBaseline from '@mui/material/CssBaseline'; // Para el reset de CSS pre
 import {BrowserRouter as Router, Routes, Route} from 'react-router-dom';
 import { Box } from '@mui/material';
 
-import { Login, Dashboard, Navbar, Signup, UserProfile, ExplorePage} from "./components";
+import { Login, Dashboard, Navbar, Signup, UserProfile, ExplorePage, GameLibrary} from "./components";
 import { AuthProvider } from './common/AuthContext';
 import background from "./media/background3.jpg";
 import Sidebar from "./components/Sidebar/Sidebar.jsx";
@@ -41,6 +41,7 @@ function App() {
                                     <Route path="/dashboard" element={<Dashboard/>}/>
                                     <Route path="/profile" element={<UserProfile/>}/>
                                     <Route path="/explore" element={<ExplorePage/>}/>
+                                    <Route path="/library" element={<GameLibrary/>}/>
 
                                 </Routes>
                             </Box>
