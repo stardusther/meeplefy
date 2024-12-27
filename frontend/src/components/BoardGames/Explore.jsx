@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import api from "../../axiosConfig.js";
 import { Box, Typography, Grid, Card, CardContent, CardMedia } from '@mui/material';
 
-import GameCard from './GameCard';
+import GameCarousel from "./GamesCarousel";
 
 const ExplorePage = () => {
-  const [games, setGames] = useState([]);
+  const [trendingGames, setTrendingGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -14,7 +14,7 @@ const ExplorePage = () => {
     const fetchGames = async () => {
       try {
         const response = await api.get('/boardgame/get_most_played_games');
-        setGames(response.data); // Asegúrate de que el backend devuelva un array de juegos
+        setTrendingGames(response.data); // Asegúrate de que el backend devuelva un array de juegos
       } catch (err) {
         setError('Error fetching games');
         console.error(err);
@@ -35,18 +35,9 @@ const ExplorePage = () => {
   }
 
   return (
-    <Box sx={{ p: 4 }}>
-      <Typography variant="h4" gutterBottom>
-        Most Played Board Games
-      </Typography>
-      <Grid container spacing={2}>
-        {games.map((game) => (
-          <Grid item xs={12} sm={6} md={4} key={game.id}>
-            <GameCard game={game} /> {/* Usa el componente GameCard */}
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
+              <GameCarousel title="Juegos en tendencia" games={trendingGames} visibleCards={3} />
+
+
   );
 };
 

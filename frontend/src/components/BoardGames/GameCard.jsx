@@ -1,13 +1,15 @@
 import React from 'react';
 import {Card, CardMedia, CardContent, Typography, Box, Badge} from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
+import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 
-const GameCard = ({game}) => {
+const GameCard = ({game, height}) => {
     return (
         <Card
             sx={{
                 position: 'relative',
-                height: 300, // Altura fija para todas las tarjetas
+                height: height, // Altura fija para todas las tarjetas
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-end',
@@ -76,23 +78,28 @@ const GameCard = ({game}) => {
                 <Typography variant="h5" sx={{mb: 1}}>
                     {game.name}
                 </Typography>
+
+                {/*Stars*/}
                 <Typography variant="body1" sx={{display: 'flex', alignItems: 'center', mb: 1}}>
                     {parseFloat(game.average_rating).toFixed(1)} <StarIcon
                     sx={{fontSize: 16, color: 'gold', ml: 0.5}}/>
                 </Typography>
-                <Typography variant="body2" sx={{mb: 1}}>
-                    <strong>Players:</strong>{' '}
-                    {game.min_num_players === game.max_num_players
-                        ? game.min_num_players
-                        : `${game.min_num_players} - ${game.max_num_players}`}
-                </Typography>
-                <Typography variant="body2">
-                    <strong>Playtime:</strong>{' '}
-                    {game.min_playing_time === game.max_playing_time
-                        ? `${game.min_playing_time} minutes`
-                        : `${game.min_playing_time} - ${game.max_playing_time} minutes`}
+
+                {/*Players*/}
+                <Typography variant="body2" sx={{ mb: 1, display: 'flex', alignItems: 'center' }}>
+                  <PeopleAltIcon sx={{ fontSize: 18, mr: 1, verticalAlign: 'middle' }} /> {/* Ícono de jugadores */}
+                  {game.min_num_players === game.max_num_players
+                    ? game.min_num_players
+                    : `${game.min_num_players} - ${game.max_num_players}`}
                 </Typography>
 
+                {/*Playing time*/}
+                <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
+                  <AccessTimeFilledIcon sx={{ fontSize: 18, mr: 1, verticalAlign: 'middle' }} /> {/* Ícono de tiempo */}
+                  {game.min_playing_time === game.max_playing_time
+                    ? `${game.min_playing_time} minutes`
+                    : `${game.min_playing_time} - ${game.max_playing_time} minutes`}
+                </Typography>
             </Box>
         </Card>
     );
