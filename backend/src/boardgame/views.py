@@ -56,7 +56,7 @@ class BoardGameView(
                     'name': game["name"],
                     'image' : game["image"],
                     'thumbnail' : game["thumbnail"],
-                    'stars': game["stats"]["average"],
+                    'average_rating': game["stats"]["average"],
                     'type': boardgame_choices.TYPE_BOARDGAME_KEY,
                     'min_num_players': game["minplayers"],
                     'max_num_players':game["maxplayers"],
@@ -64,7 +64,6 @@ class BoardGameView(
                     'max_playing_time': game["maxplaytime"],
                 }
             )
-            print(created, game)
 
         return Response(status=status.HTTP_200_OK)
 
@@ -75,42 +74,20 @@ class BoardGameView(
     @action(methods=['get'], detail=False)
     def get_most_played_games(self, request, *args, **kwargs):
         try:
-            # Obtener lista de hot items
+            # Get BGG hot items
             hot_items = bgg.hot_items('boardgame')[:10]
 
-            # Procesar cada hot item para obtener más detalles
             games_details = []
             for hot_item in hot_items:
-                data = hot_item._data
-
-                if boardgame_models.BoardGame.objects.filter(bgg_id=hot_item.id).exists():
-                    game = boardgame_models.BoardGame.objects.get(bgg_id=hot_item.id)
-                else:
-                   game = bgg.game(game_id=hot_item.id)
-                   game = boardgame_models.BoardGame.objects.create(
-                       name=game.name,
-                       image=game.image,
-                       thumbnail=game.thumbnail,
-                       bgg_id=game.id,
-                       stars=game.stats.average,
-                       type=boardgame_choices.BOARDGAME_KEY
-                   )
-                print('GAME:', game.__dict__)
-                games_details.append({
-                    "name": game.name,
-                    "rating": game.stars if game.stars else None,  # Rating promedio
-                    "thumbnail": game.thumbnail,  # Imagen principal
-                    "type": 'boardgame',
-                    "image": game.image
-                })
-
-            # Serializar y responder
+                # Get the game from the database to get all the info needed
+                game = boardgame_models.BoardGame.objects.get(bgg_id=hot_item.id)
+                # Append the game
+                games_details.append(game)
             return Response(
                 boardgame_serializers.HotItemsSerializer(games_details, many=True).data,
                 status=status.HTTP_200_OK
             )
         except Exception as e:
-            # Manejo de errores
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class BoardGameCategoryView(
