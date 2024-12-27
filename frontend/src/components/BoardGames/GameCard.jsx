@@ -1,10 +1,10 @@
 import React from 'react';
-import {Card, CardMedia, CardContent, Typography, Box, Badge} from '@mui/material';
+import {Card, CardMedia, Typography, Box, Badge} from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 
-const GameCard = ({game, height}) => {
+const GameCard = ({game, height = 300}) => {
     return (
         <Card
             sx={{

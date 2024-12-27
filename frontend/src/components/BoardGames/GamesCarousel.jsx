@@ -1,30 +1,25 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import GameCard from "./GameCard.jsx";
 
 const GameCarousel = ({ title, games, visibleCards = 3 }) => {
-  const carouselRef = useRef(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Función para desplazar el carrusel
+  const totalCards = games.length;
+  const maxIndex = totalCards - visibleCards;
+
   const scroll = (direction) => {
-    if (carouselRef.current) {
-      const { scrollLeft, clientWidth, scrollWidth } = carouselRef.current;
-      const singleCardWidth = clientWidth / visibleCards;
+    let newIndex = currentIndex;
 
-      let newScrollPosition =
-        direction === 'left' ? scrollLeft - singleCardWidth : scrollLeft + singleCardWidth;
-
-      // Si llegamos al final, volvemos al inicio
-      if (newScrollPosition <= 0) {
-        newScrollPosition = scrollWidth - clientWidth; // Ir al final
-      } else if (newScrollPosition + clientWidth >= scrollWidth) {
-        newScrollPosition = 0; // Volver al inicio
-      }
-
-      carouselRef.current.scrollTo({ left: newScrollPosition, behavior: 'smooth' });
+    if (direction === 'left') {
+      newIndex = currentIndex === 0 ? maxIndex : currentIndex - 1;
+    } else {
+      newIndex = currentIndex === maxIndex ? 0 : currentIndex + 1;
     }
+
+    setCurrentIndex(newIndex);
   };
 
   return (
@@ -55,20 +50,17 @@ const GameCarousel = ({ title, games, visibleCards = 3 }) => {
 
         {/* Contenido del carrusel */}
         <Box
-          ref={carouselRef}
           sx={{
             display: 'flex',
-            overflowX: 'auto',
-            scrollBehavior: 'smooth',
-            maxWidth: '100%',
-            '&::-webkit-scrollbar': { display: 'none' }, // Ocultar barra de desplazamiento
+            transition: 'transform 0.5s ease',
+            transform: `translateX(-${(100 / visibleCards) * currentIndex}%)`,
           }}
         >
-          {games.map((game) => (
+          {games.map((game, index) => (
             <Box
-              key={game.id}
+              key={game.id || index}
               sx={{
-                flex: `0 0 calc(100% / ${visibleCards})`, // Ajusta el ancho según la cantidad visible
+                flex: `0 0 calc(100% / ${visibleCards})`,
                 maxWidth: `calc(100% / ${visibleCards})`,
                 p: 1,
               }}

@@ -35,9 +35,7 @@ const ExplorePage = () => {
   }
 
   return (
-              <GameCarousel title="Juegos en tendencia" games={trendingGames} visibleCards={3} />
-
-
+    <GameCarousel title="Juegos en tendencia" games={trendingGames} visibleCards={4} />
   );
 };
 
