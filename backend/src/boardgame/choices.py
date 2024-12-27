@@ -1,5 +1,5 @@
 TYPE_BOARDGAME_KEY = 'boardgame'
-TYPE_BOARDGAME_STR = 'Board game'
+TYPE_BOARDGAME_STR = 'Boardgame'
 
 TYPE_EXPANSION_KEY = 'expansion'
 TYPE_EXPANSION_STR = 'Expansion'
