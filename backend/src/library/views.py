@@ -8,9 +8,13 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from boardgamegeek import BGGClient
+from boardgame import models as boardgame_models
 from library import models as library_models
 from library import serializers as library_serializers
-# Create your views here.
+
+bgg = BGGClient()
+
 class LibraryView(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
@@ -27,11 +31,48 @@ class LibraryView(
     # Define the fields to search and order for
     search_fields = ("user__name", "name",)
     ordering_fields = ("name", )
+    filterset_fields = ['user', 'boardgames__name']
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'sync_bgg_library']:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
+
+    @action(methods=['get'], detail=False)
+    def sync_bgg_library(self, request, *args, **kwargs):
+        from boardgame import choices as boardgame_choices
+
+        username = 'stardusther'
+        collection = bgg.collection(username, own=True)
+        owned_games = []
+        if collection:
+            for game in collection:
+
+                game, created = boardgame_models.BoardGame.objects.get_or_create(
+                    bgg_id=game.id,
+                    defaults={
+                        'name': game.name,
+                        'image': game.image,
+                        'thumbnail': game.thumbnail,
+                        'average_rating': game.stats["average"],
+                        'type': boardgame_choices.TYPE_BOARDGAME_KEY,
+                        'min_num_players': game.minplayers,
+                        'max_num_players': game.maxplayers,
+                        'min_playing_time': game.minplaytime,
+                        'max_playing_time': game.maxplaytime,
+                        'publication_year': game.yearpublished
+                    }
+                )
+                owned_games.append(game)
+            library, created = library_models.Library.objects.get_or_create(
+                name='Owned Games',
+                user = request.user,
+            )
+            if owned_games:
+                library.boardgames.set(owned_games)
+        else:
+            print(f"El usuario {username} no tiene juegos registrados en su colección.")
+        return Response(status=status.HTTP_200_OK)
