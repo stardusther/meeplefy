@@ -40,8 +40,8 @@ class BoardGame(TimeStampedModel):
         max_length=250,
         default=boardgame_choices.TYPE_BOARDGAME_KEY
     )
-    stars = models.FloatField(
-        verbose_name='Stars',
+    average_rating = models.FloatField(
+        verbose_name='Average rating',
         null=True
     )
     categories = models.ManyToManyField(
