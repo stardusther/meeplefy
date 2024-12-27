@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Drawer, Box, IconButton, List, ListItem, ListItemIcon, ListItemText, Typography } from '@mui/material';
 import { styled, useTheme } from '@mui/material/styles';
 import { Link } from 'react-router-dom';
-
+import { useAuth } from '../../common/AuthContext';
 // Icons
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
@@ -50,6 +50,11 @@ const DrawerStyled = styled(Drawer, { shouldForwardProp: (prop) => prop !== 'ope
 function Sidebar() {
   const theme = useTheme();
   const [open, setOpen] = useState(true);
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+      return null;
+  }
 
   const handleDrawerToggle = () => {
     setOpen(!open);
@@ -73,7 +78,6 @@ function Sidebar() {
         { text: 'Profile', icon: <ListItemIcon />, link: '/profile' },
       ].map((item) => (
         <ListItem
-          button
           key={item.text}
           component={Link}
           to={item.link}

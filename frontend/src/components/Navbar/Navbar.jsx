@@ -1,11 +1,10 @@
 import {AppBar, Toolbar, Typography, Button, Box} from '@mui/material';
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import {useNavigate} from 'react-router-dom';
 
 import api from "../../axiosConfig.js";
 import AccountMenu from "./AccountMenu";
 import { useAuth } from '../../common/AuthContext';
-import Sidebar from "../Sidebar/Sidebar.jsx";
 
 function Navbar() {
     const {isAuthenticated, logout} = useAuth();
