@@ -6,24 +6,52 @@ import GameCarousel from "./GamesCarousel";
 
 const ExplorePage = () => {
   const [trendingGames, setTrendingGames] = useState([]);
+  const [userGames, setUserGames] = useState([]);
+  const [newGames, setNewGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     // Llamada al backend
-    const fetchGames = async () => {
+    const fetchTrendingGames = async () => {
       try {
         const response = await api.get('/boardgame/get_most_played_games');
-        setTrendingGames(response.data); // Asegúrate de que el backend devuelva un array de juegos
+        setTrendingGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
       } catch (err) {
-        setError('Error fetching games');
+        setError('Error fetching popular games');
         console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchGames();
+    const fetchLatestGames = async () => {
+      try {
+        const response = await api.get('/boardgame/get_newly_added_games');
+        setNewGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
+      } catch (err) {
+        setError('Error fetching latest games');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const fetchUserGames = async () => {
+      try {
+        const response = await api.get('/boardgame/get_user_recommended_games');
+        setUserGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
+      } catch (err) {
+        setError('Error fetching user recommended games');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrendingGames();
+    fetchLatestGames();
+    // fetchUserGames();
   }, []);
 
   if (loading) {
@@ -35,7 +63,11 @@ const ExplorePage = () => {
   }
 
   return (
-    <GameCarousel title="Juegos en tendencia" games={trendingGames} visibleCards={4} />
+      <>
+        <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4} />
+        <GameCarousel title="Juegos publicados este año" games={newGames} visibleCards={4} />
+        <GameCarousel title="Nuestra selección para ti" games={trendingGames} visibleCards={4} />
+      </>
   );
 };
 

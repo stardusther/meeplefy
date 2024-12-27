@@ -37,9 +37,9 @@ const GameCarousel = ({ title, games, visibleCards = 3 }) => {
           sx={{
             position: 'absolute',
             top: '50%',
-            left: 0,
+            left: '20px', // Aseguramos un margen desde el borde izquierdo
             zIndex: 1,
-            transform: 'translateY(-50%)',
+            transform: 'translate(0, -50%)', // Centrado más preciso
             backgroundColor: 'rgba(0,0,0,0.5)',
             color: '#fff',
             '&:hover': { backgroundColor: 'rgba(0,0,0,0.7)' },
@@ -76,9 +76,9 @@ const GameCarousel = ({ title, games, visibleCards = 3 }) => {
           sx={{
             position: 'absolute',
             top: '50%',
-            right: 0,
+            right: '20px', // Aseguramos un margen desde el borde derecho
             zIndex: 1,
-            transform: 'translateY(-50%)',
+            transform: 'translate(0, -50%)', // Centrado más preciso
             backgroundColor: 'rgba(0,0,0,0.5)',
             color: '#fff',
             '&:hover': { backgroundColor: 'rgba(0,0,0,0.7)' },
