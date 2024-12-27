@@ -85,6 +85,10 @@ class BoardGame(TimeStampedModel):
         verbose_name='Maximum playing time',
         null=True
     )
+    publication_year = models.IntegerField(
+        verbose_name='Publication year',
+        null=True
+    )
 
     class Meta:
         verbose_name = _('Board game')

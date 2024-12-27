@@ -8,13 +8,14 @@ class CategorySerializer(serializers.ModelSerializer):
         model = boardgame_models.BoardGameCategory
         fields = '__all__'
 
+
 class BoardGameSerializer(serializers.ModelSerializer):
     categories_data = CategorySerializer(many=True, read_only=True)
     class Meta:
         model = boardgame_models.BoardGame
         fields = ('id', 'name', 'type', 'image', 'thumbnail', 'average_rating', 'categories',
                   'categories_data', 'tags', 'min_num_players', 'max_num_players',
-                  'min_playing_time', 'max_playing_time')
+                  'publication_year', 'min_playing_time', 'max_playing_time')
         read_only_fields = ('id', 'average_rating')
 
 

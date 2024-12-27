@@ -1,4 +1,5 @@
 # Django imports
+import datetime
 import drf_yasg.utils
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg.utils import swagger_auto_schema
@@ -38,7 +39,8 @@ class BoardGameView(
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
-        if self.action in ['list', 'retrieve', 'sync_games_from_bgg', 'get_most_played_games']:
+        if self.action in ['list', 'retrieve', 'sync_games_from_bgg', 'get_most_played_games',
+                           'get_user_recommended_games', 'get_newly_added_games']:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
@@ -49,7 +51,6 @@ class BoardGameView(
 
         for hot_item in hot_items:
             game = bgg.game(game_id=hot_item.id)._data
-            print('GAME FROM BGG', game)
             game, created = boardgame_models.BoardGame.objects.update_or_create(
                 bgg_id=game["id"],
                 defaults={
@@ -62,6 +63,7 @@ class BoardGameView(
                     'max_num_players':game["maxplayers"],
                     'min_playing_time': game["minplaytime"],
                     'max_playing_time': game["maxplaytime"],
+                    'publication_year': game["yearpublished"]
                 }
             )
 
@@ -75,7 +77,7 @@ class BoardGameView(
     def get_most_played_games(self, request, *args, **kwargs):
         try:
             # Get BGG hot items
-            hot_items = bgg.hot_items('boardgame')[:10]
+            hot_items = bgg.hot_items('boardgame')
 
             games_details = []
             for hot_item in hot_items:
@@ -83,12 +85,52 @@ class BoardGameView(
                 game = boardgame_models.BoardGame.objects.get(bgg_id=hot_item.id)
                 # Append the game
                 games_details.append(game)
-            return Response(
-                boardgame_serializers.HotItemsSerializer(games_details, many=True).data,
-                status=status.HTTP_200_OK
-            )
+
+            # Paginate result
+            page = self.paginate_queryset(games_details)
+            if page is not None:
+                serialized_data = boardgame_serializers.HotItemsSerializer(page, many=True).data
+                return self.get_paginated_response(serialized_data)
+
+            serialized_data = boardgame_serializers.HotItemsSerializer(games_details,
+                                                                       many=True).data
+            return Response(serialized_data, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    @action(methods=['get'], detail=False)
+    def get_newly_added_games(self, request, *args, **kwargs):
+        # Get current year
+        this_year = datetime.datetime.today().year
+
+        # Get games published in this year
+        games = boardgame_models.BoardGame.objects.filter(
+            publication_year=this_year
+        ).order_by('?')
+
+        # If the current year has no games, try the last one
+        if not games.exists():
+            games = boardgame_models.BoardGame.objects.filter(
+                publication_year=this_year - 1
+            ).order_by('?')
+
+        # Paginated response
+        page = self.paginate_queryset(games)
+        if page is not None:
+            serializer = boardgame_serializers.HotItemsSerializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        # If there is no pagination, return all results
+        serializer = boardgame_serializers.HotItemsSerializer(games, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @action(methods=['get'], detail=False)
+    def get_user_recommended_games(self, request, *args, **kwargs):
+        print('Work in progress')
+        return Response(
+                # boardgame_serializers.HotItemsSerializer(games, many=True).data,
+                status=status.HTTP_200_OK
+            )
 
 class BoardGameCategoryView(
     mixins.CreateModelMixin,
