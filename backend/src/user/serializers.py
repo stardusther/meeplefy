@@ -1,7 +1,9 @@
 #Django imports
 from django.contrib.auth.hashers import make_password
+from django.utils.translation import gettext as _
 # DRF imports
 from rest_framework import serializers
+from rest_framework.exceptions import ValidationError
 # App imports
 from user import models as user_models
 
@@ -23,10 +25,15 @@ class UserSerializer(serializers.ModelSerializer):
             picture = None # Set the picture to None
         return picture
 
+    def validate_bgg_username(self, bgg_username):
+        if user_models.User.objects.filter(bgg_username=bgg_username).exists():
+            raise ValidationError(_("This BGG username is already in use"))
+        return bgg_username
+
     class Meta:
         model = user_models.User
         fields = ('id', 'email', 'username', 'password', 'first_name', 'last_name', 'is_active',
-                  'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture')
+                  'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture', 'bgg_username')
         read_only_fields = ('id', 'date_joined', 'last_login')
 
 
