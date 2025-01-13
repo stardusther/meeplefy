@@ -46,7 +46,7 @@ class LibraryView(
     def sync_bgg_library(self, request, *args, **kwargs):
         from boardgame import choices as boardgame_choices
 
-        username = 'stardusther'
+        username = request.user.bgg_username
         collection = bgg.collection(username, own=True)
         owned_games = []
         if collection:
