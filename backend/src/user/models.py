@@ -47,6 +47,12 @@ class User(AbstractUser):
         default=True,
         help_text=_("Indicates if the user is active.")
     )
+    bgg_username = models.CharField(
+        verbose_name=_("Username"),
+        max_length=150,
+        help_text=_("The user's username."),
+        null=True
+)
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
