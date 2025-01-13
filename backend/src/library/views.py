@@ -12,6 +12,7 @@ from boardgamegeek import BGGClient
 from boardgame import models as boardgame_models
 from library import models as library_models
 from library import serializers as library_serializers
+from library import choices as library_choices
 
 bgg = BGGClient()
 
@@ -29,9 +30,9 @@ class LibraryView(
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
     # Define the fields to search and order for
-    search_fields = ("user__name", "name",)
-    ordering_fields = ("name", )
-    filterset_fields = ['user', 'boardgames__name']
+    search_fields = ("user__name", "title",)
+    ordering_fields = ("title", )
+    filterset_fields = ['user', ]
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
@@ -51,7 +52,7 @@ class LibraryView(
         if collection:
             for game in collection:
 
-                game, created = boardgame_models.BoardGame.objects.get_or_create(
+                game, created = boardgame_models.BoardGame.objects.update_or_create(
                     bgg_id=game.id,
                     defaults={
                         'name': game.name,
@@ -68,11 +69,45 @@ class LibraryView(
                 )
                 owned_games.append(game)
             library, created = library_models.Library.objects.get_or_create(
-                name='Owned Games',
+                title='Owned Games',
                 user = request.user,
             )
             if owned_games:
-                library.boardgames.set(owned_games)
+                for game in owned_games:
+                    library_game, created = library_models.LibraryBoardGame.objects.get_or_create(
+                        library=library,
+                        boardgame=game,
+                        defaults={
+                            'status': library_choices.STATUS_OWNED_KEY
+                        }
+                    )
         else:
             print(f"El usuario {username} no tiene juegos registrados en su colección.")
         return Response(status=status.HTTP_200_OK)
+
+
+class LibraryBoardgameView(
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
+    """Boardgame view set to handle the user endpoints"""
+    queryset = library_models.LibraryBoardGame.objects.all()
+    serializer_class = library_serializers.LibraryBoardGameSerializer
+    filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
+    permission_classes = (IsAdminUser,)
+    # Define the fields to search and order for
+    search_fields = ("boardgame__name", "library__title",)
+    ordering_fields = ("library__title", "boardgame__name",)
+    filterset_fields = ['boardgame', 'library']
+
+    def get_permissions(self):
+        """Method to get the permissions for the view set actions (endpoints)"""
+        # Allow only authenticated users to:
+        if self.action in ['list', 'retrieve', 'sync_bgg_library']:
+            return [IsAuthenticated()]
+        # Else default to IsAdminUser
+        return super().get_permissions()
