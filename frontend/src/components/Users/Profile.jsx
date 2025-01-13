@@ -23,6 +23,7 @@ const UserProfile = () => {
         username: user?.username || '',
         bio: user?.bio || '',
         profileImage: user?.picture || null,
+        bgg_username: user?.bgg_username || '',
     });
 
     const [previewImage, setPreviewImage] = useState(null); // Para la previsualización de la imagen
@@ -39,14 +40,15 @@ const UserProfile = () => {
                     email: response.data.email || '',
                     username: response.data.username || '',
                     bio: response.data.bio || '',
+                    bgg_username: response.data.bgg_username || '',
                     profileImage: response.data.picture || null, // URL de la imagen de perfil
                 });
 
                 // Establece la imagen actual como la previsualización inicial
                 setPreviewImage(response.data.picture);
             } catch (err) {
-                console.error('Error al cargar los datos del usuario:', err);
-                setError('Error al cargar los datos del usuario');
+                console.error('Error when loading user data:', err);
+                setError('Error when loading user data');
             } finally {
                 setLoading(false);
             }
@@ -103,6 +105,7 @@ const UserProfile = () => {
             if (formData.email) updateData.append('email', formData.email);
             if (formData.username) updateData.append('username', formData.username);
             if (formData.bio) updateData.append('bio', formData.bio);
+            if (formData.bgg_username) updateData.append('bgg_username', formData.bgg_username);
             if (formData.profileImage instanceof File) {
                 updateData.append('picture', formData.profileImage);
             }
@@ -122,7 +125,7 @@ const UserProfile = () => {
             setPreviewImage(response.data.picture); // Actualiza la previsualización con la URL de la nueva imagen
             setEditing(false);
         } catch (err) {
-            setError('Error al actualizar los datos del usuario');
+            setError('Error when updating user data');
         } finally {
             setLoading(false);
         }
@@ -192,6 +195,15 @@ const UserProfile = () => {
                     label="Email"
                     name="email"
                     value={formData.email}
+                    onChange={handleInputChange}
+                    fullWidth
+                    margin="normal"
+                    disabled={!editing}
+                />
+                <TextField
+                    label="Usuario BoardGameGeek"
+                    name="bgg_username"
+                    value={formData.bgg_username}
                     onChange={handleInputChange}
                     fullWidth
                     margin="normal"
