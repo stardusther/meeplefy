@@ -30,6 +30,11 @@ class UserSerializer(serializers.ModelSerializer):
             raise ValidationError(_("This BGG username is already in use"))
         return bgg_username
 
+    def validate_username(self, username):
+        if user_models.User.objects.filter(username=username).exists():
+            raise ValidationError(_("This username is already in use"))
+        return username
+
     class Meta:
         model = user_models.User
         fields = ('id', 'email', 'username', 'password', 'first_name', 'last_name', 'is_active',

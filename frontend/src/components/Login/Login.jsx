@@ -23,7 +23,6 @@ import { useSnackbar } from 'notistack';
 function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [errorMessage, setErrorMessage] = useState('');
     const { enqueueSnackbar } = useSnackbar();
 
     const navigate = useNavigate();
@@ -43,9 +42,9 @@ function Login() {
             navigate('/dashboard');
         } catch (error) {
             if (error.response) {
-                setErrorMessage(error.response.data.message || 'Login failed');
+                enqueueSnackbar(error.response.data.message || 'Login failed', { variant: 'error' })
             } else {
-                setErrorMessage('Something went wrong.');
+                enqueueSnackbar('Something went wrong.', { variant: 'error' })
             }
         }
     };
@@ -78,9 +77,6 @@ function Login() {
                 <Typography component="h1" variant="h4" gutterBottom color='primary'>
                     ¡Hola de nuevo!
                 </Typography>
-                {/* Mostrar el error general si existe */}
-                {errorMessage && (enqueueSnackbar(errorMessage, { variant: 'error' })
-                )}
                 <Divider role="presentation" variant='middle' flexItem sx={{
                     margin: 2,
                 }}/>

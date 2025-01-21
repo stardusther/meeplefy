@@ -17,13 +17,13 @@ import {LockOutlined, MailOutlined} from '@mui/icons-material';
 import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded';
 import { useNavigate } from 'react-router-dom';
 import api from "../../axiosConfig.js";
+import { useSnackbar } from 'notistack';
 
 function Signup() {
     const [email, setEmail] = useState('');
     const [confirmEmail, setConfirmEmail] = useState('');
-
+    const { enqueueSnackbar } = useSnackbar();
     const [password, setPassword] = useState('');
-    const [errorMessage, setErrorMessage] = useState('');
     const [emailError, setEmailError] = useState('');
 
     const navigate = useNavigate();
@@ -46,9 +46,9 @@ function Signup() {
             navigate('/login');
         } catch (error) {
             if (error.response) {
-                setErrorMessage(error.response.data.message || 'Fallo al iniciar sesión');
+                enqueueSnackbar(error.response.data.message, { variant: 'error' })
             } else {
-                setErrorMessage('Algo salió mal.');
+                enqueueSnackbar('Algo salió mal', { variant: 'error' })
             }
         }
     };
@@ -81,12 +81,6 @@ function Signup() {
                 <Typography component="h1" variant="h4" gutterBottom color='primary'>
                     ¡Bienvenido!
                 </Typography>
-                {/* Mostrar el error general si existe */}
-                {errorMessage && (
-                    <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
-                        {errorMessage}
-                    </Alert>
-                )}
                 <Divider role="presentation" variant='middle' flexItem sx={{
                     margin: 2,
                 }}/>

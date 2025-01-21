@@ -28,7 +28,7 @@ class User(AbstractUser):
         verbose_name=_("Username"),
         max_length=150,
         help_text=_("The user's username."),
-        unique=True
+        null=True
     )
     password = models.CharField(
         verbose_name=_("Password"),
