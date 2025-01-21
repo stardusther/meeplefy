@@ -10,20 +10,21 @@ import {
     Link,
     TextField,
     Typography,
-    Alert
 } from '@mui/material';
 
 import {LockOutlined, MailOutlined} from '@mui/icons-material';
 import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded';
 import { useNavigate } from 'react-router-dom';
-import axios from "axios";
 import { useAuth } from '../../common/AuthContext';
 import api from "../../axiosConfig.js";
+import { useSnackbar } from 'notistack';
+
 
 function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
+    const { enqueueSnackbar } = useSnackbar();
 
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -78,10 +79,7 @@ function Login() {
                     ¡Hola de nuevo!
                 </Typography>
                 {/* Mostrar el error general si existe */}
-                {errorMessage && (
-                    <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
-                        {errorMessage}
-                    </Alert>
+                {errorMessage && (enqueueSnackbar(errorMessage, { variant: 'error' })
                 )}
                 <Divider role="presentation" variant='middle' flexItem sx={{
                     margin: 2,

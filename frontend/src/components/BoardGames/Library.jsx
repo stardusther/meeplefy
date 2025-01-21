@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Box, Typography, Grid } from '@mui/material';
+import {useEffect, useState} from 'react';
+import {Box, Grid, Typography} from '@mui/material';
 import GameCard from "./GameCard.jsx";
 import SearchBar from '../../common/SearchBar.jsx';
 import api from "../../axiosConfig.js";
-import { useAuth } from "../../common/AuthContext.jsx";
+import {useAuth} from "../../common/AuthContext.jsx";
+import { useSnackbar } from 'notistack';
+
 
 const GameLibrary = () => {
   const [userLibraries, setUserLibraries] = useState([]); // Todas las bibliotecas del usuario
@@ -11,6 +13,7 @@ const GameLibrary = () => {
   const [searchText, setSearchText] = useState(''); // Texto de búsqueda
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { enqueueSnackbar } = useSnackbar();
   const { user } = useAuth();
 
   useEffect(() => {
@@ -22,8 +25,9 @@ const GameLibrary = () => {
         });
         setUserLibraries(response.data.results);
         setFilteredLibraries(response.data.results); // Inicializamos con todos los juegos
+        enqueueSnackbar('Libraries loaded successfully!', { variant: 'success' });
       } catch (err) {
-        setError('Error fetching user libraries');
+        enqueueSnackbar('Failed to load libraries. Please try again.', { variant: 'error' });
         console.error(err);
       } finally {
         setLoading(false);
@@ -31,7 +35,7 @@ const GameLibrary = () => {
     };
 
     fetchUserLibraries();
-  }, [user.id]);
+  }, [user.id, enqueueSnackbar]);
 
   useEffect(() => {
     // Filtrar juegos según el texto de búsqueda
@@ -50,11 +54,7 @@ const GameLibrary = () => {
 
 
   if (loading) {
-    return <Typography variant="h6">Loading libraries...</Typography>;
-  }
-
-  if (error) {
-    return <Typography variant="h6" color="error">{error}</Typography>;
+    return null;
   }
 
   return (

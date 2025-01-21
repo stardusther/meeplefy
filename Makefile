@@ -45,3 +45,5 @@ down-dev: ## Stop and remove all developer service's containers
 	$(COMPOSE_DEV) down --remove-orphans
 wipe-dev-api-database: down-dev ## Wipe local api database volumes
 	docker volume rm $(PROJECTNAME_DEV)_mariadb_data
+install-package:  ## Installs a new package inside the frontend container
+	$(COMPOSE_DEV) exec -it frontend yarn add $(pkg)
