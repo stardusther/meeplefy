@@ -202,3 +202,6 @@ CORS_ALLOW_CREDENTIALS = True
 # Media settings
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
+
+# CELERY
+CELERY_BROKER_URL=config('REDIS_URL', default='redis://redis:6379/0')

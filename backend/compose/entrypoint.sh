@@ -24,6 +24,19 @@ mariadb_ready() {
   echo "MariaDB started"
 }
 
+# Prepare and run celery
+start_celery() {
+  echo "Starting Celery: $1"
+  if [ "$1" = "worker" ]; then
+    celery -A main worker --loglevel=info --concurrency=4
+  elif [ "$1" = "beat" ]; then
+    celery -A main beat --loglevel=info
+  else
+    echo "Invalid Celery command"
+    exit 1
+  fi
+}
+
 # Function to remove InnoDB log files
 remove_innodb_logs() {
   echo "Removing InnoDB log files..."
@@ -41,4 +54,16 @@ mariadb_ready
 django_migrate
 
 # Execute the command passed to the container
-exec "$@"
+case "$1" in
+  celery-worker)
+    shift
+    start_celery worker "$@"
+    ;;
+  celery-beat)
+    shift
+    start_celery beat "$@"
+    ;;
+  *)
+    exec "$@"
+    ;;
+esac

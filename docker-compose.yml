@@ -14,7 +14,7 @@ services:
     volumes:
       - mariadb_data:/var/lib/mysql
 
-  backend:
+  backend: &django
     build:
       context: ./backend
       dockerfile: ./compose/local/Dockerfile
@@ -44,6 +44,35 @@ services:
     command: yarn dev
     depends_on:
       - backend
+
+  redis:
+    image: redis:7
+
+  celeryworker-concurrent:
+    <<: *django
+    depends_on:
+      - redis
+      - mariadb
+      - celerybeat
+    ports: [ ]
+    command: celery -A main worker --concurrency=4 --loglevel=info
+
+  celeryworker-non-concurrent:
+    <<: *django
+    depends_on:
+      - redis
+      - mariadb
+      - celerybeat
+    ports: [ ]
+    command: celery -A main worker --concurrency=1 --loglevel=info
+
+  celerybeat:
+    <<: *django
+    depends_on:
+      - redis
+      - mariadb
+    ports: [ ]
+    command: celery-beat
 
 volumes:
   mariadb_data:

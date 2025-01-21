@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "plataforma_digital_a360"
-version = "1.0"
+name = "meeplefy"
+version = "2.0"
 dependencies = [
     # Python
     # ------------------------------------------------------------------------------
@@ -43,6 +43,12 @@ dependencies = [
     # Board Game Geek API
     # ------------------------------------------------------------------------------
     "bgg-api >= 1.1.10",  # https://github.com/SukiCZ/boardgamegeek
+
+    # Celery
+    # ------------------------------------------------------------------------------
+    "celery==5.3.1", # https://github.com/celery/celery
+    "redis==4.5.5", # https://github.com/andymccurdy/redis-py
+    "django-redis==5.3.0",
 ]
 
 [project.optional-dependencies]
