@@ -49,5 +49,5 @@ Thumbs.db
 *.wmv
 
 # Backend media files
-backend/media/
+./backend/src/media
 
