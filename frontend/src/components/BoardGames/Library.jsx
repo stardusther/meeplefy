@@ -169,7 +169,14 @@ const GameLibrary = () => {
             {searchResults.map((game) => (
               <ListItem key={game.id} button onClick={() => handleSelectGame(game.id)}>
                 <Checkbox checked={selectedGames.includes(game.id)} />
-                <ListItemText primary={game.name} />
+                <Box display="flex" alignItems="center" gap={2}>
+                  <img
+                    src={game.thumbnail || game.image || '/default-image.jpg'}
+                    alt={game.name}
+                    style={{ width: 50, height: 50, borderRadius: 4 }}
+                  />
+                  <ListItemText primary={game.name} />
+                </Box>
               </ListItem>
             ))}
           </List>
