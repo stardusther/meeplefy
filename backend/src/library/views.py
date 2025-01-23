@@ -108,7 +108,6 @@ class LibraryBoardgameView(
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
-        print(self.action)
         if self.action in ['list', 'retrieve', 'sync_bgg_library', 'create', 'update',
                            'partial_update', 'destroy']:
             return [IsAuthenticated()]
