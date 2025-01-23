@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Box, Grid, Typography, Button } from '@mui/material';
+import { Box, Grid, Typography, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, List, ListItem, ListItemText, Checkbox } from '@mui/material';
 import GameCard from "./GameCard.jsx";
 import SearchBar from '../../common/SearchBar.jsx';
 import api from "../../axiosConfig.js";
@@ -15,6 +15,10 @@ const GameLibrary = () => {
   const [loading, setLoading] = useState(true);
   const { enqueueSnackbar } = useSnackbar();
   const { user } = useAuth();
+
+  const [dialogOpen, setDialogOpen] = useState(false); // Estado del diálogo
+  const [searchResults, setSearchResults] = useState([]); // Resultados de la búsqueda
+  const [selectedGames, setSelectedGames] = useState([]); // Juegos seleccionados para añadir
 
   useEffect(() => {
     // Llamada al backend para obtener una librería específica
@@ -51,26 +55,55 @@ const GameLibrary = () => {
     }
   }, [searchText, library]);
 
-  const handleAddGame = async () => {
+  const handleOpenDialog = () => {
+    setDialogOpen(true);
+    setSearchResults([]);
+    setSelectedGames([]);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
+
+  const handleSearchGames = async (searchQuery) => {
     try {
-      const newGame = {
-        library: libraryId,
-        boardgame: 123, // Reemplaza con el ID del juego que deseas añadir
-        status: "owned", // Cambia según sea necesario
-        notes: "Añadido manualmente", // Nota opcional
-      };
+      const response = await api.get('/boardgame/', { params: { search: searchQuery } });
+      setSearchResults(response.data.results);
+    } catch (err) {
+      enqueueSnackbar('Failed to search games. Please try again.', { variant: 'error' });
+      console.error(err);
+    }
+  };
 
-      await api.post('/library_boardgame/', newGame);
+  const handleSelectGame = (gameId) => {
+    setSelectedGames((prevSelected) =>
+      prevSelected.includes(gameId)
+        ? prevSelected.filter((id) => id !== gameId)
+        : [...prevSelected, gameId]
+    );
+  };
 
-      enqueueSnackbar('Game added successfully!', { variant: 'success' });
+  const handleAddGames = async () => {
+    try {
+      for (const gameId of selectedGames) {
+        await api.post('/library_boardgame/', {
+          library: libraryId,
+          boardgame: gameId,
+          status: "owned",
+        });
+      }
 
-      // Actualiza la librería tras añadir un juego
+      enqueueSnackbar('Games added successfully!', { variant: 'success' });
+
+      // Actualiza la librería tras añadir juegos
       const response = await api.get(`/library/${libraryId}/`);
       setLibrary(response.data);
       setFilteredGames(response.data.boardgames_data);
     } catch (err) {
-      enqueueSnackbar('Failed to add game. Please try again.', { variant: 'error' });
+      enqueueSnackbar('Failed to add games. Please try again.', { variant: 'error' });
       console.error(err);
+    } finally {
+      handleCloseDialog();
     }
   };
 
@@ -98,7 +131,7 @@ const GameLibrary = () => {
         <Button
           variant="contained"
           color="primary"
-          onClick={handleAddGame}
+          onClick={handleOpenDialog}
         >
           Añadir Juego
         </Button>
@@ -120,6 +153,34 @@ const GameLibrary = () => {
           ))}
         </Grid>
       )}
+
+      <Dialog open={dialogOpen} onClose={handleCloseDialog} fullWidth maxWidth="sm">
+        <DialogTitle>Buscar y Añadir Juegos</DialogTitle>
+        <DialogContent>
+          <TextField
+            fullWidth
+            variant="outlined"
+            placeholder="Buscar juegos..."
+            onChange={(e) => handleSearchGames(e.target.value)}
+            margin="dense"
+          />
+
+          <List>
+            {searchResults.map((game) => (
+              <ListItem key={game.id} button onClick={() => handleSelectGame(game.id)}>
+                <Checkbox checked={selectedGames.includes(game.id)} />
+                <ListItemText primary={game.name} />
+              </ListItem>
+            ))}
+          </List>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDialog}>Cancelar</Button>
+          <Button onClick={handleAddGames} variant="contained" color="primary">
+            Añadir Juegos
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
