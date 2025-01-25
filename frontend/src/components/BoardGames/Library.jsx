@@ -1,48 +1,44 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Box, Grid, Typography, Button } from '@mui/material';
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Box, Grid, Typography, Button } from "@mui/material";
 import GameCard from "./GameCard.jsx";
-import SearchBar from '../../common/SearchBar.jsx';
-import StateFilter from '../../common/StateFilter.jsx';
+import SearchBar from "../../common/SearchBar.jsx";
+import StateFilter from "../../common/StateFilter.jsx";
 import api from "../../axiosConfig.js";
 import { useAuth } from "../../common/AuthContext.jsx";
-import { useSnackbar } from 'notistack';
+import { useSnackbar } from "notistack";
 
 const GameLibrary = () => {
-  const { libraryId } = useParams(); // Captura el ID desde la URL
-  const [library, setLibrary] = useState(null); // Librería específica
-  const [filteredGames, setFilteredGames] = useState([]); // Juegos filtrados
-  const [searchText, setSearchText] = useState(''); // Texto de búsqueda
+  const { libraryId } = useParams();
+  const [library, setLibrary] = useState(null);
+  const [filteredGames, setFilteredGames] = useState([]);
+  const [searchText, setSearchText] = useState("");
   const [loading, setLoading] = useState(true);
-  const [selectedState, setSelectedState] = useState(""); // Estado seleccionado para filtrar
   const { enqueueSnackbar } = useSnackbar();
   const { user } = useAuth();
 
-  useEffect(() => {
-    const fetchLibrary = async () => {
-      try {
-        const response = await api.get(`/library/${libraryId}/`, {
-          params: { status: selectedState || undefined }, // Enviar solo si hay filtro
-        });
-        setLibrary(response.data);
-        setFilteredGames(response.data.boardgames_data);
-        enqueueSnackbar('Library loaded successfully!', { variant: 'success' });
-      } catch (err) {
-        enqueueSnackbar('Failed to load library. Please try again.', { variant: 'error' });
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (libraryId) {
-      fetchLibrary();
+  const fetchLibrary = async (status = "") => {
+    try {
+      const response = await api.get(`/library/${libraryId}/`, {
+        params: { status: status || undefined },
+      });
+      setLibrary(response.data);
+      setFilteredGames(response.data.boardgames_data);
+      enqueueSnackbar("Library loaded successfully!", { variant: "success" });
+    } catch (err) {
+      enqueueSnackbar("Failed to load library. Please try again.", { variant: "error" });
+      console.error(err);
+    } finally {
+      setLoading(false);
     }
-  }, [libraryId, selectedState, enqueueSnackbar]);
+  };
 
-  const handleStateChange = (e) => {
-    const value = e.target.value;
-    setSelectedState(value); // Actualiza el filtro
+  useEffect(() => {
+    fetchLibrary();
+  }, [libraryId]);
+
+  const handleFilter = (status) => {
+    fetchLibrary(status);
   };
 
   if (loading) {
@@ -59,16 +55,7 @@ const GameLibrary = () => {
         </Typography>
 
         <Box display="flex" gap={2}>
-          <StateFilter
-            value={selectedState}
-            onChange={handleStateChange}
-            options={[
-              { label: "Todos", value: "" },
-              { label: "Owned", value: "owned" },
-              { label: "Wishlist", value: "wishlist" },
-              { label: "Played", value: "played" },
-            ]}
-          />
+          <StateFilter onFilter={handleFilter} />
           <Button variant="contained" color="primary" onClick={() => {}}>
             Añadir Juego
           </Button>

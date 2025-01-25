@@ -13,6 +13,7 @@ from boardgame import models as boardgame_models
 from library import models as library_models
 from library import serializers as library_serializers
 from library import choices as library_choices
+from library.filters import LibraryFilter
 
 bgg = BGGClient()
 
@@ -32,7 +33,7 @@ class LibraryView(
     # Define the fields to search and order for
     search_fields = ("user__name", "title",)
     ordering_fields = ("title", )
-    filterset_fields = ['user', ]
+    filterset_class = LibraryFilter
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""

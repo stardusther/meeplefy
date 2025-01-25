@@ -15,6 +15,7 @@ from boardgamegeek import BGGClient
 from . import models as boardgame_models
 from . import serializers as boardgame_serializers
 from . import choices as boardgame_choices
+from .filters import UserBoardgameFilter
 
 bgg = BGGClient()
 
@@ -180,7 +181,7 @@ class UserBoardgameView(
     # Define the fields to search and order for
     search_fields = ("boardgame__name", "user__first_name",)
     ordering_fields = ("boardgame__name", "user__first_name",)
-    filterset_fields = ['boardgame', 'user']
+    filterset_class = UserBoardgameFilter
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
