@@ -1,15 +1,2 @@
 from django.utils.translation import gettext as _
 
-STATUS_OWNED_KEY = 'owned'
-STATUS_WISHLIST_KEY = 'whishlist'
-STATUS_LOANED_KEY = 'loaned'
-
-STATUS_OWNED_STR = _('Owned')
-STATUS_WISHLIST_STR = _('In Whishlist')
-STATUS_LOANED_STR = _('Loaned')
-
-BOARDGAME_STATUS_CHOICES = (
-    (STATUS_OWNED_KEY, STATUS_OWNED_STR),
-    (STATUS_WISHLIST_KEY, STATUS_WISHLIST_STR),
-    (STATUS_LOANED_KEY, STATUS_LOANED_STR),
-)
