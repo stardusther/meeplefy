@@ -53,7 +53,7 @@ class LibraryView(
         if collection:
             for game in collection:
 
-                game, created = boardgame_models.BoardGame.objects.update_or_create(
+                game, created = boardgame_models.Boardgame.objects.update_or_create(
                     bgg_id=game.id,
                     defaults={
                         'name': game.name,
@@ -85,31 +85,3 @@ class LibraryView(
         else:
             print(f"El usuario {username} no tiene juegos registrados en su colección.")
         return Response(status=status.HTTP_200_OK)
-
-
-class LibraryBoardgameView(
-    mixins.CreateModelMixin,
-    mixins.ListModelMixin,
-    mixins.RetrieveModelMixin,
-    mixins.UpdateModelMixin,
-    mixins.DestroyModelMixin,
-    GenericViewSet,
-):
-    """Boardgame view set to handle the user endpoints"""
-    queryset = library_models.LibraryBoardGame.objects.all()
-    serializer_class = library_serializers.LibraryBoardGameSerializer
-    filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
-    permission_classes = (IsAdminUser,)
-    # Define the fields to search and order for
-    search_fields = ("boardgame__name", "library__title",)
-    ordering_fields = ("library__title", "boardgame__name",)
-    filterset_fields = ['boardgame', 'library']
-
-    def get_permissions(self):
-        """Method to get the permissions for the view set actions (endpoints)"""
-        # Allow only authenticated users to:
-        if self.action in ['list', 'retrieve', 'sync_bgg_library', 'create', 'update',
-                           'partial_update', 'destroy']:
-            return [IsAuthenticated()]
-        # Else default to IsAdminUser
-        return super().get_permissions()

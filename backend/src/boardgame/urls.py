@@ -10,8 +10,10 @@ router = routers.DefaultRouter()
 # Boardgame view set endpoints
 router.register(r'boardgame', boardgame_views.BoardGameView, basename="boardgame")
 router.register(r'boardgame_category', boardgame_views.BoardGameCategoryView, basename="boardgame_category")
+router.register(r'user_boardgame', boardgame_views.UserBoardgameView, basename="user_boardgame")
 
 urlpatterns = [
     path('', include((router.urls, "boardgame"), namespace="boardgame")),
     path('', include((router.urls, "boardgame_category"), namespace="boardgame_category")),
+    path('', include((router.urls, "user_boardgame"), namespace="user_boardgame")),
 ]

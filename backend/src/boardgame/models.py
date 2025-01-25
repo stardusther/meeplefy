@@ -4,8 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from . import choices as boardgame_choices
 
-
-class BoardGameCategory(TimeStampedModel):
+class BoardgameCategory(TimeStampedModel):
     key = models.CharField(verbose_name='Category searchable key', null=True, max_length=250)
     name = models.CharField(
         verbose_name='Category name',
@@ -17,7 +16,7 @@ class BoardGameCategory(TimeStampedModel):
         verbose_name = _('Board game category')
         verbose_name_plural = _('Board game categories')
 
-class BoardGameTag(TimeStampedModel):
+class BoardgameTag(TimeStampedModel):
     key = models.CharField(verbose_name='tag searchable key', null=True, max_length=250)
     name = models.CharField(
         verbose_name='Tag name',
@@ -29,7 +28,7 @@ class BoardGameTag(TimeStampedModel):
         verbose_name = _('Board game tag')
         verbose_name_plural = _('Board game tags')
 
-class BoardGame(TimeStampedModel):
+class Boardgame(TimeStampedModel):
     name = models.CharField(
         verbose_name='Board Game name',
         max_length=512
@@ -45,13 +44,13 @@ class BoardGame(TimeStampedModel):
         null=True
     )
     categories = models.ManyToManyField(
-        BoardGameCategory,
+        BoardgameCategory,
         verbose_name='Categories',
         related_name='category_boardgames',
         blank=True
     )
     tags = models.ManyToManyField(
-        BoardGameCategory,
+        BoardgameCategory,
         verbose_name='Tags',
         related_name='tags_boardgames',
         blank=True
@@ -94,3 +93,20 @@ class BoardGame(TimeStampedModel):
         verbose_name = _('Board game')
         verbose_name_plural = _('Board games')
 
+
+class UserBoardgame(TimeStampedModel):
+    user = models.ForeignKey(
+        'user.User',
+        related_name='games',
+        on_delete=models.CASCADE  # If the user is deleted their games status get deleted too
+    )
+    boardgame = models.ForeignKey(
+        'boardgame.Boardgame',
+        related_name='boardgame_libraries',
+        on_delete=models.CASCADE
+    )
+    status = models.CharField(
+        max_length=50,
+        choices=boardgame_choices.BOARDGAME_STATUS_CHOICES,
+        default=boardgame_choices.STATUS_OWNED_KEY
+    )

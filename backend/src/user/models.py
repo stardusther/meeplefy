@@ -2,6 +2,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, Group, Permission
 from django.core.validators import EmailValidator
+from django.db.models import ManyToManyField
 from django.utils.translation import gettext_lazy as _
 
 # Create your models here.
@@ -52,7 +53,12 @@ class User(AbstractUser):
         max_length=150,
         help_text=_("The user's username."),
         null=True
-)
+    )
+
+    boardgames = ManyToManyField(
+        'boardgame.UserBoardgame',
+        related_name='boardgames',
+    )
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"

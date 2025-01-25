@@ -9,7 +9,6 @@ from . import views as library_views
 router = routers.DefaultRouter()
 # Boardgame view set endpoints
 router.register(r'library', library_views.LibraryView, basename="library")
-router.register(r'library_boardgame', library_views.LibraryBoardgameView, basename="library_boardgame")
 
 urlpatterns = [
     path('', include((router.urls, "library"), namespace="library")),

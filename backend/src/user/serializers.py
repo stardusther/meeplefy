@@ -5,7 +5,8 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 # App imports
-from user import models as user_models
+from . import models as user_models
+from boardgame import serializers as boardgame_serializers
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -13,6 +14,8 @@ class UserSerializer(serializers.ModelSerializer):
     The password field is write only, so it is not shown in the response."""
     password = serializers.CharField(write_only=True)
     picture = serializers.ImageField(required=False, allow_null=True)
+    boardgames_data = boardgame_serializers.UserBoardgameSerializer(read_only=True,
+                                                                    source='boardgames')
 
     def validate_password(self, password):
         """Method to encrypt the password before storing it in the database"""
@@ -38,7 +41,8 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = user_models.User
         fields = ('id', 'email', 'username', 'password', 'first_name', 'last_name', 'is_active',
-                  'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture', 'bgg_username')
+                  'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture', 'bgg_username',
+                  'boardgames_data')
         read_only_fields = ('id', 'date_joined', 'last_login')
 
 

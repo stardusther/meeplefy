@@ -28,7 +28,7 @@ class BoardGameView(
     GenericViewSet,
 ):
     """Boardgame view set to handle the user endpoints"""
-    queryset = boardgame_models.BoardGame.objects.all()
+    queryset = boardgame_models.Boardgame.objects.all()
     serializer_class = boardgame_serializers.BoardGameSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
@@ -51,7 +51,7 @@ class BoardGameView(
 
         for hot_item in hot_items:
             game = bgg.game(game_id=hot_item.id)._data
-            game, created = boardgame_models.BoardGame.objects.update_or_create(
+            game, created = boardgame_models.Boardgame.objects.update_or_create(
                 bgg_id=game["id"],
                 defaults={
                     'name': game["name"],
@@ -82,7 +82,7 @@ class BoardGameView(
             games_details = []
             for hot_item in hot_items:
                 # Get the game from the database to get all the info needed
-                game = boardgame_models.BoardGame.objects.get(bgg_id=hot_item.id)
+                game = boardgame_models.Boardgame.objects.get(bgg_id=hot_item.id)
                 # Append the game
                 games_details.append(game)
 
@@ -104,13 +104,13 @@ class BoardGameView(
         this_year = datetime.datetime.today().year
 
         # Get games published in this year
-        games = boardgame_models.BoardGame.objects.filter(
+        games = boardgame_models.Boardgame.objects.filter(
             publication_year=this_year
         ).order_by('?')
 
         # If the current year has no games, try the last one
         if not games.exists():
-            games = boardgame_models.BoardGame.objects.filter(
+            games = boardgame_models.Boardgame.objects.filter(
                 publication_year=this_year - 1
             ).order_by('?')
 
@@ -141,7 +141,7 @@ class BoardGameCategoryView(
     GenericViewSet,
 ):
     """Boardgame view set to handle the user endpoints"""
-    queryset = boardgame_models.BoardGameCategory.objects.all()
+    queryset = boardgame_models.BoardgameCategory.objects.all()
     serializer_class = boardgame_serializers.CategorySerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
@@ -153,6 +153,34 @@ class BoardGameCategoryView(
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
         if self.action in ['list', 'retrieve']:
+            return [IsAuthenticated()]
+        # Else default to IsAdminUser
+        return super().get_permissions()
+
+
+
+class UserBoardgameView(
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
+    """Boardgame view set to handle the user endpoints"""
+    queryset = boardgame_models.UserBoardgame.objects.all()
+    serializer_class = boardgame_serializers.UserBoardgameSerializer
+    filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
+    permission_classes = (IsAdminUser,)
+    # Define the fields to search and order for
+    search_fields = ("boardgame__name", "user__first_name",)
+    ordering_fields = ("boardgame__name", "user__first_name",)
+    filterset_fields = ['boardgame', 'user']
+
+    def get_permissions(self):
+        """Method to get the permissions for the view set actions (endpoints)"""
+        # Allow only authenticated users to:
+        if self.action in ['list', 'retrieve', 'create', 'update', 'partial_update', 'destroy']:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()

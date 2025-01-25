@@ -5,7 +5,7 @@ from . import models as boardgame_models
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
-        model = boardgame_models.BoardGameCategory
+        model = boardgame_models.BoardgameCategory
         fields = '__all__'
 
 
@@ -14,7 +14,7 @@ class BoardGameSerializer(serializers.ModelSerializer):
     type = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
-        model = boardgame_models.BoardGame
+        model = boardgame_models.Boardgame
         fields = ('id', 'name', 'type', 'image', 'thumbnail', 'average_rating', 'categories',
                   'categories_data', 'tags', 'min_num_players', 'max_num_players',
                   'publication_year', 'min_playing_time', 'max_playing_time')
@@ -24,11 +24,20 @@ class BoardGameSerializer(serializers.ModelSerializer):
         return type.get_type_display()
 
 
+class UserBoardgameSerializer(serializers.ModelSerializer):
+    boardgame_data = BoardGameSerializer(source='boardgame', read_only=True)
+
+    class Meta:
+        model = boardgame_models.UserBoardgame
+        fields = ('id', 'status', 'boardgame_data', 'user')
+        read_only_fields = ('id',)
+
+
 class HotItemsSerializer(serializers.ModelSerializer):
     type = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
-        model = boardgame_models.BoardGame
+        model = boardgame_models.Boardgame
         fields = ('name', 'type', 'image', 'average_rating', 'min_num_players', 'max_num_players',
                   'min_playing_time', 'max_playing_time')
         read_only_fields = ('name', 'type', 'image', 'average_rating', 'min_num_players',
