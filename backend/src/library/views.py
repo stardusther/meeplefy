@@ -43,6 +43,24 @@ class LibraryView(
         # Else default to IsAdminUser
         return super().get_permissions()
 
+    @action(detail=True, methods=['post'])
+    def add_boardgames(self, request, pk=None):
+        library = self.get_object()
+        user = request.user
+        boardgame_ids = request.data.get('boardgame_ids', [])
+
+        created_user_boardgames = []
+        for boardgame_id in boardgame_ids:
+            user_boardgame, created = boardgame_models.UserBoardgame.objects.get_or_create(
+                user=user,
+                boardgame_id=boardgame_id,
+                defaults={'status': None}
+            )
+            created_user_boardgames.append(user_boardgame)
+
+        library.boardgames.add(*created_user_boardgames)
+        return Response(status=status.HTTP_200_OK)
+
     @action(methods=['get'], detail=False)
     def sync_bgg_library(self, request, *args, **kwargs):
         from boardgame import choices as boardgame_choices

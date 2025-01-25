@@ -1,10 +1,10 @@
 from rest_framework import serializers
 
-from boardgame.serializers import BoardGameSerializer
+from boardgame.serializers import UserBoardgameSerializer
 from . import models as library_models
 
 class LibrarySerializer(serializers.ModelSerializer):
-    boardgames_data = BoardGameSerializer(source='boardgames', many=True, read_only=True)
+    boardgames_data = UserBoardgameSerializer(source='boardgames', many=True, read_only=True)
 
     class Meta:
         model = library_models.Library

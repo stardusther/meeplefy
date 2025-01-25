@@ -108,5 +108,5 @@ class UserBoardgame(TimeStampedModel):
     status = models.CharField(
         max_length=50,
         choices=boardgame_choices.BOARDGAME_STATUS_CHOICES,
-        default=boardgame_choices.STATUS_OWNED_KEY
+        null=True
     )

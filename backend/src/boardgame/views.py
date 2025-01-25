@@ -132,6 +132,11 @@ class BoardGameView(
                 status=status.HTTP_200_OK
             )
 
+    @action(detail=False, methods=['get'])
+    def get_status_choices(self, request, *args, **kwargs):
+        choices = [{"key": key, "value": value} for key, value in boardgame_choices.BOARDGAME_STATUS_CHOICES]
+        return Response(choices)
+
 class BoardGameCategoryView(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,

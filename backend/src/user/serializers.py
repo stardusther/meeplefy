@@ -14,7 +14,7 @@ class UserSerializer(serializers.ModelSerializer):
     The password field is write only, so it is not shown in the response."""
     password = serializers.CharField(write_only=True)
     picture = serializers.ImageField(required=False, allow_null=True)
-    boardgames_data = boardgame_serializers.UserBoardgameSerializer(read_only=True,
+    boardgames_data = boardgame_serializers.UserBoardgameSerializer(read_only=True, many=True,
                                                                     source='boardgames')
 
     def validate_password(self, password):
