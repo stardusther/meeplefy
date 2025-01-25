@@ -8,20 +8,19 @@ import { useAuth } from "../../common/AuthContext.jsx";
 import { useSnackbar } from 'notistack';
 
 const GameLibrary = () => {
-  const { libraryId } = useParams(); // Captura el ID desde la URL
-  const [library, setLibrary] = useState(null); // Librería específica
-  const [filteredGames, setFilteredGames] = useState([]); // Juegos filtrados
-  const [searchText, setSearchText] = useState(''); // Texto de búsqueda
+  const { libraryId } = useParams();
+  const [library, setLibrary] = useState(null);
+  const [filteredGames, setFilteredGames] = useState([]);
+  const [searchText, setSearchText] = useState('');
   const [loading, setLoading] = useState(true);
   const { enqueueSnackbar } = useSnackbar();
   const { user } = useAuth();
 
-  const [dialogOpen, setDialogOpen] = useState(false); // Estado del diálogo
-  const [searchResults, setSearchResults] = useState([]); // Resultados de la búsqueda
-  const [selectedGames, setSelectedGames] = useState([]); // Juegos seleccionados para añadir
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [searchResults, setSearchResults] = useState([]);
+  const [selectedGames, setSelectedGames] = useState([]);
 
   useEffect(() => {
-    // Llamada al backend para obtener una librería específica
     const fetchLibrary = async () => {
       try {
         const response = await api.get(`/library/${libraryId}/`);
@@ -39,17 +38,16 @@ const GameLibrary = () => {
     if (libraryId) {
       fetchLibrary();
     }
-  }, [libraryId, user.id, enqueueSnackbar]);
+  }, [libraryId, enqueueSnackbar]);
 
   useEffect(() => {
-    // Filtrar juegos según el texto de búsqueda
     if (!library) return;
 
     if (searchText === '') {
       setFilteredGames(library.boardgames_data);
     } else {
       const filtered = library.boardgames_data.filter((game) =>
-        game.boardgame_data.name.toLowerCase().includes(searchText.toLowerCase())
+        game.name.toLowerCase().includes(searchText.toLowerCase())
       );
       setFilteredGames(filtered);
     }
@@ -86,16 +84,23 @@ const GameLibrary = () => {
   const handleAddGames = async () => {
     try {
       for (const gameId of selectedGames) {
-        await api.post('/library_boardgame/', {
-          library: libraryId,
+        // Crear UserBoardgame asociado al usuario y juego
+        const userBoardgameResponse = await api.post('/user_boardgame/', {
+          user: user.id,
           boardgame: gameId,
-          status: "owned",
+          status: 'owned',
+        });
+
+        // Añadir el UserBoardgame recién creado a la librería
+        await api.patch(`/library/${libraryId}/`, {
+          user: user.id,
+          boardgames: [...library.boardgames_data.map((bg) => bg.id), userBoardgameResponse.data.id],
         });
       }
 
       enqueueSnackbar('Games added successfully!', { variant: 'success' });
 
-      // Actualiza la librería tras añadir juegos
+      // Recargar la librería
       const response = await api.get(`/library/${libraryId}/`);
       setLibrary(response.data);
       setFilteredGames(response.data.boardgames_data);
@@ -117,7 +122,6 @@ const GameLibrary = () => {
 
   return (
     <Box sx={{ p: 4 }}>
-      {/* Barra de Búsqueda */}
       <SearchBar
         placeholder="Buscar juegos en la biblioteca..."
         onSearch={setSearchText}
@@ -143,12 +147,7 @@ const GameLibrary = () => {
         <Grid container spacing={2}>
           {filteredGames.map((game) => (
             <Grid item xs={12} sm={6} md={4} lg={3} key={game.id}>
-              <GameCard
-                game={game.boardgame_data} // Detalles del juego
-                status={game.status} // Estado del juego
-                notes={game.notes} // Notas del juego
-                height={300}
-              />
+              <GameCard game={game} />
             </Grid>
           ))}
         </Grid>
