@@ -3,6 +3,7 @@ from django_extensions.db.models import TimeStampedModel
 from django.utils.translation import gettext_lazy as _
 
 from . import choices as boardgame_choices
+from . import services as boardgame_services
 
 class BoardgameCategory(TimeStampedModel):
     key = models.CharField(verbose_name='Category searchable key', null=True, max_length=250)

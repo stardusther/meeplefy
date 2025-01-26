@@ -1,0 +1,198 @@
+import logging
+from boardgamegeek import BGGClient
+
+from . import choices as boardgame_choices
+from . import models as boardgame_models
+
+bgg = BGGClient()
+logger = logging.getLogger(__name__)
+
+
+class BGGService:
+    """
+    Service to interact with the BoardGameGeek API and manage boardgames in the database.
+    """
+
+    def get_type(self, bgg_game):
+        """
+        Determines the type of the boardgame based on its attributes.
+
+        Args:
+            bgg_game (BGGGame): The game data retrieved from the BGG API.
+
+        Returns:
+            str: The corresponding game type key in the system.
+        """
+        if bgg_game.expands:
+            return boardgame_choices.TYPE_EXPANSION_KEY
+        return boardgame_choices.TYPE_BOARDGAME_KEY
+
+    def get_or_create_game(self, bgg_id):
+        """
+        Retrieves a boardgame from the database or creates it if it does not exist.
+        Fetches data from the BGG API if the game is not found locally.
+
+        Args:
+            bgg_id (int): The BGG ID of the game.
+
+        Returns:
+            Boardgame: The boardgame instance, either retrieved or newly created.
+        """
+        game = boardgame_models.Boardgame.objects.filter(bgg_id=bgg_id).first()
+
+        if game:
+            return game
+
+        # Fetch data from BGG API
+        bgg_game = bgg.game(game_id=bgg_id)
+        if not bgg_game:
+            logger.error(f"Game with bgg_id {bgg_id} not found in BGG API.")
+            return None
+
+        # Create the game in the database
+        game = boardgame_models.Boardgame.objects.create(
+            bgg_id=bgg_game.id,
+            name=bgg_game.name,
+            image=bgg_game.image,
+            type=self.get_type(bgg_game),
+            thumbnail=bgg_game.thumbnail,
+            average_rating=bgg_game.stats.get("average"),
+            min_num_players=bgg_game.minplayers,
+            max_num_players=bgg_game.maxplayers,
+            min_playing_time=bgg_game.minplaytime,
+            max_playing_time=bgg_game.maxplaytime,
+            publication_year=bgg_game.yearpublished
+        )
+
+        # Assign categories
+        if bgg_game.categories:
+            game.categories.set(self.get_or_create_game_categories(bgg_game.categories))
+
+        logger.info(f'Game ({game.bgg_id}) {game.name} ({game.type}) created')
+
+        return game
+
+    def get_or_create_game_categories(self, categories):
+        """
+        Retrieves or creates game categories in the database.
+
+        Args:
+            categories (list[str]): List of category names.
+
+        Returns:
+            list[BoardgameCategory]: List of category instances.
+        """
+        result = []
+        for category in categories:
+            cat, _ = boardgame_models.BoardgameCategory.objects.get_or_create(name=category)
+            result.append(cat)
+        return result
+
+    def get_most_played(self):
+        """
+        Retrieves the most played boardgames from the BGG API.
+
+        Returns:
+            list[Boardgame]: List of boardgames either retrieved or created locally.
+        """
+        games = []
+        hot_games = bgg.hot_items('boardgame')
+        for game in hot_games:
+            games.append(self.get_or_create_game(game.id))
+        return games
+
+    @staticmethod
+    def search_bgg(boardgame_name: str):
+        """
+        Searches the BGG API for a boardgame by name.
+
+        Args:
+            boardgame_name (str): The name of the boardgame to search for.
+
+        Returns:
+            list[BGGSearchResult]: List of search results from the BGG API.
+        """
+        return bgg.search(boardgame_name, exact=False)
+
+    def populate_boardgame_database(self, async_task=False):
+        """
+        Populates the boardgame database with data from a CSV file.
+
+        Reads a CSV file in chunks and creates or updates boardgames in the database
+        by retrieving data from the BGG API.
+
+        Args:
+            async_task (bool): Whether to execute the task asynchronously using Celery.
+
+        Raises:
+            FileNotFoundError: If the CSV file does not exist.
+        """
+        import os
+        from django.conf import settings
+        import pandas as pd
+
+        if async_task:
+            from .tasks import populate_boardgame_database_task
+            populate_boardgame_database_task.delay()
+            return
+
+        # Limit for number of rows read
+        chunksize = 500
+
+        # Read CSV
+        csv_path = os.path.join(settings.BASE_DIR, 'boardgame', 'excels', 'boardgames_ranks.csv')
+        file = pd.read_csv(csv_path, usecols=[0], chunksize=chunksize, encoding='utf-8')
+
+        # Process the file
+        for chunk in file:
+            game_ids = chunk.iloc[:, 0].tolist()  # Obtain game IDs from the chunk
+            for game_id in game_ids:
+                self.get_or_create_game(game_id)
+
+    def update_boardgame_database(self, async_task=False):
+        """
+        Updates the boardgame database with new or updated data from BGG.
+        """
+        from .models import Boardgame
+        logger.info('Updating BG Database...')
+        if async_task:
+            from .tasks import update_boardgame_database_task
+            update_boardgame_database_task.delay()
+            return
+
+        for boardgame in Boardgame.objects.all():
+            try:
+                logger.info(f"Updating boardgame: {boardgame.name} (ID: {boardgame.bgg_id})")
+
+                # Fetch data from the BGG API
+                bgg_game = bgg.game(game_id=boardgame.bgg_id)
+                if not bgg_game:
+                    logger.warning(f"Game with BGG ID {boardgame.bgg_id} not found in BGG API.")
+                    continue
+
+                # Update the fields
+                boardgame.name = bgg_game.name
+                boardgame.image = bgg_game.image
+                boardgame.thumbnail = bgg_game.thumbnail
+                boardgame.average_rating = bgg_game.stats.get("average")
+                boardgame.min_num_players = bgg_game.minplayers
+                boardgame.max_num_players = bgg_game.maxplayers
+                boardgame.min_playing_time = bgg_game.minplaytime
+                boardgame.max_playing_time = bgg_game.maxplaytime
+                boardgame.publication_year = bgg_game.yearpublished
+                boardgame.type = self.get_type(bgg_game)
+
+                # Update categories if they exist
+                if bgg_game.categories:
+                    boardgame.categories.set(
+                        self.get_or_create_game_categories(bgg_game.categories))
+
+                # Save the updated boardgame
+                boardgame.save()
+                logger.info(
+                    f"Boardgame {boardgame.name} (ID: {boardgame.bgg_id}) updated successfully.")
+
+            except Exception as e:
+                logger.error(
+                    f"Error updating boardgame {boardgame.name} (ID: {boardgame.bgg_id}): {e}")
+

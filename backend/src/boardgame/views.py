@@ -48,27 +48,18 @@ class BoardGameView(
 
     @action(methods=['get'], detail=False)
     def sync_games_from_bgg(self, request, *args, **kwargs):
-        hot_items = bgg.hot_items('boardgame')
+        from .services import BGGService
+        BGGService().populate_boardgame_database(async_task=True)
 
-        for hot_item in hot_items:
-            game = bgg.game(game_id=hot_item.id)._data
-            game, created = boardgame_models.Boardgame.objects.update_or_create(
-                bgg_id=game["id"],
-                defaults={
-                    'name': game["name"],
-                    'image' : game["image"],
-                    'thumbnail' : game["thumbnail"],
-                    'average_rating': game["stats"]["average"],
-                    'type': boardgame_choices.TYPE_BOARDGAME_KEY,
-                    'min_num_players': game["minplayers"],
-                    'max_num_players':game["maxplayers"],
-                    'min_playing_time': game["minplaytime"],
-                    'max_playing_time': game["maxplaytime"],
-                    'publication_year': game["yearpublished"]
-                }
-            )
+        return Response({"detail": "La sincronización ha comenzado en segundo plano."}, status=status.HTTP_200_OK)
 
-        return Response(status=status.HTTP_200_OK)
+    @action(methods=['get'], detail=False)
+    def update_games_from_bgg(self, request, *args, **kwargs):
+        from .services import BGGService
+        BGGService().update_boardgame_database(async_task=False)
+
+        return Response({"detail": "La actualización ha comenzado en segundo plano."},
+                        status=status.HTTP_200_OK)
 
     @swagger_auto_schema(method='get',
                          request_body=drf_yasg.utils.no_body,
@@ -76,19 +67,12 @@ class BoardGameView(
                          )
     @action(methods=['get'], detail=False)
     def get_most_played_games(self, request, *args, **kwargs):
+        from .services import BGGService
         try:
-            # Get BGG hot items
-            hot_items = bgg.hot_items('boardgame')
-
-            games_details = []
-            for hot_item in hot_items:
-                # Get the game from the database to get all the info needed
-                game = boardgame_models.Boardgame.objects.get(bgg_id=hot_item.id)
-                # Append the game
-                games_details.append(game)
+            games = BGGService().get_most_played()
 
             # Paginate result
-            page = self.paginate_queryset(games_details)
+            page = self.paginate_queryset(games)
             if page is not None:
                 serialized_data = boardgame_serializers.HotItemsSerializer(page, many=True).data
                 return self.get_paginated_response(serialized_data)
