@@ -27,14 +27,14 @@ const GameCard = ({game, height = 300}) => {
               sx={{
                 position: 'absolute',
                 top: 0,
-                left: 140,
+                left: 120,
                 zIndex: 1,
                 '& .MuiBadge-badge': {
                   fontSize: '1rem',
                   padding: '6px 12px',
                   borderRadius: '3px',
                   boxShadow: '0 0 8px rgba(0, 0, 0, 0.5)',
-                  transform: 'scale(1.3)', // Scaling to make badge bigger
+                  transform: 'scale(1.1)', // Scaling to make badge bigger
                 },
               }}
             />
