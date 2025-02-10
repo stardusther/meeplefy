@@ -27,6 +27,7 @@ from drf_yasg import openapi
 from user.urls import router as user_router
 from boardgame.urls import router as boardgame_router
 from library.urls import router as library_router
+from plays.urls import router as play_router
 
 
 # Set the schema view for swagger
@@ -47,6 +48,7 @@ router = DefaultRouter()
 router.registry.extend(user_router.registry)
 router.registry.extend(boardgame_router.registry)
 router.registry.extend(library_router.registry)
+router.registry.extend(play_router.registry)
 
 
 urlpatterns = [
