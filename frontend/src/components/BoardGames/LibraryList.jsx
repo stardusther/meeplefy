@@ -88,7 +88,7 @@ const LibraryList = () => {
           color="primary"
           onClick={() => handleOpenDialog(null)}
         >
-         <AddIcon /> Añadir Juego
+         <AddIcon /> Añadir Librería
         </Button>
       </Box>
 

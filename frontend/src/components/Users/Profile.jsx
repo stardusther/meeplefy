@@ -14,15 +14,15 @@ import {
 import { useState, useEffect } from 'react';
 import { useSnackbar } from 'notistack';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../common/AuthContext'; // Import the useAuth hook
+import { useAuth } from '../../common/AuthContext';
 import api from '../../axiosConfig.js';
-import UserAvatar from './UserAvatar'; // Imports the UserAvatar component
+import UserAvatar from './UserAvatar';
 
 const UserProfile = () => {
-  const { user, setUser, loading, setLoading, logout } = useAuth(); // Obtiene datos y funciones del contexto
+  const { user, setUser, loading, setLoading, logout } = useAuth();
   const [editing, setEditing] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
-  const [open, setOpen] = useState(false); // Estado para el diálogo de confirmación
+  const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -66,8 +66,8 @@ const UserProfile = () => {
   const handleDeleteUser = async () => {
     try {
       await api.delete(`/user/${user.id}/`);
-      logout(); // Cierra la sesión
-      navigate('/'); // Redirige a la página de inicio
+      logout();
+      navigate('/');
     } catch (err) {
       console.error('Error deleting user:', err);
       enqueueSnackbar('Error deleting user', { variant: 'error' });
@@ -112,6 +112,7 @@ const UserProfile = () => {
       });
       setPreviewImage(response.data.picture);
       setEditing(false);
+      enqueueSnackbar('Profile updated successfully!', { variant: 'success' });
     } catch (err) {
       enqueueSnackbar('Error when updating user data', { variant: 'error' });
     } finally {
@@ -127,6 +128,18 @@ const UserProfile = () => {
         profileImage: file,
       }));
       setPreviewImage(URL.createObjectURL(file));
+    }
+  };
+
+  const handleDeletePicture = async () => {
+    try {
+      await api.patch(`/user/${user.id}/`, { picture: null });
+      setUser((prevUser) => ({ ...prevUser, picture: null }));
+      setPreviewImage(null);
+      enqueueSnackbar('Profile picture removed!', { variant: 'info' });
+    } catch (err) {
+      console.error('Error deleting profile picture:', err);
+      enqueueSnackbar('Error removing profile picture', { variant: 'error' });
     }
   };
 
@@ -153,64 +166,28 @@ const UserProfile = () => {
             userIdentifier={formData.email}
             size={200}
           />
+
+          {editing && (
+            <Box display="flex" alignItems="center" gap={2} mt={2}>
+              <Button variant="contained" component="label">
+                Cambiar Foto
+                <input type="file" hidden onChange={handlePictureChange} />
+              </Button>
+              {previewImage && (
+                <Button variant="outlined" color="error" onClick={handleDeletePicture}>
+                  Eliminar Foto
+                </Button>
+              )}
+            </Box>
+          )}
         </Box>
 
-        <TextField
-          label="Nombre"
-          name="first_name"
-          value={formData.first_name}
-          onChange={handleInputChange}
-          fullWidth
-          margin="normal"
-          disabled={!editing}
-        />
-        <TextField
-          label="Apellido"
-          name="last_name"
-          value={formData.last_name}
-          onChange={handleInputChange}
-          fullWidth
-          margin="normal"
-          disabled={!editing}
-        />
-        <TextField
-          label="Email"
-          name="email"
-          value={formData.email}
-          onChange={handleInputChange}
-          fullWidth
-          margin="normal"
-          disabled={!editing}
-        />
-        <TextField
-          label="Usuario BoardGameGeek"
-          name="bgg_username"
-          value={formData.bgg_username}
-          onChange={handleInputChange}
-          fullWidth
-          margin="normal"
-          disabled={!editing}
-        />
-        <TextField
-          label="Nombre de Usuario"
-          name="username"
-          value={formData.username}
-          onChange={handleInputChange}
-          fullWidth
-          margin="normal"
-          disabled={!editing}
-        />
-        <TextField
-          label="Biografía"
-          name="bio"
-          value={formData.bio}
-          onChange={handleInputChange}
-          fullWidth
-          multiline
-          rows={4}
-          margin="normal"
-          disabled={!editing}
-        />
+        <TextField label="Nombre" name="first_name" value={formData.first_name} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
+        <TextField label="Apellido" name="last_name" value={formData.last_name} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
+        <TextField label="Email" name="email" value={formData.email} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
+        <TextField label="Usuario BoardGameGeek" name="bgg_username" value={formData.bgg_username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
+        <TextField label="Nombre de Usuario" name="username" value={formData.username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
+        <TextField label="Biografía" name="bio" value={formData.bio} onChange={handleInputChange} fullWidth multiline rows={4} margin="normal" disabled={!editing} />
 
         <Box mt={2} display="flex" justifyContent="space-between" gap={2}>
           {!editing ? (
@@ -231,30 +208,6 @@ const UserProfile = () => {
             Eliminar Cuenta
           </Button>
         </Box>
-
-        <Dialog
-          open={open}
-          onClose={() => setOpen(false)}
-          aria-labelledby="delete-account-dialog-title"
-          aria-describedby="delete-account-dialog-description"
-        >
-          <DialogTitle id="delete-account-dialog-title">
-            ¿Estás seguro de que quieres eliminar tu cuenta?
-          </DialogTitle>
-          <DialogContent>
-            <DialogContentText id="delete-account-dialog-description">
-              Esta acción es irreversible. Se eliminará toda tu información.
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpen(false)} color="primary">
-              Cancelar
-            </Button>
-            <Button onClick={handleDeleteUser} color="error">
-              Eliminar
-            </Button>
-          </DialogActions>
-        </Dialog>
       </Card>
     </Box>
   );

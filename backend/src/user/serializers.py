@@ -23,7 +23,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     def validate_picture(self, picture):
         """Method to validate the picture field. If the picture is not provided, it is set to None"""
-        if picture is None or picture is '' and self.instance.picture:
+        if picture is None or picture == '' and self.instance.picture:
             self.instance.picture.delete(save=False) # Delete the old picture
             picture = None # Set the picture to None
         return picture
@@ -34,7 +34,7 @@ class UserSerializer(serializers.ModelSerializer):
         return bgg_username
 
     def validate_username(self, username):
-        if user_models.User.objects.filter(username=username).exists():
+        if user_models.User.objects.filter(username=username).exclude(pk=self.instance.id).exists():
             raise ValidationError(_("This username is already in use"))
         return username
 
