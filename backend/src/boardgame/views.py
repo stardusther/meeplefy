@@ -77,7 +77,7 @@ class BoardGameView(
                 serialized_data = boardgame_serializers.HotItemsSerializer(page, many=True).data
                 return self.get_paginated_response(serialized_data)
 
-            serialized_data = boardgame_serializers.HotItemsSerializer(games_details,
+            serialized_data = boardgame_serializers.HotItemsSerializer(games,
                                                                        many=True).data
             return Response(serialized_data, status=status.HTTP_200_OK)
         except Exception as e:
