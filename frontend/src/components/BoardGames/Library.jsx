@@ -19,6 +19,7 @@ import {useSnackbar} from "notistack";
 
 const GameLibrary = () => {
     const {libraryId} = useParams();
+    const [libraryTitle, setLibraryTitle] = useState("");
     const [categories, setCategories] = useState([]);
     const [tags, setTags] = useState([]);
     const [selectedCategories, setSelectedCategories] = useState([]);
@@ -45,17 +46,22 @@ const GameLibrary = () => {
 
     const fetchLibraryGames = async (categories = [], tags = [], search = "") => {
         try {
-            const response = await api.get("/user_boardgame/", {
-                params: {
-                    library: libraryId,
-                    categories: categories.length > 0 ? categories.join(",") : undefined,
-                    tags: tags.length > 0 ? tags.join(",") : undefined,
-                    search: search || undefined,
-                },
-            });
-            setFilteredGames(response.data.results);
+            const [gamesResponse, libraryResponse] = await Promise.all([
+                api.get("/user_boardgame/", {
+                    params: {
+                        library: libraryId,
+                        categories: categories.length > 0 ? categories.join(",") : undefined,
+                        tags: tags.length > 0 ? tags.join(",") : undefined,
+                        search: search || undefined,
+                    },
+                }),
+                api.get(`/library/${libraryId}/`),
+            ]);
+
+            setFilteredGames(gamesResponse.data.results);
+            setLibraryTitle(libraryResponse.data.title);
         } catch (err) {
-            enqueueSnackbar("Failed to load games. Please try again.", {variant: "error"});
+            enqueueSnackbar("Failed to load data. Please try again.", {variant: "error"});
             console.error(err);
         } finally {
             setLoading(false);
@@ -96,7 +102,7 @@ const GameLibrary = () => {
 
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
                 <Typography variant="h4" gutterBottom>
-                    Biblioteca #{libraryId}
+                    {libraryTitle || `Biblioteca #${libraryId}`}
                 </Typography>
 
                 <Box display="flex" gap={2}>
