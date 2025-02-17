@@ -51,7 +51,7 @@ class Boardgame(TimeStampedModel):
         blank=True
     )
     tags = models.ManyToManyField(
-        BoardgameCategory,
+        BoardgameTag,
         verbose_name='Tags',
         related_name='tags_boardgames',
         blank=True
