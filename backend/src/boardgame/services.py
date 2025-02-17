@@ -39,7 +39,6 @@ class BGGService:
             Boardgame: The boardgame instance, either retrieved or newly created.
         """
         game = boardgame_models.Boardgame.objects.filter(bgg_id=bgg_id).first()
-
         if game:
             return game
 
@@ -49,26 +48,30 @@ class BGGService:
             logger.error(f"Game with bgg_id {bgg_id} not found in BGG API.")
             return None
 
-        # Create the game in the database
-        game = boardgame_models.Boardgame.objects.create(
-            bgg_id=bgg_game.id,
-            name=bgg_game.name,
-            image=bgg_game.image,
-            type=self.get_type(bgg_game),
-            thumbnail=bgg_game.thumbnail,
-            average_rating=bgg_game.stats.get("average"),
-            min_num_players=bgg_game.minplayers,
-            max_num_players=bgg_game.maxplayers,
-            min_playing_time=bgg_game.minplaytime,
-            max_playing_time=bgg_game.maxplaytime,
-            publication_year=bgg_game.yearpublished
-        )
+        try:
+            # Create the game in the database
+            game = boardgame_models.Boardgame.objects.create(
+                bgg_id=bgg_game.id,
+                name=bgg_game.name,
+                image=bgg_game.image,
+                type=self.get_type(bgg_game),
+                thumbnail=bgg_game.thumbnail,
+                average_rating=bgg_game.stats.get("average"),
+                min_num_players=bgg_game.minplayers,
+                max_num_players=bgg_game.maxplayers,
+                min_playing_time=bgg_game.minplaytime,
+                max_playing_time=bgg_game.maxplaytime,
+                publication_year=bgg_game.yearpublished
+            )
 
-        # Assign categories
-        if bgg_game.categories:
-            game.categories.set(self.get_or_create_game_categories(bgg_game.categories))
+            # Assign categories
+            if bgg_game.categories:
+                game.categories.set(self.get_or_create_game_categories(bgg_game.categories))
 
-        logger.info(f'Game ({game.bgg_id}) {game.name} ({game.type}) created')
+            logger.info(f'Game ({game.bgg_id}) {game.name} ({game.type}) created')
+        except Exception as err:
+            logger.error('Something went wrong while creating game: ', err)
+            game = None
 
         return game
 
@@ -161,36 +164,38 @@ class BGGService:
             return
 
         for boardgame in Boardgame.objects.all():
+            bgg_game = None
             try:
-                logger.info(f"Updating boardgame: {boardgame.name} (ID: {boardgame.bgg_id})")
+                logger.debug(f"Updating boardgame: {boardgame.name} (ID: {boardgame.bgg_id})")
 
                 # Fetch data from the BGG API
-                bgg_game = bgg.game(game_id=boardgame.bgg_id)
+                if boardgame.bgg_id:
+                    bgg_game = bgg.game(game_id=boardgame.bgg_id)
+                print('BGG GAME SEARCHING FOR: ', boardgame.name, ' FOUND ---->', bgg_game)
                 if not bgg_game:
-                    logger.warning(f"Game with BGG ID {boardgame.bgg_id} not found in BGG API.")
-                    continue
+                    logger.debug(f"Game with BGG ID {boardgame.bgg_id} not found in BGG API.")
+                else:
+                    # Update the fields
+                    boardgame.name = bgg_game.name
+                    boardgame.image = bgg_game.image
+                    boardgame.thumbnail = bgg_game.thumbnail
+                    boardgame.average_rating = bgg_game.stats.get("average")
+                    boardgame.min_num_players = bgg_game.minplayers
+                    boardgame.max_num_players = bgg_game.maxplayers
+                    boardgame.min_playing_time = bgg_game.minplaytime
+                    boardgame.max_playing_time = bgg_game.maxplaytime
+                    boardgame.publication_year = bgg_game.yearpublished
+                    boardgame.type = self.get_type(bgg_game)
 
-                # Update the fields
-                boardgame.name = bgg_game.name
-                boardgame.image = bgg_game.image
-                boardgame.thumbnail = bgg_game.thumbnail
-                boardgame.average_rating = bgg_game.stats.get("average")
-                boardgame.min_num_players = bgg_game.minplayers
-                boardgame.max_num_players = bgg_game.maxplayers
-                boardgame.min_playing_time = bgg_game.minplaytime
-                boardgame.max_playing_time = bgg_game.maxplaytime
-                boardgame.publication_year = bgg_game.yearpublished
-                boardgame.type = self.get_type(bgg_game)
+                    # Update categories if they exist
+                    if bgg_game.categories:
+                        boardgame.categories.set(
+                            self.get_or_create_game_categories(bgg_game.categories))
 
-                # Update categories if they exist
-                if bgg_game.categories:
-                    boardgame.categories.set(
-                        self.get_or_create_game_categories(bgg_game.categories))
-
-                # Save the updated boardgame
-                boardgame.save()
-                logger.info(
-                    f"Boardgame {boardgame.name} (ID: {boardgame.bgg_id}) updated successfully.")
+                    # Save the updated boardgame
+                    boardgame.save()
+                    logger.debug(
+                        f"Boardgame {boardgame.name} (ID: {boardgame.bgg_id}) updated successfully.")
 
             except Exception as e:
                 logger.error(

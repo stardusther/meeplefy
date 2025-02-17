@@ -56,7 +56,7 @@ class BoardGameView(
     @action(methods=['get'], detail=False)
     def update_games_from_bgg(self, request, *args, **kwargs):
         from .services import BGGService
-        BGGService().update_boardgame_database(async_task=False)
+        BGGService().update_boardgame_database(async_task=True)
 
         return Response({"detail": "La actualización ha comenzado en segundo plano."},
                         status=status.HTTP_200_OK)
