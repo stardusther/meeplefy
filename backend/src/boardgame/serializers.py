@@ -8,6 +8,11 @@ class CategorySerializer(serializers.ModelSerializer):
         model = boardgame_models.BoardgameCategory
         fields = '__all__'
 
+class TagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = boardgame_models.BoardgameTag
+        fields = '__all__'
+
 
 class BoardGameSerializer(serializers.ModelSerializer):
     categories_data = CategorySerializer(many=True, read_only=True)

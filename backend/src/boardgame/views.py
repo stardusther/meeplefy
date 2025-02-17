@@ -148,6 +148,32 @@ class BoardGameCategoryView(
         return super().get_permissions()
 
 
+class BoardGameTagView(
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
+    """Boardgame view set to handle the user endpoints"""
+    queryset = boardgame_models.BoardgameTag.objects.all()
+    serializer_class = boardgame_serializers.TagSerializer
+    filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
+    permission_classes = (IsAdminUser,)
+    # Define the fields to search and order for
+    search_fields = ("key", "name")
+    ordering_fields = ("name", )
+
+    def get_permissions(self):
+        """Method to get the permissions for the view set actions (endpoints)"""
+        # Allow only authenticated users to:
+        if self.action in ['list', 'retrieve']:
+            return [IsAuthenticated()]
+        # Else default to IsAdminUser
+        return super().get_permissions()
+
+
 
 class UserBoardgameView(
     mixins.CreateModelMixin,
