@@ -16,6 +16,7 @@ import SearchBar from "../../common/SearchBar.jsx";
 import api from "../../axiosConfig.js";
 import {useAuth} from "../../common/AuthContext.jsx";
 import {useSnackbar} from "notistack";
+import AddGameDialog from "../../common/AddGameDialog.jsx";
 
 const GameLibrary = () => {
     const {libraryId} = useParams();
@@ -28,6 +29,7 @@ const GameLibrary = () => {
     const [filteredGames, setFilteredGames] = useState([]);
     const [loading, setLoading] = useState(true);
     const {enqueueSnackbar} = useSnackbar();
+    const [openAddDialog, setOpenAddDialog] = useState(false);
     const {user} = useAuth();
 
     const fetchCategoriesAndTags = async () => {
@@ -106,12 +108,20 @@ const GameLibrary = () => {
                 </Typography>
 
                 <Box display="flex" gap={2}>
-                    <Button variant="contained" color="primary" onClick={() => {
-                    }}>
+                    <Button variant="contained" color="primary" onClick={() => setOpenAddDialog(true)}>
                         Añadir Juego
                     </Button>
                 </Box>
             </Box>
+
+            <AddGameDialog
+            open={openAddDialog}
+                onClose={() => setOpenAddDialog(false)}
+                libraryId={libraryId}
+                onGameAdded={fetchLibraryGames}
+                showThumbnails={true}
+                user_id={user.id}
+            />
 
             <Box display="flex" gap={2} mb={3}>
                 <FormControl sx={{minWidth: 200}}>

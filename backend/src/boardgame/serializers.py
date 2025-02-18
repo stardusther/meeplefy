@@ -34,7 +34,7 @@ class UserBoardgameSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = boardgame_models.UserBoardgame
-        fields = ('id', 'status', 'boardgame_data', 'user')
+        fields = ('id', 'status', 'boardgame', 'boardgame_data', 'user')
         read_only_fields = ('id',)
 
 
