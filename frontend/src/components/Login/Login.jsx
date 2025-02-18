@@ -37,6 +37,7 @@ function Login() {
                 password,
             });
             const token = response.data.token;
+            await login(token);
             login(token); // Llamar a la función de login del contexto (AuthContext.jsx)
 
             navigate('/dashboard');
