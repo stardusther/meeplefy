@@ -29,33 +29,20 @@ const AddGameDialog = ({open, onClose, libraryId, onGameAdded, showThumbnails, u
     };
 
     const handleAddGamesToLibrary = async () => {
-    try {
-        const createdUserBoardgames = await Promise.all(
-            selectedGames.map(async (gameId) => {
-                const response = await api.post("/user_boardgame/", {
-                    user: user_id,
-                    boardgame: gameId,
-                    status: "owned",
-                });
-                return response.data.id; // Devuelve el ID del UserBoardgame creado
-            })
-        );
+        try {
+            await api.post(`/library/${libraryId}/add_boardgames/`, {
+                boardgame_ids: selectedGames,
+            });
 
-        // Ahora asocia esos UserBoardgames a la biblioteca
-        await api.patch(`/library/${libraryId}/add_boardgames`, {
-            boardgames: createdUserBoardgames,
-        });
-
-        enqueueSnackbar("Games added successfully", { variant: "success" });
-        onClose();
-        setSelectedGames([]);
-        onGameAdded();
-    } catch (err) {
-        enqueueSnackbar("Failed to add games", { variant: "error" });
-        console.error(err);
-    }
+            enqueueSnackbar("Games added successfully", { variant: "success" });
+            onClose();
+            setSelectedGames([]);
+            onGameAdded();
+        } catch (err) {
+            enqueueSnackbar("Failed to add games", { variant: "error" });
+            console.error(err);
+        }
 };
-
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">

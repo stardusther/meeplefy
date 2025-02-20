@@ -39,7 +39,7 @@ class LibraryView(
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
         if self.action in ['list', 'retrieve', 'sync_bgg_library', 'create', 'update',
-                           'partial_update', 'destroy']:
+                           'partial_update', 'destroy', 'add_boardgames']:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
