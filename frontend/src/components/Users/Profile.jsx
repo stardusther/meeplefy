@@ -99,8 +99,6 @@ const UserProfile = () => {
         updateData.append('picture', formData.profileImage);
       }
 
-      console.log('HOLAAAA', formData)
-
       const response = await api.patch(`/user/${user.id}/`, updateData, {
         headers: {
           'Content-Type': 'multipart/form-data',
