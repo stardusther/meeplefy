@@ -19,7 +19,7 @@ class User(AbstractUser):
         verbose_name=_("Email"),
         unique=True,
         validators=[EmailValidator(message=_("Invalid email format."))],
-        max_length=254,
+        max_length=255,
         error_messages={
             "unique": _("This email is already registered.")
         },
@@ -27,7 +27,7 @@ class User(AbstractUser):
     )
     username = models.CharField(
         verbose_name=_("Username"),
-        max_length=150,
+        max_length=255,
         help_text=_("The user's username."),
         null=True
     )
@@ -50,7 +50,7 @@ class User(AbstractUser):
     )
     bgg_username = models.CharField(
         verbose_name=_("Username"),
-        max_length=150,
+        max_length=255,
         help_text=_("The user's username."),
         null=True
     )
