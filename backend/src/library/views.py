@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from drf_yasg.utils import swagger_auto_schema, no_body
 
 from boardgamegeek import BGGClient
 from boardgame import models as boardgame_models
@@ -44,6 +45,7 @@ class LibraryView(
         # Else default to IsAdminUser
         return super().get_permissions()
 
+    @swagger_auto_schema(method='post', request_body=library_serializers.AddGameToLibrarySerializer)
     @action(detail=True, methods=['post'])
     def add_boardgames(self, request, pk=None):
         library = self.get_object()

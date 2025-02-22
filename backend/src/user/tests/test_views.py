@@ -1,7 +1,3 @@
-# Django imports
-from model_bakery import baker
-from django.urls import reverse
-from django.contrib.auth.hashers import make_password
 # DRF imports
 from rest_framework.test import APITestCase, APIClient
 from rest_framework.authtoken.models import Token
