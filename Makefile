@@ -22,6 +22,7 @@ api-newapp: ## Create new app in backend. Expects name argument (i.e.: make api-
 	touch ./backend/src/$(name)/urls.py
 	mkdir ./backend/src/$(name)/validators
 	touch ./backend/src/$(name)/validators/__init__.py
+	touch ./backend/src/$(name)/tests/__init__.py
 api-makemigrations: ## Run Django's manage.py 'makemigrations' command
 	$(COMPOSE_DEV) run --rm backend python manage.py makemigrations
 	sudo chown -R ${UID}:${GID} ./backend/src/
