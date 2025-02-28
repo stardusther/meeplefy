@@ -1,85 +1,187 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Box, Grid, Typography, Button } from "@mui/material";
+import {useEffect, useState} from "react";
+import {useParams} from "react-router-dom";
+import {
+    Box,
+    Button,
+    FormControl,
+    Grid,
+    InputLabel,
+    MenuItem,
+    OutlinedInput,
+    Select,
+    Typography
+} from "@mui/material";
 import GameCard from "./GameCard.jsx";
 import SearchBar from "../../common/SearchBar.jsx";
-import StateFilter from "../../common/StateFilter.jsx";
 import api from "../../axiosConfig.js";
-import { useAuth } from "../../common/AuthContext.jsx";
-import { useSnackbar } from "notistack";
+import {useAuth} from "../../common/AuthContext.jsx";
+import {useSnackbar} from "notistack";
+import AddGameDialog from "../../common/AddGameDialog.jsx";
 
 const GameLibrary = () => {
-  const { libraryId } = useParams();
-  const [library, setLibrary] = useState(null);
-  const [filteredGames, setFilteredGames] = useState([]);
-  const [searchText, setSearchText] = useState("");
-  const [loading, setLoading] = useState(true);
-  const { enqueueSnackbar } = useSnackbar();
-  const { user } = useAuth();
+    const {libraryId} = useParams();
+    const [libraryTitle, setLibraryTitle] = useState("");
+    const [categories, setCategories] = useState([]);
+    const [tags, setTags] = useState([]);
+    const [selectedCategories, setSelectedCategories] = useState([]);
+    const [selectedTags, setSelectedTags] = useState([]);
+    const [searchText, setSearchText] = useState("");
+    const [filteredGames, setFilteredGames] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const {enqueueSnackbar} = useSnackbar();
+    const [openAddDialog, setOpenAddDialog] = useState(false);
+    const {user} = useAuth();
 
-  const fetchLibrary = async (status = "") => {
-    try {
-      const response = await api.get(`/library/${libraryId}/`, {
-        params: { status: status || undefined },
-      });
-      setLibrary(response.data);
-      setFilteredGames(response.data.boardgames_data);
-      enqueueSnackbar("Library loaded successfully!", { variant: "success" });
-    } catch (err) {
-      enqueueSnackbar("Failed to load library. Please try again.", { variant: "error" });
-      console.error(err);
-    } finally {
-      setLoading(false);
+    const fetchCategoriesAndTags = async () => {
+        try {
+            const [categoriesResponse, tagsResponse] = await Promise.all([
+                api.get("/boardgame_category/"),
+                api.get("/boardgame_tag/")
+            ]);
+            setCategories(categoriesResponse.data.results);
+            setTags(tagsResponse.data.results);
+        } catch (err) {
+            enqueueSnackbar("Failed to load filters.", {variant: "error"});
+            console.error(err);
+        }
+    };
+
+    const fetchLibraryGames = async (categories = [], tags = [], search = "") => {
+        try {
+            const [gamesResponse, libraryResponse] = await Promise.all([
+                api.get("/user_boardgame/", {
+                    params: {
+                        library: libraryId,
+                        categories: categories.length > 0 ? categories.join(",") : undefined,
+                        tags: tags.length > 0 ? tags.join(",") : undefined,
+                        search: search || undefined,
+                    },
+                }),
+                api.get(`/library/${libraryId}/`),
+            ]);
+
+            setFilteredGames(gamesResponse.data.results);
+            setLibraryTitle(libraryResponse.data.title);
+        } catch (err) {
+            enqueueSnackbar("Failed to load data. Please try again.", {variant: "error"});
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    useEffect(() => {
+        fetchCategoriesAndTags();
+        fetchLibraryGames();
+    }, [libraryId]);
+
+    const handleCategoryChange = (event) => {
+        const value = event.target.value;
+        setSelectedCategories(value);
+        fetchLibraryGames(value, selectedTags, searchText);
+    };
+
+    const handleTagChange = (event) => {
+        const value = event.target.value;
+        setSelectedTags(value);
+        fetchLibraryGames(selectedCategories, value, searchText);
+    };
+
+    const handleSearch = (text) => {
+        setSearchText(text);
+        fetchLibraryGames(selectedCategories, selectedTags, text);
+    };
+
+
+    if (loading) {
+        return <Typography variant="h6">Cargando biblioteca...</Typography>;
     }
-  };
 
-  useEffect(() => {
-    fetchLibrary();
-  }, [libraryId]);
+    return (
+        <Box sx={{p: 4}}>
+            <SearchBar placeholder="Buscar juegos en la biblioteca..." onSearch={handleSearch}/>
 
-  const handleFilter = (status) => {
-    fetchLibrary(status);
-  };
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography variant="h4" gutterBottom>
+                    {libraryTitle || `Biblioteca #${libraryId}`}
+                </Typography>
 
-  if (loading) {
-    return <Typography variant="h6">Cargando biblioteca...</Typography>;
-  }
+                <Box display="flex" gap={2}>
+                    <Button variant="contained" color="primary" onClick={() => setOpenAddDialog(true)}>
+                        Añadir Juego
+                    </Button>
+                </Box>
+            </Box>
 
-  return (
-    <Box sx={{ p: 4 }}>
-      <SearchBar placeholder="Buscar juegos en la biblioteca..." onSearch={setSearchText} />
+            <AddGameDialog
+            open={openAddDialog}
+                onClose={() => setOpenAddDialog(false)}
+                libraryId={libraryId}
+                onGameAdded={fetchLibraryGames}
+                showThumbnails={true}
+                user_id={user.id}
+            />
 
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-        <Typography variant="h4" gutterBottom>
-          {library.title}
-        </Typography>
+            <Box display="flex" gap={2} mb={3}>
+                <FormControl sx={{minWidth: 200}}>
+                    <InputLabel>Categorías</InputLabel>
+                    <Select
+                        multiple
+                        value={selectedCategories}
+                        onChange={handleCategoryChange}
+                        input={<OutlinedInput label="Categorías"/>}
+                        renderValue={(selected) =>
+                            selected.map((id) => categories.find((cat) => cat.id === id)?.name).join(", ")
+                        }
+                    >
+                        {categories.map((category) => (
+                            <MenuItem key={category.id} value={category.id}>
+                                {category.name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
 
-        <Box display="flex" gap={2}>
-          <StateFilter onFilter={handleFilter} />
-          <Button variant="contained" color="primary" onClick={() => {}}>
-            Añadir Juego
-          </Button>
+                <FormControl sx={{minWidth: 200}}>
+                    <InputLabel>Tags</InputLabel>
+                    <Select
+                        multiple
+                        value={selectedTags}
+                        onChange={handleTagChange}
+                        input={<OutlinedInput label="Tags"/>}
+                        renderValue={(selected) =>
+                            selected.map((id) => tags.find((tag) => tag.id === id)?.name).join(", ")
+                        }
+                    >
+                        {tags.map((tag) => (
+                            <MenuItem key={tag.id} value={tag.id}>
+                                {tag.name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            </Box>
+
+            {filteredGames.length === 0 ? (
+                <Typography variant="body1">No hay juegos disponibles en esta
+                    biblioteca.</Typography>
+            ) : (
+                <Grid container spacing={2}>
+                    {filteredGames.map((game) => (
+                        <Grid item xs={12} sm={6} md={4} lg={3} key={game.id}>
+                            <GameCard
+                                game={game.boardgame_data}
+                                status={game.status}
+                                notes={game.notes}
+                                height={300}
+                            />
+                        </Grid>
+                    ))}
+                </Grid>
+            )}
         </Box>
-      </Box>
-
-      {filteredGames.length === 0 ? (
-        <Typography variant="body1">No hay juegos disponibles en esta biblioteca.</Typography>
-      ) : (
-        <Grid container spacing={2}>
-          {filteredGames.map((game) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={game.id}>
-              <GameCard
-                game={game.boardgame_data}
-                status={game.status}
-                notes={game.notes}
-                height={300}
-              />
-            </Grid>
-          ))}
-        </Grid>
-      )}
-    </Box>
-  );
+    );
 };
 
 export default GameLibrary;

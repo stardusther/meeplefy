@@ -56,7 +56,7 @@ class BoardGameView(
     @action(methods=['get'], detail=False)
     def update_games_from_bgg(self, request, *args, **kwargs):
         from .services import BGGService
-        BGGService().update_boardgame_database(async_task=False)
+        BGGService().update_boardgame_database(async_task=True)
 
         return Response({"detail": "La actualización ha comenzado en segundo plano."},
                         status=status.HTTP_200_OK)
@@ -77,7 +77,7 @@ class BoardGameView(
                 serialized_data = boardgame_serializers.HotItemsSerializer(page, many=True).data
                 return self.get_paginated_response(serialized_data)
 
-            serialized_data = boardgame_serializers.HotItemsSerializer(games_details,
+            serialized_data = boardgame_serializers.HotItemsSerializer(games,
                                                                        many=True).data
             return Response(serialized_data, status=status.HTTP_200_OK)
         except Exception as e:
@@ -133,6 +133,32 @@ class BoardGameCategoryView(
     """Boardgame view set to handle the user endpoints"""
     queryset = boardgame_models.BoardgameCategory.objects.all()
     serializer_class = boardgame_serializers.CategorySerializer
+    filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
+    permission_classes = (IsAdminUser,)
+    # Define the fields to search and order for
+    search_fields = ("key", "name")
+    ordering_fields = ("name", )
+
+    def get_permissions(self):
+        """Method to get the permissions for the view set actions (endpoints)"""
+        # Allow only authenticated users to:
+        if self.action in ['list', 'retrieve']:
+            return [IsAuthenticated()]
+        # Else default to IsAdminUser
+        return super().get_permissions()
+
+
+class BoardGameTagView(
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
+    """Boardgame view set to handle the user endpoints"""
+    queryset = boardgame_models.BoardgameTag.objects.all()
+    serializer_class = boardgame_serializers.TagSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
     # Define the fields to search and order for

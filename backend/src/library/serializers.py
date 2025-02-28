@@ -15,3 +15,7 @@ class LibrarySerializer(serializers.ModelSerializer):
             'boardgames_data'
         )
         read_only_fields = ('id',)
+
+
+class AddGameToLibrarySerializer(serializers.Serializer):
+    boardgame_ids = serializers.ListSerializer(child=serializers.IntegerField())

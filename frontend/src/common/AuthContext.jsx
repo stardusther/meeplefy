@@ -10,30 +10,38 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const { enqueueSnackbar } = useSnackbar();
 
+    // Comprobar el token y obtener datos del usuario al montar el contexto
     useEffect(() => {
         const initializeAuth = async () => {
             const token = localStorage.getItem('token');
             if (token) {
                 try {
+                    await fetchUserData();
                     setIsAuthenticated(true);
-                    await fetchUserData(); // Recupera los datos del usuario si hay un token
                 } catch (err) {
                     console.error('Error initializing authentication:', err);
-                    handleLogout(); // Limpia el estado si ocurre un error
+                    handleLogout();
                 }
             }
-
-            setLoading(false); // Si no hay token, deja de cargar
+            setLoading(false);
         };
 
         initializeAuth();
     }, []);
 
-    const login = (token) => {
+    const login = async (token) => {
         localStorage.setItem('token', token);
-        setIsAuthenticated(true);
-        fetchUserData(); // Recupera los datos del usuario después de iniciar sesión
-        enqueueSnackbar('User logged in successfully!', { variant: 'success' });
+        setLoading(true);
+        try {
+            await fetchUserData();
+            setIsAuthenticated(true);
+            enqueueSnackbar('User logged in successfully!', { variant: 'success' });
+        } catch (error) {
+            enqueueSnackbar('Failed to fetch user data.', { variant: 'error' });
+            handleLogout();
+        } finally {
+            setLoading(false);
+        }
     };
 
     const logout = () => {
@@ -45,26 +53,20 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('token');
         setIsAuthenticated(false);
         setUser(null);
-        setLoading(false);
     };
 
     const fetchUserData = async () => {
-        console.log('Fetching user data');
         try {
-            const response = await api.get('user/current_user'); // Asegúrate de usar await
+            const response = await api.get('user/current_user');
             setUser(response.data);
-            console.log('User set as', response.data);
         } catch (error) {
             console.error("Error fetching user data:", error);
-            throw error; // Lanza un error si no se puede recuperar el usuario
-        } finally {
-            setLoading(false);
+            throw error;
         }
     };
 
-
     return (
-        <AuthContext.Provider value={{ isAuthenticated, user, setUser, login, logout, loading, setLoading }}>
+        <AuthContext.Provider value={{ isAuthenticated, user, setUser, login, logout, loading }}>
             {children}
         </AuthContext.Provider>
     );
@@ -75,15 +77,5 @@ export const useAuth = () => {
     if (!context) {
         throw new Error("useAuth must be used within an AuthProvider");
     }
-    //
-    // const { user, fetchUserData } = context;
-    //
-    // useEffect(() => {
-    //     if (!user) {
-    //         console.log('No user found, fetching user data...');
-    //         fetchUserData();
-    //     }
-    // }, [user, fetchUserData]);
-
     return context;
 };

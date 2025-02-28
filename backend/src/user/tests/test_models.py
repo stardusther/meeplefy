@@ -1,14 +1,11 @@
 # Django imports
 from django.test import TestCase
 from model_bakery import baker
-# DRF imports
-from rest_framework.authtoken.models import Token
 # App imports
 from user.models import User
 
 class UserModelTestCase(TestCase):
-
-    def test_user_creation(self):
+    def setUp(self):
         self.user = User.objects.create_superuser(
             username='testuser',
             email='testuser@example.com',
@@ -16,6 +13,8 @@ class UserModelTestCase(TestCase):
             first_name='Test',
             last_name='User'
         )
+
+    def test_user_creation(self):
         self.assertEqual(self.user.email, 'testuser@example.com')
         self.assertEqual(self.user.first_name, 'Test')
         self.assertEqual(self.user.last_name, 'User')

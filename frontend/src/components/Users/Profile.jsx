@@ -3,7 +3,6 @@ import {
   Button,
   TextField,
   Card,
-  Typography,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -19,7 +18,8 @@ import api from '../../axiosConfig.js';
 import UserAvatar from './UserAvatar';
 
 const UserProfile = () => {
-  const { user, setUser, loading, setLoading, logout } = useAuth();
+  const { user, setUser, logout } = useAuth();
+  const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
   const [open, setOpen] = useState(false);
@@ -188,6 +188,23 @@ const UserProfile = () => {
         <TextField label="Usuario BoardGameGeek" name="bgg_username" value={formData.bgg_username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
         <TextField label="Nombre de Usuario" name="username" value={formData.username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
         <TextField label="Biografía" name="bio" value={formData.bio} onChange={handleInputChange} fullWidth multiline rows={4} margin="normal" disabled={!editing} />
+
+        <Dialog open={open} onClose={() => setOpen(false)}>
+          <DialogTitle>Eliminar cuenta</DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              ¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setOpen(false)} color="primary">
+              Cancelar
+            </Button>
+            <Button onClick={handleDeleteUser} color="error">
+              Eliminar
+            </Button>
+          </DialogActions>
+        </Dialog>
 
         <Box mt={2} display="flex" justifyContent="space-between" gap={2}>
           {!editing ? (

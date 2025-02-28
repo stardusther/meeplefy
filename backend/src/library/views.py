@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from drf_yasg.utils import swagger_auto_schema, no_body
 
 from boardgamegeek import BGGClient
 from boardgame import models as boardgame_models
@@ -39,16 +40,17 @@ class LibraryView(
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
         if self.action in ['list', 'retrieve', 'sync_bgg_library', 'create', 'update',
-                           'partial_update', 'destroy']:
+                           'partial_update', 'destroy', 'add_boardgames']:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
 
+    @swagger_auto_schema(method='post', request_body=library_serializers.AddGameToLibrarySerializer)
     @action(detail=True, methods=['post'])
     def add_boardgames(self, request, pk=None):
         library = self.get_object()
         user = request.user
-        boardgame_ids = request.data.get('boardgame_ids', [])
+        boardgame_ids = request.data.getlist('boardgame_ids', [])
 
         created_user_boardgames = []
         for boardgame_id in boardgame_ids:
