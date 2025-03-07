@@ -24,7 +24,6 @@ function AppContent() {
 
     return (
         <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: 'background.default' }}>
-            {isAuthenticated && <Sidebar />}
             <Box component="main" sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
                 {isAuthenticated && <Navbar />}
                 <Box sx={{ flexGrow: 1, p: 3 }}>
