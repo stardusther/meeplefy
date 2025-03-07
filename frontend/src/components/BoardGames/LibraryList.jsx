@@ -8,6 +8,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import AddIcon from '@mui/icons-material/Add';
 import CollectionsBookmarkTwoToneIcon from '@mui/icons-material/CollectionsBookmarkTwoTone';
 import { useNavigate } from 'react-router-dom';
+import SearchBar from "../../common/SearchBar.jsx";
 
 const LibraryList = () => {
   const { user } = useAuth();
@@ -81,11 +82,11 @@ const LibraryList = () => {
   if (loading) return <Typography>Loading libraries...</Typography>;
 
   return (
-    <Box sx={{ maxWidth: 800, mx: "auto", p: 2 }}>
+    <Box sx={{ mx: "auto", p: 2 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Box display="flex" alignItems="center">
           <CollectionsBookmarkTwoToneIcon fontSize="large" sx={{ mr: 1, color: "primary.main" }} />
-          <Typography variant="h4">Mis Librerías</Typography>
+          <Typography variant="h4">Mis Bibliotecas</Typography>
         </Box>
 
         <Button variant="contained" color="primary" onClick={() => handleOpenDialog(null)}>
@@ -93,39 +94,45 @@ const LibraryList = () => {
         </Button>
       </Box>
 
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>
-                <strong>Nombre</strong>
-              </TableCell>
-              <TableCell>
-                <strong>Número de Juegos</strong>
-              </TableCell>
-              <TableCell align="right">
-                <strong>Acciones</strong>
+      <SearchBar sx={{width:'50%'}}/>
+
+      <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 2 }}>
+      <Table>
+        <TableHead>
+          <TableRow sx={{ backgroundColor: "rgba(225,225,225,0.64)" }}>
+            <TableCell align="center" sx={{ fontWeight: "bold", color: "black"}}>
+              Nombre
+            </TableCell>
+            <TableCell align="center" sx={{ fontWeight: "bold", color: "black"}}>
+              Núm. juegos
+            </TableCell>
+            <TableCell align="center" sx={{ fontWeight: "bold", color: "black"}}>
+              Etiquetas
+            </TableCell>
+            <TableCell align="center" sx={{ fontWeight: "bold", color: "black"}}>
+              Acciones
+            </TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {libraries.map((library) => (
+            <TableRow key={library.id} sx={{ borderBottom: "1px solid #e0e0e0" }}>
+              <TableCell align="center">{library.title}</TableCell>
+              <TableCell align="center">{library.boardgames_data.length}</TableCell>
+              <TableCell align="center">Tag1, Tag2, Tag3</TableCell>
+              <TableCell align="center">
+                <IconButton color="primary" onClick={() => navigate(`/library/${library.id}`)}>
+                  <VisibilityIcon />
+                </IconButton>
+                <IconButton color="secondary" onClick={() => handleOpenDialog(library)}>
+                  <EditIcon />
+                </IconButton>
               </TableCell>
             </TableRow>
-          </TableHead>
-          <TableBody>
-            {libraries.map((library) => (
-              <TableRow key={library.id}>
-                <TableCell>{library.title}</TableCell>
-                <TableCell>{library.boardgames_data.length}</TableCell>
-                <TableCell align="right">
-                  <IconButton color="primary" onClick={() => navigate(`/library/${library.id}`)}>
-                    <VisibilityIcon />
-                  </IconButton>
-                  <IconButton color="secondary" onClick={() => handleOpenDialog(library)}>
-                    <EditIcon />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
 
       <Dialog open={open} onClose={handleCloseDialog}>
         <DialogTitle>{selectedLibrary ? "Editar Librería" : "Añadir Nueva Librería"}</DialogTitle>

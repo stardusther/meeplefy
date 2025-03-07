@@ -106,22 +106,23 @@ const GameLibrary = () => {
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
                 <Box display="flex" alignItems="center">
 
-                    <ClassTwoToneIcon fontSize="large" sx={{ mr: 1, color: "primary.main" }} />
+                    <ClassTwoToneIcon fontSize="large" sx={{mr: 1, color: "primary.main"}}/>
 
                     <Typography variant="h4" gutterBottom>
-                    {libraryTitle || `Biblioteca #${libraryId}`}
+                        {libraryTitle || `Biblioteca #${libraryId}`}
                     </Typography>
                 </Box>
 
                 <Box display="flex" gap={2}>
-                    <Button variant="contained" color="primary" onClick={() => setOpenAddDialog(true)}>
-                       <AddIcon /> Añadir Juego
+                    <Button variant="contained" color="primary"
+                            onClick={() => setOpenAddDialog(true)}>
+                        <AddIcon/> Añadir Juego
                     </Button>
                 </Box>
             </Box>
 
             <AddGameDialog
-            open={openAddDialog}
+                open={openAddDialog}
                 onClose={() => setOpenAddDialog(false)}
                 libraryId={libraryId}
                 onGameAdded={fetchLibraryGames}
@@ -130,57 +131,56 @@ const GameLibrary = () => {
             />
 
             <Box display="flex" gap={2} mb={3} width="100%" flexWrap="wrap">
-  {/* Barra de búsqueda ocupa la mitad del espacio */}
-  <SearchBar
-    placeholder="Buscar juegos en la biblioteca..."
-    onSearch={handleSearch}
-    sx={{ flex: 3, minWidth: 300 }} // Ocupa el doble de espacio que los filtros
-  />
+                {/* Barra de búsqueda ocupa la mitad del espacio */}
+                <SearchBar
+                    placeholder="Buscar juegos en la biblioteca..."
+                    onSearch={handleSearch}
+                    sx={{flex: 2}} // Ocupa el doble de espacio que los filtros
+                />
 
-  {/* Contenedor para los filtros, ocupando la otra mitad */}
-  <Box sx={{ display: "flex", flex: 1, gap: 2 }}>
-    {/* Filtro de Categorías */}
-    <FormControl sx={{ flex: 1, minWidth: 200, maxWidth: 300 }}>
-      <InputLabel>Categorías</InputLabel>
-      <Select
-        multiple
-        value={selectedCategories}
-        onChange={handleCategoryChange}
-        input={<OutlinedInput label="Categorías" />}
-        renderValue={(selected) =>
-          selected.map((id) => categories.find((cat) => cat.id === id)?.name).join(", ")
-        }
-      >
-        {categories.map((category) => (
-          <MenuItem key={category.id} value={category.id}>
-            {category.name}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+                {/* Contenedor para los filtros, ocupando la otra mitad */}
+                <Box sx={{display: "flex", flex: 1, gap: 2}}>
+                    {/* Filtro de Categorías */}
+                    <FormControl sx={{flex: 1, minWidth: 200, maxWidth: 300}}>
+                        <InputLabel>Categorías</InputLabel>
+                        <Select
+                            multiple
+                            value={selectedCategories}
+                            onChange={handleCategoryChange}
+                            input={<OutlinedInput label="Categorías"/>}
+                            renderValue={(selected) =>
+                                selected.map((id) => categories.find((cat) => cat.id === id)?.name).join(", ")
+                            }
+                        >
+                            {categories.map((category) => (
+                                <MenuItem key={category.id} value={category.id}>
+                                    {category.name}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
 
-    {/* Filtro de Tags */}
-    <FormControl sx={{ flex: 1, minWidth: 200, maxWidth: 300}}>
-      <InputLabel>Tags</InputLabel>
-      <Select
-        multiple
-        value={selectedTags}
-        onChange={handleTagChange}
-        input={<OutlinedInput label="Tags" />}
-        renderValue={(selected) =>
-          selected.map((id) => tags.find((tag) => tag.id === id)?.name).join(", ")
-        }
-      >
-        {tags.map((tag) => (
-          <MenuItem key={tag.id} value={tag.id}>
-            {tag.name}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  </Box>
-</Box>
-
+                    {/* Filtro de Tags */}
+                    <FormControl sx={{flex: 1, minWidth: 200, maxWidth: 300}}>
+                        <InputLabel>Tags</InputLabel>
+                        <Select
+                            multiple
+                            value={selectedTags}
+                            onChange={handleTagChange}
+                            input={<OutlinedInput label="Tags"/>}
+                            renderValue={(selected) =>
+                                selected.map((id) => tags.find((tag) => tag.id === id)?.name).join(", ")
+                            }
+                        >
+                            {tags.map((tag) => (
+                                <MenuItem key={tag.id} value={tag.id}>
+                                    {tag.name}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                </Box>
+            </Box>
 
 
             {filteredGames.length === 0 ? (
