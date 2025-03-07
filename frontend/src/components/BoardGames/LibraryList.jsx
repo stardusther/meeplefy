@@ -6,6 +6,7 @@ import { useSnackbar } from 'notistack';
 import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AddIcon from '@mui/icons-material/Add';
+import CollectionsBookmarkTwoToneIcon from '@mui/icons-material/CollectionsBookmarkTwoTone';
 import { useNavigate } from 'react-router-dom';
 
 const LibraryList = () => {
@@ -80,15 +81,15 @@ const LibraryList = () => {
   if (loading) return <Typography>Loading libraries...</Typography>;
 
   return (
-    <Box sx={{ maxWidth: 800, mx: 'auto', p: 2 }}>
+    <Box sx={{ maxWidth: 800, mx: "auto", p: 2 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-        <Typography variant="h4">Tus Librerías</Typography>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => handleOpenDialog(null)}
-        >
-         <AddIcon /> Añadir Librería
+        <Box display="flex" alignItems="center">
+          <CollectionsBookmarkTwoToneIcon fontSize="large" sx={{ mr: 1, color: "primary.main" }} />
+          <Typography variant="h4">Mis Librerías</Typography>
+        </Box>
+
+        <Button variant="contained" color="primary" onClick={() => handleOpenDialog(null)}>
+          <AddIcon /> Añadir Librería
         </Button>
       </Box>
 
@@ -96,9 +97,15 @@ const LibraryList = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell><strong>Nombre</strong></TableCell>
-              <TableCell><strong>Número de Juegos</strong></TableCell>
-              <TableCell align="right"><strong>Acciones</strong></TableCell>
+              <TableCell>
+                <strong>Nombre</strong>
+              </TableCell>
+              <TableCell>
+                <strong>Número de Juegos</strong>
+              </TableCell>
+              <TableCell align="right">
+                <strong>Acciones</strong>
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -107,16 +114,10 @@ const LibraryList = () => {
                 <TableCell>{library.title}</TableCell>
                 <TableCell>{library.boardgames_data.length}</TableCell>
                 <TableCell align="right">
-                  <IconButton
-                    color="primary"
-                    onClick={() => navigate(`/library/${library.id}`)}
-                  >
+                  <IconButton color="primary" onClick={() => navigate(`/library/${library.id}`)}>
                     <VisibilityIcon />
                   </IconButton>
-                  <IconButton
-                    color="secondary"
-                    onClick={() => handleOpenDialog(library)}
-                  >
+                  <IconButton color="secondary" onClick={() => handleOpenDialog(library)}>
                     <EditIcon />
                   </IconButton>
                 </TableCell>
@@ -127,9 +128,7 @@ const LibraryList = () => {
       </TableContainer>
 
       <Dialog open={open} onClose={handleCloseDialog}>
-        <DialogTitle>
-          {selectedLibrary ? 'Editar Librería' : 'Añadir Nueva Librería'}
-        </DialogTitle>
+        <DialogTitle>{selectedLibrary ? "Editar Librería" : "Añadir Nueva Librería"}</DialogTitle>
         <DialogContent>
           <TextField
             fullWidth
