@@ -42,8 +42,9 @@ function Login() {
 
             navigate('/dashboard');
         } catch (error) {
+            console.log(error)
             if (error.response) {
-                enqueueSnackbar(error.response.data.message || 'Login failed', { variant: 'error' })
+                enqueueSnackbar(error.response.data.error || 'Login failed', { variant: 'error' })
             } else {
                 enqueueSnackbar('Something went wrong.', { variant: 'error' })
             }

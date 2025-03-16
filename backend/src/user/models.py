@@ -2,7 +2,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, Group, Permission
 from django.core.validators import EmailValidator
-from django.db.models import ManyToManyField
 from django.utils.translation import gettext_lazy as _
 
 # Create your models here.
@@ -54,10 +53,22 @@ class User(AbstractUser):
         help_text=_("The user's username."),
         null=True
     )
-
-    boardgames = ManyToManyField(
+    boardgames = models.ManyToManyField(
         'boardgame.UserBoardgame',
         related_name='boardgames',
+    )
+    num_failed_logins = models.IntegerField(
+        verbose_name=_("Number of failed logins"),
+        default=0
+    )
+    last_login = models.DateTimeField(
+        null=True,
+        verbose_name=_("Datetime of last login"),
+    )
+    locked_until = models.DateTimeField(
+        null=True,
+        verbose_name=_("Locked until"),
+        help_text=_("The datetime until which the account is blocked")
     )
 
     USERNAME_FIELD = "email"

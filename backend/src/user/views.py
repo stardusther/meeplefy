@@ -1,4 +1,6 @@
 import logging
+import datetime
+from django.utils import timezone
 # Django imports
 from django_filters.rest_framework import DjangoFilterBackend
 from django.utils.translation import gettext as _
@@ -74,27 +76,57 @@ class UserViewSet(
         password = request.data.get('password', None)
 
         # If an email and password were provided
-        if email and password:
-            try:
-                # Get the user
-                user = user_models.User.objects.get(email=email)  # Raises exception if not found
-                # Check the password
-                serializer = AuthTokenSerializer(data={'username': email, 'password': password})
-                serializer.is_valid(raise_exception=True)  # Raises exception if not valid
-                # Get the user from the validated data
-                user = serializer.validated_data['user']
+        if not email or not password:
+            return Response({'error': 'Email and password required'},
+                            status=status.HTTP_400_BAD_REQUEST)
 
-                # Generate the token
-                token = self.__generate_auth_token(user)
+        # Get the user
+        try:
+            user = user_models.User.objects.get(email=email)  # Raises exception if not found
+        except Exception as err:
+            return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
 
-                # Serialize the user data
-                serializer = user_serializers.UserLoginSerializer(user)
-                data = serializer.data
-                data['token'] = token.key
-            except Exception:
-                # Do not give information about whether the email or password is incorrect
-                return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(data, status=status.HTTP_200_OK)
+        # Check if account is blocked
+        if user.locked_until and user.locked_until > timezone.now():
+            minutes_left = (user.locked_until - timezone.now()).seconds // 60
+            return Response({'error': f'Account locked. Try again in {minutes_left} minutes.'},
+                            status=status.HTTP_403_FORBIDDEN)
+
+        try:
+            # Check the password
+            serializer = AuthTokenSerializer(data={'username': email, 'password': password})
+            serializer.is_valid(raise_exception=True)  # Raises exception if not valid
+            # Get the user from the validated data
+            user = serializer.validated_data['user']
+
+            # Update user data
+            user.last_login = timezone.now()
+            user.num_failed_logins = 0
+            print('user saved?', user)
+            # Save user data
+            user.save()
+
+            # Generate the token
+            token = self.__generate_auth_token(user)
+
+            # Serialize the user data
+            serializer = user_serializers.UserLoginSerializer(user)
+            data = serializer.data
+            data['token'] = token.key
+
+            return Response(data, status=status.HTTP_200_OK)
+
+        except Exception:
+            # Do not give information about whether the email or password is incorrect
+            user.num_failed_logins += 1
+            print('USR', user, 'failed', user.num_failed_logins)
+
+            if user.num_failed_logins >= 5:
+                user.locked_until = timezone.now() + datetime.timedelta(minutes=5)  # Bloq 5 minutes
+
+            user.save()
+            return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
+
 
     def __generate_auth_token(self, user):
         """
