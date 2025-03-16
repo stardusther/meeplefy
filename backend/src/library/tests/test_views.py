@@ -1,3 +1,4 @@
+import json
 # DRF imports
 from rest_framework.test import APITestCase, APIClient
 from rest_framework.authtoken.models import Token
@@ -32,9 +33,7 @@ class LibraryViewSetTestCase(APITestCase):
     def test_add_boardgames_to_library(self):
         boardgame = baker.make(Boardgame)
         response = self.client.post(f"/api/library/{self.library.id}/add_boardgames/",
-                                    {
-                                        'boardgame_ids': [int(boardgame.id)]
-                                    })
+                                    data={"boardgame_ids": [boardgame.id]},)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         # Check the game was actually add to the library
         response = self.client.get(f"/api/library/{self.library.id}/")
