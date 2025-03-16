@@ -99,7 +99,7 @@ const LibraryList = () => {
       <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 2 }}>
       <Table>
         <TableHead>
-          <TableRow sx={{ backgroundColor: "rgba(225,225,225,0.64)" }}>
+          <TableRow sx={{ backgroundColor: "rgb(243,243,243)" }}>
             <TableCell align="center" sx={{ fontWeight: "bold", color: "black"}}>
               Nombre
             </TableCell>
