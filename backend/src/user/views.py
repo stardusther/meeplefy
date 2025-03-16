@@ -102,7 +102,6 @@ class UserViewSet(
             # Update user data
             user.last_login = timezone.now()
             user.num_failed_logins = 0
-            print('user saved?', user)
             # Save user data
             user.save()
 
@@ -119,7 +118,6 @@ class UserViewSet(
         except Exception:
             # Do not give information about whether the email or password is incorrect
             user.num_failed_logins += 1
-            print('USR', user, 'failed', user.num_failed_logins)
 
             if user.num_failed_logins >= 5:
                 user.locked_until = timezone.now() + datetime.timedelta(minutes=5)  # Bloq 5 minutes
