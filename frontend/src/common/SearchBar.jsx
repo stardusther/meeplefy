@@ -1,9 +1,9 @@
 import { Box, TextField, InputAdornment } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 
-const SearchBar = ({ onSearch, placeholder = 'Buscar...' }) => {
+const SearchBar = ({ onSearch, placeholder = 'Buscar...', sx }) => {
   return (
-    <Box sx={{ mb: 4 }}>
+    <Box sx={{ mb: 4, ...sx}}>
       <TextField
         fullWidth
         variant="outlined"

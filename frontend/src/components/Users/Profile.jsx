@@ -67,7 +67,7 @@ const UserProfile = () => {
     try {
       await api.delete(`/user/${user.id}/`);
       logout();
-      navigate('/');
+      navigate('/signup');
     } catch (err) {
       console.error('Error deleting user:', err);
       enqueueSnackbar('Error deleting user', { variant: 'error' });

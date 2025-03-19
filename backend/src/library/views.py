@@ -50,7 +50,10 @@ class LibraryView(
     def add_boardgames(self, request, pk=None):
         library = self.get_object()
         user = request.user
-        boardgame_ids = request.data.getlist('boardgame_ids', [])
+        boardgame_ids = request.data.get('boardgame_ids', [])
+
+        if isinstance(boardgame_ids, str) or isinstance(boardgame_ids, int):
+            boardgame_ids = [int(boardgame_ids)]
 
         created_user_boardgames = []
         for boardgame_id in boardgame_ids:

@@ -1,10 +1,10 @@
-import {AppBar, Toolbar, Typography, Button, Box} from '@mui/material';
+import {AppBar, Box, Button, Toolbar, Typography} from '@mui/material';
 import {useState} from "react";
-import {useNavigate} from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 
 import api from "../../axiosConfig.js";
 import AccountMenu from "./AccountMenu";
-import { useAuth } from '../../common/AuthContext';
+import {useAuth} from '../../common/AuthContext';
 
 function Navbar() {
     const {isAuthenticated, logout} = useAuth();
@@ -31,53 +31,86 @@ function Navbar() {
         <AppBar
             position="sticky"
             sx={{
-                backgroundColor: 'white',
-                color: 'black',
-                boxShadow: 'none',
-                padding: {xs: 2, sm: 1},  // Ajuste de padding en los lados
+                backgroundColor: "white",
+                color: "black",
+                boxShadow: "none",
+                paddingX: 3,
             }}
         >
-            <Toolbar variant="regular" sx={{flexDirection: {xs: 'column', sm: 'row'}}}>
-                {/* Título a la izquierda */}
-                <Typography
-                    variant="h4"
-                    component="div"
-                    sx={{
-                        flexGrow: 1,
-                        fontSize: {xs: '1.5rem', sm: '2rem'},  // Tamaño de texto adaptable
-                        textAlign: {xs: 'center', sm: 'left'},  // Centrar en móviles
-                        mb: {xs: 1, sm: 0},  // Margen inferior en pantallas pequeñas
-                    }}
-                >
+            <Toolbar
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                }}
+            >
+                {/* Título */}
+                <Typography variant="h4" component={Link} to="/"
+                            sx={{textDecoration: "none", color: "inherit"}}>
                     Meeplefy
                 </Typography>
 
-                {/* Botones a la derecha */}
-                <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
+                {/* Menú de navegación centrado */}
+                {isAuthenticated && (
+                    <Box
+                        sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            gap: 4, // Espaciado uniforme
+                        }}
+                    >
+                        {["Dashboard", "Explore", "Library"].map((text, index, array) => {
+                            const path = `/${text.toLowerCase()}`;
+                            const isActive = location.pathname === path; // Verificar si es la página actual
+
+                            return (
+                                <Box key={text} sx={{display: "flex", alignItems: "center"}}>
+                                    <Button
+                                        component={Link}
+                                        to={path}
+                                        sx={{
+                                            textTransform: "none",
+                                            fontSize: "1rem",
+                                            color: isActive ? "primary" : "black", // Verde si está activo
+                                            fontWeight: isActive ? "bold" : "normal",
+                                            textDecoration: isActive ? "underline" : "none", // Subrayado si está activo
+                                            paddingX: 2, // Mejor espaciado
+                                            "&:hover": {color: "gray"},
+                                        }}
+                                    >
+                                        {text}
+                                    </Button>
+
+                                    {/* Barra vertical bien alineada */}
+                                    {index < array.length - 1 && (
+                                        <Box
+                                            sx={{
+                                                width: "1px",
+                                                height: "1em", // Misma altura que el texto
+                                                backgroundColor: "lightgray",
+                                                marginX: 2, // Espaciado correcto
+                                                alignSelf: "center",
+                                            }}
+                                        />
+                                    )}
+                                </Box>
+                            );
+                        })}
+                    </Box>
+                )}
+
+                {/* Botones de autenticación */}
+                <Box sx={{display: "flex", alignItems: "center", gap: 2}}>
                     {isAuthenticated ? (
                         <AccountMenu handleLogout={handleLogout}/>
                     ) : (
                         <>
-                            <Button
-                                color="inherit"
-                                href="/login"
-                                size="medium"
-                                sx={{
-                                    marginRight: 2,
-                                    fontSize: {xs: '0.8rem', sm: '1rem'},  // Ajuste de tamaño de fuente en botones
-                                }}
-                            >
+                            <Button color="inherit" component={Link} to="/login">
                                 Login
                             </Button>
-                            <Button
-                                color="primary"
-                                variant="contained"
-                                size="medium"
-                                href="/sign-up"
-                                sx={{
-                                    fontSize: {xs: '0.8rem', sm: '1rem'},  // Ajuste de tamaño de fuente en botones
-                                }}
-                            >
+                            <Button color="primary" variant="contained" component={Link}
+                                    to="/sign-up">
                                 Sign Up
                             </Button>
                         </>

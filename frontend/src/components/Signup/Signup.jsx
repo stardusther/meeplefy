@@ -70,17 +70,18 @@ function Signup() {
                     flexDirection: 'column',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    p: 3.5,
+                    p: 5,
                     borderRadius: 2,
                     boxShadow: 3,
-                    minHeight: '60vh',
+                    minHeight: '50vh',
                 }}
             >
                 {/* Texto de bienvenida */}
-                <SportsEsportsRoundedIcon color='primary' fontSize='large'/>
                 <Typography component="h1" variant="h4" gutterBottom color='primary'>
                     ¡Bienvenido!
                 </Typography>
+                <SportsEsportsRoundedIcon color='primary' fontSize='large'/>
+
                 <Divider role="presentation" variant='middle' flexItem sx={{
                     margin: 2,
                 }}/>
