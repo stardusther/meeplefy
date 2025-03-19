@@ -9,9 +9,12 @@ from . import views as plays_views
 router = routers.DefaultRouter()
 # Boardgame view set endpoints
 router.register(r'play', plays_views.PlayView, basename="play")
+router.register(r'player_score', plays_views.PlayerScoreView, basename="player_score")
+router.register(r'round', plays_views.RoundView, basename="round")
+router.register(r'round_score', plays_views.RoundScoreView, basename="round_score")
 
 urlpatterns = [
     path('', include((router.urls, "play"), namespace="play")),
-    # path('', include((router.urls, "boardgame_category"), namespace="boardgame_category")),
-    # path('', include((router.urls, "user_boardgame"), namespace="user_boardgame")),
+    path('', include((router.urls, "player_score"), namespace="player_score")),
+
 ]

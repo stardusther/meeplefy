@@ -3,6 +3,47 @@ from django_extensions.db.models import TimeStampedModel
 from django.utils.translation import gettext_lazy as _
 
 # Create your models here.
+class Round(TimeStampedModel):
+    play = models.ForeignKey(
+    'plays.Play',
+         on_delete=models.CASCADE,
+         related_name="rounds"
+    )
+    round_number = models.PositiveIntegerField(verbose_name=_('Round number'))
+    class Meta:
+        unique_together=('round_number', 'play')
+
+class RoundScore(models.Model):
+    round = models.ForeignKey(Round, on_delete=models.CASCADE, related_name="round_scores")
+    player_score = models.ForeignKey('plays.PlayerScore', on_delete=models.CASCADE, related_name="round_scores")
+    score = models.IntegerField()
+
+    class Meta:
+        unique_together=('round', 'player_score')
+
+class PlayerScore(TimeStampedModel):
+    player_name = models.CharField(
+        verbose_name='Player name',
+        null=False,
+        max_length=250
+    )
+    play = models.ForeignKey(
+        'plays.Play',
+        on_delete=models.CASCADE,
+        related_name="player_scores"
+    )
+
+    @property
+    def total_score(self):
+        """Calculates the total score of all rounds"""
+        total = 0
+        for score in self.round_scores.all():
+            total += score
+        return total
+
+    class Meta:
+        unique_together=('play', 'player_name')
+
 class Play(TimeStampedModel):
     user = models.ForeignKey(
         'user.User',
@@ -27,22 +68,3 @@ class Play(TimeStampedModel):
     @property
     def winner(self):
         return self.player_scores.order_by('-total_score').first()
-
-
-class PlayerScore(TimeStampedModel):
-    player_name = models.CharField(
-        verbose_name='Player name',
-        null=False,
-        max_length=250
-    )
-    play = models.ForeignKey(Play, on_delete=models.CASCADE, related_name="player_scores")
-    total_score = models.IntegerField(default=0, verbose_name=_('Total score'))
-
-class Round(TimeStampedModel):
-    play = models.ForeignKey(Play, on_delete=models.CASCADE, related_name="rounds")
-    round_number = models.PositiveIntegerField(verbose_name=_('Round number'))
-
-class RoundScore(models.Model):
-    round = models.ForeignKey(Round, on_delete=models.CASCADE, related_name="round_scores")
-    player = models.ForeignKey('user.User', on_delete=models.CASCADE, related_name="round_scores")
-    score = models.IntegerField()

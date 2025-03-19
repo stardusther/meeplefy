@@ -6,7 +6,7 @@ class RoundScoreSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = plays_models.RoundScore
-        fields = ['id', 'round', 'player', 'player_name', 'score']
+        fields = ['id', 'round', 'player_score', 'player_name', 'score']
 
 
 class RoundSerializer(serializers.ModelSerializer):
