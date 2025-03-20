@@ -43,7 +43,7 @@ class PlayView(
 
     @action(methods=['get'], detail=False)
     def get_latest_games(self, request, *args, **kwargs):
-        Response(status=status.HTTP_200_OK)
+        return Response([],status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
     def get_games_played(self, request, *args, **kwargs):
