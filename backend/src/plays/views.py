@@ -41,6 +41,22 @@ class PlayView(
         # Else default to IsAdminUser
         return super().get_permissions()
 
+    @action(methods=['get'], detail=False)
+    def get_latest_games(self, request, *args, **kwargs):
+        Response(status=status.HTTP_200_OK)
+
+    @action(methods=['get'], detail=False)
+    def get_games_played(self, request, *args, **kwargs):
+        return Response(23, status=status.HTTP_200_OK)
+
+    @action(methods=['get'], detail=False)
+    def get_games_won(self, request, *args, **kwargs):
+        return Response(13, status=status.HTTP_200_OK)
+
+    @action(methods=['get'], detail=False)
+    def get_best_score(self, request, *args, **kwargs):
+        return Response(56, status=status.HTTP_200_OK)
+
 
 class PlayerView(
     mixins.CreateModelMixin,

@@ -6,3 +6,4 @@ export { default as UserProfile } from './Users/Profile';
 export { default as ExplorePage } from './BoardGames/Explore';
 export { default as GameLibrary } from './BoardGames/Library';
 export { default as LibraryList } from './BoardGames/LibraryList';
+export { default as Plays } from './Plays/Plays';

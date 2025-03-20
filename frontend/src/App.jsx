@@ -6,7 +6,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Box, CircularProgress } from '@mui/material';
 
-import { Login, Dashboard, Navbar, Signup, UserProfile, ExplorePage, LibraryList, GameLibrary } from "./components";
+import { Login, Dashboard, Navbar, Signup, UserProfile, ExplorePage, LibraryList, GameLibrary, Plays } from "./components";
 import { AuthProvider, useAuth } from './common/AuthContext';
 import Sidebar from "./components/Sidebar/Sidebar.jsx";
 import ProtectedRoute from './common/ProtectedRoute';
@@ -76,6 +76,14 @@ function AppContent() {
                             element={
                                 <ProtectedRoute>
                                     <GameLibrary />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/plays"
+                            element={
+                                <ProtectedRoute>
+                                    <Plays />
                                 </ProtectedRoute>
                             }
                         />
