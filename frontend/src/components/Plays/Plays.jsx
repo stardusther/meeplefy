@@ -118,11 +118,25 @@ const Plays = () => {
 
     // ADD PLAY
     const handleAddPlayer = () => {
-        setNewGame((prev) => ({
-            ...prev,
-            players: [...prev.players, {name: "", score: ""}],
-        }));
-    };
+  setNewGame((prev) => ({
+    ...prev,
+    players: [
+      ...prev.players,
+      { name: "", scores: Array(prev.rounds).fill("") }, // Asegurar matriz de puntuaciones
+    ],
+  }));
+};
+
+const handleRoundsChange = (value) => {
+  setNewGame((prev) => ({
+    ...prev,
+    rounds: value,
+    players: prev.players.map((player) => ({
+      ...player,
+      scores: Array.from({ length: value }, (_, i) => player.scores?.[i] || ""), // Ajusta longitud de scores
+    })),
+  }));
+};
 
     const handleRemovePlayer = (index) => {
         setNewGame((prev) => ({
@@ -137,20 +151,30 @@ const Plays = () => {
         setNewGame((prev) => ({...prev, players: updatedPlayers}));
     };
 
+
+     const handleScoreChange = (playerIndex, roundIndex, value) => {
+    const updatedPlayers = [...newGame.players];
+    updatedPlayers[playerIndex].scores[roundIndex] = value;
+    setNewGame((prev) => ({ ...prev, players: updatedPlayers }));
+  };
+
     const handleSubmitNewGame = async () => {
         try {
-            await api.post("/api/play/", {
-                boardgame: newGame.boardgame,
-                date: newGame.date,
-                players: newGame.players,
-                rounds: newGame.rounds,
-            });
+      await api.post("/play/", {
+        boardgame: newGame.boardgame,
+        date: newGame.date,
+        players: newGame.players.map((player) => ({
+          name: player.name,
+          scores: player.scores.map((score) => Number(score) || 0), // Convertir puntuaciones a números
+        })),
+        rounds: newGame.rounds,
+      });
 
-            setOpenAddDialog(false);
-            fetchLatestGames(); // Recargar partidas
-        } catch (error) {
-            console.error("Error adding new game:", error);
-        }
+      setOpenAddDialog(false);
+      fetchLatestGames();
+    } catch (error) {
+      console.error("Error adding new game:", error);
+    }
     };
 
     return (
@@ -208,86 +232,103 @@ const Plays = () => {
             </Grid>
 
             {/* Diálogo para añadir partida */}
-            <Dialog open={openAddDialog} onClose={() => setOpenAddDialog(false)} fullWidth
-                    maxWidth="sm">
-                <DialogTitle>Añadir nueva partida</DialogTitle>
-                <DialogContent>
-                    {gamesList.length > 0 ? (
-                        <FormControl fullWidth margin="normal">
-                            <InputLabel>Seleccionar Juego</InputLabel>
-                            <Select
-                                value={newGame.boardgame}
-                                onChange={(e) => setNewGame({
-                                    ...newGame,
-                                    boardgame: e.target.value
-                                })}
-                            >
-                                {gamesList.map((game) => (
-                                    <MenuItem key={game.id} value={game.id}>
-                                        {game.name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                    ) : (
-                        <Typography variant="body1" color="textSecondary"
-                                    sx={{mt: 2, textAlign: "center"}}>
-                            No tienes juegos en tu colección. Añade uno primero.
-                        </Typography>
-                    )}
+            <Dialog open={openAddDialog} onClose={() => setOpenAddDialog(false)} fullWidth maxWidth="md">
+        <DialogTitle>Añadir nueva partida</DialogTitle>
+        <DialogContent>
+          {gamesList.length > 0 ? (
+            <FormControl fullWidth margin="normal">
+              <InputLabel>Seleccionar Juego</InputLabel>
+              <Select
+                value={newGame.boardgame}
+                onChange={(e) => setNewGame({ ...newGame, boardgame: e.target.value })}
+              >
+                {gamesList.map((game) => (
+                  <MenuItem key={game.id} value={game.id}>
+                    {game.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          ) : (
+            <Typography color="textSecondary" sx={{ mt: 2, textAlign: "center" }}>
+              No tienes juegos en tu colección. Añade uno primero.
+            </Typography>
+          )}
 
-                    <TextField
+          <TextField
+            fullWidth
+            label="Fecha y hora"
+            type="datetime-local"
+            value={newGame.date}
+            onChange={(e) => setNewGame({ ...newGame, date: e.target.value })}
+            margin="normal"
+          />
+
+          <TextField
+            fullWidth
+            label="Número de rondas"
+            type="number"
+            value={newGame.rounds}
+            onChange={(e) => handleRoundsChange(Number(e.target.value))}
+            margin="normal"
+          />
+
+          <Typography variant="h6" sx={{ mt: 2 }}>
+            Jugadores y Puntuaciones
+          </Typography>
+
+          <TableContainer component={Paper} sx={{ mt: 2 }}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell><strong>Jugador</strong></TableCell>
+                  {Array.from({ length: newGame.rounds }, (_, i) => (
+                    <TableCell key={i}><strong>Ronda {i + 1}</strong></TableCell>
+                  ))}
+                  <TableCell><strong>Acción</strong></TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {newGame.players.map((player, playerIndex) => (
+                  <TableRow key={playerIndex}>
+                    <TableCell>
+                      <TextField
                         fullWidth
-                        label="Fecha y hora"
-                        type="datetime-local"
-                        value={newGame.date}
-                        onChange={(e) => setNewGame({...newGame, date: e.target.value})}
-                        margin="normal"
-                    />
-
-                    <TextField
-                        fullWidth
-                        label="Número de rondas"
-                        type="number"
-                        value={newGame.rounds}
-                        onChange={(e) => setNewGame({...newGame, rounds: e.target.value})}
-                        margin="normal"
-                    />
-
-                    <Typography variant="h6" sx={{mt: 2}}>
-                        Jugadores
-                    </Typography>
-                    {newGame.players.map((player, index) => (
-                        <Box key={index} display="flex" alignItems="center" gap={2} sx={{mb: 1}}>
-                            <TextField
-                                label="Nombre"
-                                value={player.name}
-                                onChange={(e) => handlePlayerChange(index, "name", e.target.value)}
-                                fullWidth
-                            />
-                            <TextField
-                                label="Puntuación"
-                                type="number"
-                                value={player.score}
-                                onChange={(e) => handlePlayerChange(index, "score", e.target.value)}
-                                sx={{maxWidth: 100}}
-                            />
-                            <IconButton color="error" onClick={() => handleRemovePlayer(index)}>
-                                <DeleteIcon/>
-                            </IconButton>
-                        </Box>
+                        value={player.name}
+                        onChange={(e) => handlePlayerChange(playerIndex, e.target.value)}
+                      />
+                    </TableCell>
+                    {Array.from({ length: newGame.rounds }, (_, roundIndex) => (
+                      <TableCell key={roundIndex}>
+                        <TextField
+                          type="number"
+                          value={player.scores?.[roundIndex] || ""} // Usar ?. para evitar errores si scores no está definido
+                          onChange={(e) => handleScoreChange(playerIndex, roundIndex, e.target.value)}
+                          fullWidth
+                        />
+                      </TableCell>
                     ))}
-                    <Button onClick={handleAddPlayer} sx={{mt: 1}}>
-                        + Añadir Jugador
-                    </Button>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setOpenAddDialog(false)}>Cancelar</Button>
-                    <Button onClick={handleSubmitNewGame} variant="contained" color="primary">
-                        Guardar
-                    </Button>
-                </DialogActions>
-            </Dialog>
+                    <TableCell>
+                      <IconButton color="error" onClick={() => handleRemovePlayer(playerIndex)}>
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <Button onClick={handleAddPlayer} sx={{ mt: 1 }}>
+            + Añadir Jugador
+          </Button>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenAddDialog(false)}>Cancelar</Button>
+          <Button onClick={handleSubmitNewGame} variant="contained" color="primary">
+            Guardar
+          </Button>
+        </DialogActions>
+      </Dialog>
 
             {/* Últimas partidas */}
             <Box sx={{mt: 4}}>
