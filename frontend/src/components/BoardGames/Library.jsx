@@ -13,7 +13,8 @@ import {
   IconButton,
   Dialog,
   DialogActions,
-  DialogTitle
+  DialogTitle,
+  TextField
 } from "@mui/material";
 import GameCard from "./GameCard.jsx";
 import SearchBar from "../../common/SearchBar.jsx";
@@ -33,15 +34,19 @@ const GameLibrary = () => {
   const [tags, setTags] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
+  const [numPlayers, setNumPlayers] = useState("");
+  const [playingTime, setPlayingTime] = useState("");
   const [searchText, setSearchText] = useState("");
   const [filteredGames, setFilteredGames] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const { enqueueSnackbar } = useSnackbar();
   const [openAddDialog, setOpenAddDialog] = useState(false);
   const { user } = useAuth();
+
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [gameToDelete, setGameToDelete] = useState(null);
-  const [isDeleteMode, setIsDeleteMode] = useState(false); // Estado para activar/desactivar la eliminación
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
 
   const fetchCategoriesAndTags = async () => {
     try {
@@ -66,6 +71,8 @@ const GameLibrary = () => {
             categories: categories.length > 0 ? categories.join(",") : undefined,
             tags: tags.length > 0 ? tags.join(",") : undefined,
             search: search || undefined,
+            num_players: numPlayers || undefined,
+            playing_time: playingTime || undefined,
           },
         }),
         api.get(`/library/${libraryId}/`),
@@ -83,8 +90,11 @@ const GameLibrary = () => {
 
   useEffect(() => {
     fetchCategoriesAndTags();
-    fetchLibraryGames();
   }, [libraryId]);
+
+  useEffect(() => {
+    fetchLibraryGames();
+  }, [libraryId, selectedCategories, selectedTags, numPlayers, playingTime, searchText]);
 
   const handleCategoryChange = (event) => {
     const value = event.target.value;
@@ -98,23 +108,28 @@ const GameLibrary = () => {
     fetchLibraryGames(selectedCategories, value, searchText);
   };
 
+  const handlePlayersChange = (event) => {
+    setNumPlayers(event.target.value);
+  };
+
+  const handleTimeChange = (event) => {
+    setPlayingTime(event.target.value);
+  };
+
   const handleSearch = (text) => {
     setSearchText(text);
     fetchLibraryGames(selectedCategories, selectedTags, text);
   };
 
-  // 📌 Función para activar/desactivar el modo de eliminación
   const toggleDeleteMode = () => {
     setIsDeleteMode(!isDeleteMode);
   };
 
-  // 📌 Función para abrir el diálogo de confirmación de eliminación
   const confirmDeleteGame = (game) => {
     setGameToDelete(game);
     setOpenDeleteDialog(true);
   };
 
-  // 📌 Función para eliminar el juego de la biblioteca
   const handleDeleteGame = async () => {
     if (!gameToDelete) return;
     try {
@@ -167,6 +182,50 @@ const GameLibrary = () => {
         showThumbnails={true}
         user_id={user.id}
       />
+
+      <SearchBar placeholder="Buscar juegos en la biblioteca..." onSearch={handleSearch} sx={{ flex: 2 }} />
+
+      <Box display="flex" gap={2} mb={3} width="100%">
+        <FormControl sx={{ flex: 1, minWidth: 200 }}>
+          <InputLabel>Categorías</InputLabel>
+          <Select multiple value={selectedCategories} onChange={handleCategoryChange} input={<OutlinedInput label="Categorías" />}>
+            {categories.map((category) => (
+              <MenuItem key={category.id} value={category.id}>
+                {category.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <FormControl sx={{ flex: 1, minWidth: 200 }}>
+          <InputLabel>Tags</InputLabel>
+          <Select multiple value={selectedTags} onChange={handleTagChange} input={<OutlinedInput label="Tags" />}>
+            {tags.map((tag) => (
+              <MenuItem key={tag.id} value={tag.id}>
+                {tag.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <FormControl sx={{ flex: 1, minWidth: 150 }}>
+          <InputLabel>Número de Jugadores</InputLabel>
+          <Select value={numPlayers} onChange={handlePlayersChange} input={<OutlinedInput label="Número de Jugadores" />}>
+            <MenuItem value="">Todos</MenuItem>
+            {[1, 2, 3, 4, 5, 6, 7, "8+"].map((num) => (
+              <MenuItem key={num} value={num}>{num}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+         <TextField
+          label="Tiempo de Juego (min)"
+          type="number"
+          value={playingTime}
+          onChange={handleTimeChange}
+          sx={{ flex: 1, minWidth: 150 }}
+        />
+      </Box>
 
       {/* Grid de Juegos */}
       <Grid container spacing={2}>
