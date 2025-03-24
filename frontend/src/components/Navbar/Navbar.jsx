@@ -60,7 +60,7 @@ function Navbar() {
                             gap: 4, // Espaciado uniforme
                         }}
                     >
-                        {["Dashboard", "Explore", "Library"].map((text, index, array) => {
+                        {["Dashboard", "Explore", "Library", "Plays"].map((text, index, array) => {
                             const path = `/${text.toLowerCase()}`;
                             const isActive = location.pathname === path; // Verificar si es la página actual
 

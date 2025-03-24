@@ -1,6 +1,7 @@
 from django.db import models
-from django_extensions.db.models import TimeStampedModel
 from django.utils.translation import gettext_lazy as _
+from django_extensions.db.models import TimeStampedModel
+
 
 # Create your models here.
 class Round(TimeStampedModel):
@@ -22,10 +23,10 @@ class RoundScore(models.Model):
         unique_together=('round', 'player_score')
 
 class PlayerScore(TimeStampedModel):
-    player_name = models.CharField(
-        verbose_name='Player name',
-        null=False,
-        max_length=250
+    player = models.ForeignKey(
+        'plays.Player',
+        on_delete=models.CASCADE,
+        related_name='player_score'
     )
     play = models.ForeignKey(
         'plays.Play',
@@ -42,7 +43,7 @@ class PlayerScore(TimeStampedModel):
         return total
 
     class Meta:
-        unique_together=('play', 'player_name')
+        unique_together = ('play', 'player')
 
 class Play(TimeStampedModel):
     user = models.ForeignKey(
@@ -68,3 +69,18 @@ class Play(TimeStampedModel):
     @property
     def winner(self):
         return self.player_scores.order_by('-total_score').first()
+
+
+class Player(TimeStampedModel):
+    name = models.CharField(
+        verbose_name='Player name',
+        null=False,
+        max_length=250
+    )
+    user = models.ForeignKey(
+        'user.User',
+        related_name='player',
+        on_delete=models.CASCADE,  # If the user is deleted their plays are deleted too
+        help_text='User ',
+        null=True
+    )
