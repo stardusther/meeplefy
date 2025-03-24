@@ -1,12 +1,12 @@
-from rest_framework import serializers
+from boardgame import serializers as boardgame_serializers
 from plays import models as plays_models
+from rest_framework import serializers
+
 
 class RoundScoreSerializer(serializers.ModelSerializer):
-    player_name = serializers.CharField(source="player.username", read_only=True)  # Devuelve el nombre del usuario
-
     class Meta:
         model = plays_models.RoundScore
-        fields = ['id', 'round', 'player_score', 'player_name', 'score']
+        fields = ['id', 'round', 'player_score', 'score']
 
 
 class RoundSerializer(serializers.ModelSerializer):
@@ -17,30 +17,61 @@ class RoundSerializer(serializers.ModelSerializer):
         fields = ['id', 'play', 'round_number', 'round_scores']
 
 
+class PlayerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = plays_models.Player
+        fields = ['id', 'name', 'user']
+
+
 class PlayerScoreSerializer(serializers.ModelSerializer):
+    player_data = PlayerSerializer(read_only=True, source='player')
     class Meta:
         model = plays_models.PlayerScore
-        fields = ['id', 'player_name', 'play', 'total_score']
+        fields = ['id', 'player', 'player_data', 'total_score']
 
 
 class PlaySerializer(serializers.ModelSerializer):
     player_scores = PlayerScoreSerializer(many=True, read_only=True)
     rounds = RoundSerializer(many=True, read_only=True)
-    winner = serializers.SerializerMethodField()
+    boardgame_data = boardgame_serializers.SimpleBoardgameSerializer(read_only=True,
+                                                                     source='boardgame')
 
     class Meta:
         model = plays_models.Play
         fields = [
             'id', 'user', 'boardgame', 'date',
             'number_of_players', 'number_of_rounds',
-            'winner', 'player_scores', 'rounds'
+            'player_scores', 'rounds', 'boardgame_data',
         ]
 
-    def get_winner(self, obj):
-        winner = obj.winner
-        if winner:
-            return {
-                'player_name': winner.player_name,
-                'total_score': winner.total_score
-            }
-        return None
+
+class PlayerInputSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    scores = serializers.ListField(child=serializers.IntegerField())
+
+
+class FullPlaySerializer(serializers.Serializer):
+    boardgame = serializers.IntegerField()
+    date = serializers.DateTimeField()
+    rounds = serializers.IntegerField(min_value=1)
+    players = PlayerInputSerializer(many=True)
+
+    def validate_players(self, value):
+        if not value:
+            raise serializers.ValidationError("You must include at least a player")
+        for player in value:
+            if "name" not in player or not player["name"].strip():
+                raise serializers.ValidationError("All players must have a name")
+            if "scores" not in player or not isinstance(player["scores"], list):
+                raise serializers.ValidationError(
+                    "Each player must have a score's list")
+        return value
+
+    def validate(self, attrs):
+        rounds = attrs["rounds"]
+        for player in attrs["players"]:
+            if len(player["scores"]) != rounds:
+                raise serializers.ValidationError(
+                    f"The player '{player['name']}' has {len(player['scores'])} scores, but should be {rounds}"
+                )
+        return attrs

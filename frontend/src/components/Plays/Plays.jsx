@@ -34,10 +34,12 @@ import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {DatePicker, TimePicker} from '@mui/x-date-pickers';
 import dayjs from 'dayjs';
-import 'dayjs/locale/es'; // spanish locale
+import 'dayjs/locale/es';
+import {useAuth} from "../../common/AuthContext.jsx"; // spanish locale
 dayjs.locale('es');
 
 const Plays = () => {
+    const {user} = useAuth();
     const [metrics, setMetrics] = useState({
         gamesPlayed: 0,
         gamesWon: 0,
@@ -84,7 +86,6 @@ const Plays = () => {
         }
     };
 
-
     useEffect(() => {
         fetchMetrics();
         fetchLatestGames();
@@ -110,8 +111,14 @@ const Plays = () => {
 
     const fetchLatestGames = async () => {
         try {
-            const response = await api.get("/play/get_latest_games/");
-            setLatestGames(response.data);
+            const response = await api.get("/play/", {
+                params: {
+                    limit: 5,
+                    user: user.id
+                }
+            });
+            console.log
+            setLatestGames(response.data.results);
         } catch (error) {
             console.error("Error fetching latest games:", error);
             enqueueSnackbar("Error fetching latest games", {variant: 'error'})
@@ -123,6 +130,16 @@ const Plays = () => {
             const response = await api.get(`/play/${gameId}/`);
             setSelectedGame(response.data);
             setOpenDialog(true);
+            // Prellenar newGame para edición
+            setNewGame({
+                boardgame: game.boardgame.id,
+                date: game.date,
+                rounds: game.rounds,
+                players: game.player_scores.map((p) => ({
+                    name: p.player_name,
+                    scores: p.round_scores, // Asumiendo que es un array de ints
+                })),
+            });
         } catch (error) {
             console.error("Error fetching game details:", error);
             enqueueSnackbar("Error fetching game details", {variant: 'error'})
@@ -166,12 +183,11 @@ const Plays = () => {
         }));
     };
 
-    const handlePlayerChange = (index, field, value) => {
+    const handlePlayerChange = (index, value) => {
         const updatedPlayers = [...newGame.players];
-        updatedPlayers[index][field] = value;
+        updatedPlayers[index].name = value;
         setNewGame((prev) => ({...prev, players: updatedPlayers}));
     };
-
 
     const handleScoreChange = (playerIndex, roundIndex, value) => {
         const updatedPlayers = [...newGame.players];
@@ -181,12 +197,12 @@ const Plays = () => {
 
     const handleSubmitNewGame = async () => {
         try {
-            await api.post("/play/", {
+            await api.post("/play/create_full_game/", {
                 boardgame: newGame.boardgame,
                 date: newGame.date,
                 players: newGame.players.map((player) => ({
                     name: player.name,
-                    scores: player.scores.map((score) => Number(score) || 0), // Convertir puntuaciones a números
+                    scores: player.scores.map((score) => Number(score) || 0),
                 })),
                 rounds: newGame.rounds,
             });
@@ -194,9 +210,40 @@ const Plays = () => {
             setOpenAddDialog(false);
             fetchLatestGames();
         } catch (error) {
+            enqueueSnackbar("Error adding new game", {variant: 'error'})
+
             console.error("Error adding new game:", error);
         }
     };
+
+    const handleSubmitEditGame = async () => {
+        if (!selectedGame?.id) return;
+
+        try {
+            await api.patch(`/play/${selectedGame.id}/update_full_game/`, {
+                boardgame: newGame.boardgame,
+                date: newGame.date,
+                players: newGame.players.map((player) => ({
+                    name: player.name,
+                    scores: player.scores.map((score) => Number(score) || 0),
+                })),
+                rounds: newGame.rounds,
+            });
+
+            setOpenAddDialog(false);
+            fetchLatestGames();
+        } catch (error) {
+            enqueueSnackbar("Error updating game", {variant: 'error'})
+
+            console.error("Error updating game:", error);
+        }
+    };
+
+    const handleCloseDialog = () => {
+        setOpenAddDialog(false);
+        setSelectedGame(null); // salir del modo edición
+    };
+
 
     return (
         <Box sx={{p: 3}}>
@@ -255,7 +302,10 @@ const Plays = () => {
             {/* Diálogo para añadir partida */}
             <Dialog open={openAddDialog} onClose={() => setOpenAddDialog(false)} fullWidth
                     maxWidth="md">
-                <DialogTitle>Añadir nueva partida</DialogTitle>
+                <DialogTitle>
+                    {selectedGame ? "Editar partida" : "Añadir nueva partida"}
+                </DialogTitle>
+
                 <DialogContent>
 
                     <SearchBar
@@ -426,10 +476,17 @@ const Plays = () => {
                     </Button>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setOpenAddDialog(false)}>Cancelar</Button>
-                    <Button onClick={handleSubmitNewGame} variant="contained" color="primary">
-                        Guardar
+                    <Button onClick={handleCloseDialog}>Cancelar</Button>
+
+                    <Button
+                        onClick={selectedGame ? handleSubmitEditGame : handleSubmitNewGame}
+                        variant="contained"
+                        color="primary"
+                    >
+                        {selectedGame ? "Actualizar Partida" : "Guardar"}
                     </Button>
+
+
                 </DialogActions>
             </Dialog>
 
@@ -461,8 +518,8 @@ const Plays = () => {
                                         <CardMedia
                                             component="img"
                                             height="140"
-                                            image={game.boardgame.cover_image}
-                                            alt={game.boardgame.name}
+                                            image={game.boardgame_data.image}
+                                            alt={game.boardgame_data.name}
                                         />
                                         <CardContent>
                                             <Typography

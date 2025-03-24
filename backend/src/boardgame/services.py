@@ -1,4 +1,5 @@
 import logging
+
 from boardgamegeek import BGGClient
 
 from . import choices as boardgame_choices
@@ -38,17 +39,24 @@ class BGGService:
         Returns:
             Boardgame: The boardgame instance, either retrieved or newly created.
         """
+        print('#' * 50)
+
+        print('Trying to get bgg id', bgg_id)
         game = boardgame_models.Boardgame.objects.filter(bgg_id=bgg_id).first()
+        print('GAME FOUND', game)
         if game:
+            print('Inside IF')
             return game
 
         # Fetch data from BGG API
         bgg_game = bgg.game(game_id=bgg_id)
+        print('BGG GAME FOUND', bgg_game)
         if not bgg_game:
             logger.error(f"Game with bgg_id {bgg_id} not found in BGG API.")
             return None
 
         try:
+            print('CREATING GAME')
             # Create the game in the database
             game = boardgame_models.Boardgame.objects.create(
                 bgg_id=bgg_game.id,
@@ -63,6 +71,7 @@ class BGGService:
                 max_playing_time=bgg_game.maxplaytime,
                 publication_year=bgg_game.yearpublished
             )
+            print('CREATING GAME')
 
             # Assign categories
             if bgg_game.categories:

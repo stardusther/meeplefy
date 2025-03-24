@@ -38,8 +38,8 @@ class PlayerScore(TimeStampedModel):
     def total_score(self):
         """Calculates the total score of all rounds"""
         total = 0
-        for score in self.round_scores.all():
-            total += score
+        for round in self.round_scores.all():
+            total += round.score
         return total
 
     class Meta:
@@ -52,7 +52,7 @@ class Play(TimeStampedModel):
         on_delete=models.CASCADE  # If the user is deleted their plays are deleted too
     )
     boardgame = models.ForeignKey(
-        'boardgame.UserBoardgame',
+        'boardgame.Boardgame',
         related_name='plays',
         on_delete=models.CASCADE
     )

@@ -3,6 +3,7 @@ from rest_framework import serializers
 # App imports
 from . import models as boardgame_models
 
+
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = boardgame_models.BoardgameCategory
@@ -12,6 +13,13 @@ class TagSerializer(serializers.ModelSerializer):
     class Meta:
         model = boardgame_models.BoardgameTag
         fields = '__all__'
+
+
+class SimpleBoardgameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = boardgame_models.Boardgame
+        fields = ('id', 'name', 'image', 'thumbnail')
+        read_only_fields = ('id', 'name', 'image', 'thumbnail')
 
 
 class BoardGameSerializer(serializers.ModelSerializer):
