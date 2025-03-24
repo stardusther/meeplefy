@@ -26,6 +26,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import api from "../../axiosConfig";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
+import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import {useSnackbar} from 'notistack';
 import SearchBar from "../../common/SearchBar.jsx";
 
@@ -512,23 +513,80 @@ const Plays = () => {
                             {latestGames.slice(currentIndex, currentIndex + 4).map((game) => (
                                 <Grid item key={game.id} xs={12} sm={6} md={3}>
                                     <Card
-                                        sx={{cursor: "pointer", position: "relative"}}
+                                        sx={{
+                                            position: 'relative',
+                                            height: 300,
+                                            cursor: 'pointer',
+                                            overflow: 'hidden',
+                                        }}
                                         onClick={() => fetchGameDetails(game.id)}
                                     >
+                                        {/* Imagen */}
                                         <CardMedia
                                             component="img"
-                                            height="140"
                                             image={game.boardgame_data.image}
                                             alt={game.boardgame_data.name}
+                                            sx={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: 'cover',
+                                            }}
                                         />
-                                        <CardContent>
-                                            <Typography
-                                                variant="body2">👥 {game.number_of_players} jugadores</Typography>
-                                            <Typography
-                                                variant="body2">📅 {new Date(game.date).toLocaleDateString()}</Typography>
+
+                                        {/* Badge: jugadores */}
+                                        <Box
+                                            sx={{
+                                                position: 'absolute',
+                                                top: 8,
+                                                left: 8,
+                                                backgroundColor: 'rgba(0,0,0,0.7)',
+                                                color: 'white',
+                                                padding: '4px 10px',
+                                                borderRadius: 2,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 1,
+                                                fontSize: 12,
+                                            }}
+                                        >
+                                            <PeopleAltIcon sx={{fontSize: 16}}/>
+                                            {game.number_of_players} jugadores
+                                        </Box>
+
+                                        {/* Badge: fecha */}
+                                        <Box
+                                            sx={{
+                                                position: 'absolute',
+                                                top: 8,
+                                                right: 8,
+                                                backgroundColor: 'rgba(0,0,0,0.7)',
+                                                color: 'white',
+                                                padding: '4px 10px',
+                                                borderRadius: 2,
+                                                fontSize: 12,
+                                            }}
+                                        >
+                                            {new Date(game.date).toLocaleDateString()}
+                                        </Box>
+
+                                        {/* Nombre del juego abajo */}
+                                        <CardContent
+                                            sx={{
+                                                position: 'absolute',
+                                                bottom: 0,
+                                                width: '100%',
+                                                background: 'rgba(0,0,0,0.6)',
+                                                color: 'white',
+                                                padding: 1.5,
+                                            }}
+                                        >
+                                            <Typography variant="subtitle1" sx={{fontWeight: 500}}>
+                                                {game.boardgame_data.name}
+                                            </Typography>
                                         </CardContent>
                                     </Card>
                                 </Grid>
+
                             ))}
                         </Grid>
                         <ArrowForwardIosIcon sx={{cursor: "pointer"}} onClick={handleNext}/>
@@ -556,13 +614,26 @@ const Plays = () => {
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
-                                    {selectedGame.player_scores.map((player) => (
-                                        <TableRow key={player.player_name}>
-                                            <TableCell>{player.player_name}</TableCell>
-                                            <TableCell>{player.total_score}</TableCell>
-                                            <TableCell>{player.round_scores.length}</TableCell>
-                                        </TableRow>
-                                    ))}
+                                    {selectedGame.player_scores.map((playerScore) => {
+                                        const playerName = playerScore.player_data?.name || "—";
+                                        const totalScore = playerScore.total_score;
+
+                                        // Contar cuántas rondas tienen puntuación para este jugador
+                                        const roundsPlayed = selectedGame.rounds.reduce((count, round) => {
+                                            const hasScore = round.round_scores.some(
+                                                (rs) => rs.player_score === playerScore.id
+                                            );
+                                            return hasScore ? count + 1 : count;
+                                        }, 0);
+
+                                        return (
+                                            <TableRow key={playerScore.id}>
+                                                <TableCell>{playerName}</TableCell>
+                                                <TableCell>{totalScore}</TableCell>
+                                                <TableCell>{roundsPlayed}</TableCell>
+                                            </TableRow>
+                                        );
+                                    })}
                                 </TableBody>
                             </Table>
                         </TableContainer>

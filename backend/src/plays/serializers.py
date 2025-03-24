@@ -36,12 +36,15 @@ class PlaySerializer(serializers.ModelSerializer):
     boardgame_data = boardgame_serializers.SimpleBoardgameSerializer(read_only=True,
                                                                      source='boardgame')
 
+    # winner = PlayerSerializer(many=True, read_only=True)
+
     class Meta:
         model = plays_models.Play
         fields = [
             'id', 'user', 'boardgame', 'date',
             'number_of_players', 'number_of_rounds',
             'player_scores', 'rounds', 'boardgame_data',
+            # 'winner',
         ]
 
 
