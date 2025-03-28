@@ -55,5 +55,5 @@ class UserBoardgameFilter(filters.FilterSet):
 
         return queryset.filter(
             boardgame__min_playing_time__lte=time,  # min_num_players <= num_players
-            boardgame__max_playing_time__gte=time  # max_num_players >= num_players
+            # boardgame__max_playing_time__gte=time  # max_num_players >= num_players
         ).distinct()
