@@ -2,7 +2,6 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_extensions.db.models import TimeStampedModel
 
-
 #########################################
 
 class RoundScoreQuerySet(models.QuerySet):
@@ -110,10 +109,6 @@ class Play(TimeStampedModel):
     def number_of_rounds(self):
         return self.rounds.count()
 
-    @property
-    def winner(self):
-        return self.player_scores.order_by('-total_score').first().player
-
 
 class Player(TimeStampedModel):
     name = models.CharField(
@@ -127,4 +122,9 @@ class Player(TimeStampedModel):
         on_delete=models.CASCADE,  # If the user is deleted their plays are deleted too
         help_text='User ',
         null=True
+    )
+    is_main_user = models.BooleanField(
+        default=False,
+        verbose_name='Is the main user?',
+        help_text="Is this player the account's user?"
     )

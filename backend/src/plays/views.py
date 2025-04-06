@@ -55,9 +55,13 @@ class PlayView(
 
     @action(methods=['get'], detail=False)
     def get_best_score(self, request, *args, **kwargs):
-        best_score = plays_models.PlayerScore.objects.filter(
-            player__user=request.user
-        ).order_by('-total_score', '-play__date').first().total_score
+        best_score = 0
+        best_score_obj = plays_models.PlayerScore.objects.filter(
+            player__user=request.user, player__is_main_user=True
+        ).order_by('-total_score', '-play__date').first()
+
+        if best_score_obj:
+            best_score = best_score_obj.total_score
 
         return Response(best_score, status=status.HTTP_200_OK)
 
@@ -175,8 +179,8 @@ class PlayerView(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
-    queryset = plays_models.Play.objects.all()
-    serializer_class = plays_serializers.PlaySerializer
+    queryset = plays_models.Player.objects.all()
+    serializer_class = plays_serializers.PlayerSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
     # Define the fields to search and order for
