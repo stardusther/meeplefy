@@ -96,6 +96,12 @@ class Play(TimeStampedModel):
     )
     date = models.DateTimeField(verbose_name=_('Play date'))
 
+    players = models.ManyToManyField(
+        'plays.Player',
+        related_name='plays',
+        verbose_name='Game players'
+    )
+
     @property
     def number_of_players(self):
         return self.player_scores.count()
@@ -106,7 +112,7 @@ class Play(TimeStampedModel):
 
     @property
     def winner(self):
-        return self.player_scores.order_by('-total_score').first()
+        return self.player_scores.order_by('-total_score').first().player
 
 
 class Player(TimeStampedModel):
