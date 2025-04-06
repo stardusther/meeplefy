@@ -1,20 +1,25 @@
 # Django imports
 import datetime
+from urllib.parse import urlparse
+
 import drf_yasg.utils
+import requests
+from boardgamegeek import BGGClient
+from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg.utils import swagger_auto_schema
 # DRF imports
 from rest_framework import mixins, status
-from rest_framework.viewsets import GenericViewSet
-from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
-from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
+
 # App imports
-from boardgamegeek import BGGClient
+from . import choices as boardgame_choices
 from . import models as boardgame_models
 from . import serializers as boardgame_serializers
-from . import choices as boardgame_choices
 from .filters import UserBoardgameFilter
 
 bgg = BGGClient()
@@ -122,6 +127,79 @@ class BoardGameView(
         choices = [{"key": key, "value": value} for key, value in boardgame_choices.BOARDGAME_STATUS_CHOICES]
         return Response(choices)
 
+    @action(detail=True, methods=["get"])
+    def get_boardgame_prices(self, request, *args, **kwargs):
+        """Returns the boardgame prices, plus shipping, to Spain"""
+        boardgame = self.get_object()
+        one_day_ago = timezone.now() - datetime.timedelta(days=1)
+
+        # Check if prices have been recently updated
+        last_price = boardgame.prices.order_by('-modified').first()
+        if last_price and last_price.modified > one_day_ago:
+            # The prices are up to date
+            prices = boardgame.prices.all().values()
+            return Response(prices, status=status.HTTP_200_OK)
+
+        # If the prices are not updated, retrieve and store them
+        url = 'https://preciosjuegosdemesa.es/api/info'
+
+        if boardgame.bgg_id:
+            params = {
+                'eid': [boardgame.bgg_id],
+                'destination': 'ES',
+                'currency': 'EUR',
+                'locale': 'es',
+                'preferred_language': 'ES'
+            }
+            response = requests.get(url, params)
+
+            if response.status_code == status.HTTP_200_OK:
+                data = response.json()
+                # Filtrar solo los juegos cuyo idioma incluye 'ES'
+                games_es = [item for item in data['items'] if
+                            'ES' in item.get('versions', {}).get('lang', [])]
+
+                # Delete previous data
+                boardgame.prices.all().delete()
+                for item in games_es:
+                    for price in item.get('prices', []):
+                        # Set the store url
+                        store_url = price['link']
+
+                        try:
+                            # Hacemos la redirección
+                            store_response = requests.get(store_url, allow_redirects=True,
+                                                          timeout=5)
+                            final_url = store_response.url
+
+                            # Extraer dominio como nombre de tienda
+                            parsed_url = urlparse(final_url)
+                            store_name = parsed_url.netloc.replace('www.', '')
+
+                        except requests.RequestException:
+                            # En caso de error, lo dejamos como None
+                            store_name = None
+                            final_url = store_url  # fallback
+
+                        boardgame_models.BoardgamePrice.objects.create(
+                            boardgame=boardgame,
+                            total_price=price['price'],
+                            base_price=price['product'],
+                            shipping=price.get('shipping') or None,
+                            discount=price.get('discount') or None,
+                            link=final_url,
+                            store_name=store_name,
+                            stock=True if price['stock'] == 'Y' else False if price[
+                                                                                  'stock'] == 'N' else None
+                        )
+
+                prices = boardgame.prices.all().values()
+                return Response(
+                    boardgame_serializers.BoardgamePriceSerializer(prices, many=True).data,
+                    status=status.HTTP_200_OK
+                )
+        return Response({'detail': 'No data available'}, status=status.HTTP_404_NOT_FOUND)
+
 class BoardGameCategoryView(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
@@ -197,6 +275,29 @@ class UserBoardgameView(
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
         if self.action in ['list', 'retrieve', 'create', 'update', 'partial_update', 'destroy']:
+            return [IsAuthenticated()]
+        # Else default to IsAdminUser
+        return super().get_permissions()
+
+
+class BoardgamePriceView(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    GenericViewSet,
+):
+    """Boardgame view set to handle the user endpoints"""
+    queryset = boardgame_models.BoardgamePrice.objects.all()
+    serializer_class = boardgame_serializers.BoardgamePriceSerializer
+    filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
+    permission_classes = (IsAdminUser,)
+    # Define the fields to search and order for
+    search_fields = ("boardgame__name",)
+    ordering_fields = ("total_price",)
+
+    def get_permissions(self):
+        """Method to get the permissions for the view set actions (endpoints)"""
+        # Allow only authenticated users to:
+        if self.action in ['list', 'retrieve']:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()

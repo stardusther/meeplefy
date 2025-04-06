@@ -1,9 +1,10 @@
 from django.db import models
-from django_extensions.db.models import TimeStampedModel
+from django.db.models import ForeignKey
 from django.utils.translation import gettext_lazy as _
+from django_extensions.db.models import TimeStampedModel
 
 from . import choices as boardgame_choices
-from . import services as boardgame_services
+
 
 class BoardgameCategory(TimeStampedModel):
     key = models.CharField(verbose_name='Category searchable key', null=True, max_length=250)
@@ -111,3 +112,23 @@ class UserBoardgame(TimeStampedModel):
         choices=boardgame_choices.BOARDGAME_STATUS_CHOICES,
         null=True
     )
+
+
+class BoardgamePrice(TimeStampedModel):
+    boardgame = ForeignKey(
+        'boardgame.Boardgame',
+        related_name='prices',
+        verbose_name='Boardgame',
+        on_delete=models.CASCADE
+    )
+    total_price = models.DecimalField(verbose_name='Boardgame price with shipping', max_digits=4,
+                                      decimal_places=2)
+    base_price = models.DecimalField(verbose_name='Boardgame price', max_digits=4, decimal_places=2)
+    shipping = models.DecimalField(verbose_name='Shipping price', max_digits=4, decimal_places=2,
+                                   null=True)
+    discount = models.DecimalField(verbose_name='Price Discount', max_digits=4, decimal_places=2,
+                                   null=True)
+    link = models.URLField(verbose_name='Store link')
+    store_name = models.CharField(verbose_name='Store name', max_length=512, null=True)
+    stock = models.BooleanField(verbose_name='In stock?',
+                                null=True)  # If stock is null then it's a 'maybe'

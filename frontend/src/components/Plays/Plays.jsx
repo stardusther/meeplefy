@@ -129,23 +129,38 @@ const Plays = () => {
     const fetchGameDetails = async (gameId) => {
         try {
             const response = await api.get(`/play/${gameId}/`);
-            setSelectedGame(response.data);
+            const game = response.data;
+            setSelectedGame(game);
             setOpenDialog(true);
-            // Prellenar newGame para edición
+
+            // Reconstruir jugadores con sus puntuaciones por ronda
+            const players = game.player_scores.map((ps) => {
+                const scores = game.rounds.map((round) => {
+                    const scoreObj = round.round_scores.find(
+                        (rs) => rs.player_score === ps.id
+                    );
+                    return scoreObj?.score ?? "";
+                });
+
+                return {
+                    id: ps.player_data.id,
+                    name: ps.player_data.name,
+                    scores,
+                };
+            });
+
             setNewGame({
-                boardgame: game.boardgame.id,
+                boardgame: game.boardgame_data.id,
                 date: game.date,
-                rounds: game.rounds,
-                players: game.player_scores.map((p) => ({
-                    name: p.player_name,
-                    scores: p.round_scores, // Asumiendo que es un array de ints
-                })),
+                rounds: game.number_of_rounds,
+                players,
             });
         } catch (error) {
             console.error("Error fetching game details:", error);
-            enqueueSnackbar("Error fetching game details", {variant: 'error'})
+            enqueueSnackbar("Error fetching game details", {variant: "error"});
         }
     };
+
 
     const handlePrev = () => {
         setCurrentIndex((prevIndex) => (prevIndex === 0 ? latestGames.length - 1 : prevIndex - 1));

@@ -58,3 +58,11 @@ class HotItemsSerializer(serializers.ModelSerializer):
 
     def get_type(self, type):
         return type.get_type_display()
+
+
+class BoardgamePriceSerializer(serializers.ModelSerializer):
+    boardgame = serializers.PrimaryKeyRelatedField(required=False, read_only=True)
+
+    class Meta:
+        model = boardgame_models.BoardgamePrice
+        fields = '__all__'
