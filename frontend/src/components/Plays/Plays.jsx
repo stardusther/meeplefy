@@ -662,7 +662,9 @@ const Plays = () => {
 
             <h1 style={{textAlign: 'center', margin: '2rem 0'}}>Lanzador de Dados 🐉</h1>
             <DiceLauncher/>
+
         </Box>
+
     );
 };
 

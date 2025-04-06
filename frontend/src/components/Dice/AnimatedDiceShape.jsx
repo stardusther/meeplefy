@@ -1,80 +1,88 @@
 import {useEffect, useRef, useState} from 'react';
 import {motion, useAnimation} from 'framer-motion';
 import useSound from 'use-sound';
-import diceSound from '../../sounds/dice-roll.mp3' // Asegúrate de tener un archivo .mp3 aquí
+import diceSound from '../../sounds/dice-roll.mp3';
 
-const AnimatedDiceShape = ({sides = 6, size = 100, color = '#3498db', rollingTrigger}) => {
-    const [result, setResult] = useState(1);
-    const [isRolling, setIsRolling] = useState(false);
-    const controls = useAnimation();
-    const intervalRef = useRef(null);
-    const [play] = useSound(diceSound, {volume: 0.5});
+import {D10Icon, D12Icon, D20Icon, D4Icon, D6Icon, D8Icon,} from './DiceIcons';
 
-    // Lanzar dado (puede venir por clic o por trigger externo)
-    const rollDice = () => {
-        if (isRolling) return;
-        setIsRolling(true);
-        play();
-        controls.start({
-            rotate: [0, -10, 10, -6, 6, -2, 2, 0],
-            transition: {duration: 0.5},
-        });
+const iconMap = {
+  4: D4Icon,
+  6: D6Icon,
+  8: D8Icon,
+  10: D10Icon,
+  12: D12Icon,
+  20: D20Icon,
+};
 
-        intervalRef.current = setInterval(() => {
-            setResult(Math.floor(Math.random() * sides) + 1);
-        }, 50);
+const AnimatedDiceShape = ({
+                             sides = 6,
+                             size = 100,
+                             color = '#3498db',
+                             rollingTrigger,
+                             onFinalResult,
+                           }) => {
+  const [result, setResult] = useState(1);
+  const [isRolling, setIsRolling] = useState(false);
+  const controls = useAnimation();
+  const intervalRef = useRef(null);
+  const [play] = useSound(diceSound, {volume: 0.5});
 
-        setTimeout(() => {
-            clearInterval(intervalRef.current);
-            const final = Math.floor(Math.random() * sides) + 1;
-            setResult(final);
-            setIsRolling(false);
-        }, 1000);
-    };
+  const rollDice = () => {
+    if (isRolling) return;
+    setIsRolling(true);
+    play();
 
-    // Escucha trigger externo
-    useEffect(() => {
-        if (rollingTrigger) rollDice();
-    }, [rollingTrigger]);
+    controls.start({
+      rotate: [0, -10, 10, -6, 6, -2, 2, 0],
+      transition: {duration: 0.5},
+    });
 
-    // Generar forma SVG
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = size * 0.45;
+    intervalRef.current = setInterval(() => {
+      setResult(Math.floor(Math.random() * sides) + 1);
+    }, 50);
 
-    const getPolygonPoints = (n, r, cx, cy) => {
-        const angle = (2 * Math.PI) / n;
-        return Array.from({length: n}, (_, i) => {
-            const x = cx + r * Math.sin(i * angle);
-            const y = cy - r * Math.cos(i * angle);
-            return `${x},${y}`;
-        }).join(' ');
-    };
+    setTimeout(() => {
+      clearInterval(intervalRef.current);
+      const final = Math.floor(Math.random() * sides) + 1;
+      setResult(final);
+      if (onFinalResult) onFinalResult(final);
+      setIsRolling(false);
+    }, 1000);
+  };
 
-    return (
-        <motion.svg
-            width={size}
-            height={size}
-            viewBox={`0 0 ${size} ${size}`}
-            onClick={rollDice}
-            animate={controls}
-            whileHover={{scale: 1.05}}
-            style={{cursor: 'pointer', userSelect: 'none'}}
-        >
-            <polygon points={getPolygonPoints(sides, radius, cx, cy)} fill={color}/>
-            <text
-                x={cx}
-                y={cy + size * 0.1}
-                textAnchor="middle"
-                fontSize={size * 0.4}
-                fill="white"
-                fontWeight="bold"
-                fontFamily="monospace"
-            >
-                {result}
-            </text>
-        </motion.svg>
-    );
+  useEffect(() => {
+    if (rollingTrigger != null) rollDice();
+  }, [rollingTrigger]);
+
+  const DiceIcon = iconMap[sides] || D6Icon;
+
+  return (
+      <motion.div
+          onClick={rollDice}
+          animate={controls}
+          whileHover={{scale: 1.05}}
+          style={{
+            width: size,
+            height: size,
+            cursor: 'pointer',
+            userSelect: 'none',
+          }}
+      >
+        <DiceIcon size={size} fill={color}>
+          <text
+              x="50"
+              y="60"
+              textAnchor="middle"
+              fontSize={size * 0.4}
+              fill="white"
+              fontWeight="bold"
+              fontFamily="monospace"
+          >
+            {result}
+          </text>
+        </DiceIcon>
+      </motion.div>
+  );
 };
 
 export default AnimatedDiceShape;
