@@ -9,6 +9,7 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
+    Divider,
     Grid,
     IconButton,
     Paper,
@@ -29,7 +30,6 @@ import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import {useSnackbar} from 'notistack';
 import SearchBar from "../../common/SearchBar.jsx";
-import DiceLauncher from '../Dice/DiceLauncher.jsx';
 
 // Datetime picker
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
@@ -37,7 +37,8 @@ import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {DatePicker, TimePicker} from '@mui/x-date-pickers';
 import dayjs from 'dayjs';
 import 'dayjs/locale/es';
-import {useAuth} from "../../common/AuthContext.jsx"; // spanish locale
+import {useAuth} from "../../common/AuthContext.jsx";
+import DiceSelector from "../Dice/DiceSelector.jsx"; // spanish locale
 dayjs.locale('es');
 
 const Plays = () => {
@@ -659,9 +660,8 @@ const Plays = () => {
                     </DialogActions>
                 </Dialog>
             )}
-
-            <h1 style={{textAlign: 'center', margin: '2rem 0'}}>Lanzador de Dados 🐉</h1>
-            <DiceLauncher/>
+            <Divider sx={{marginTop: 10}}/>
+            <DiceSelector/>
 
         </Box>
 

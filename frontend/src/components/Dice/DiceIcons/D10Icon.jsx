@@ -1,5 +1,5 @@
 export const D10Icon = ({size = 100, fill = '#9b59b6', children}) => {
-    const r = 40;
+    const r = 45;
     const cx = 50;
     const cy = 55; // slightly up to create room for number
     const points = Array.from({length: 5}).map((_, i) => {
@@ -12,7 +12,7 @@ export const D10Icon = ({size = 100, fill = '#9b59b6', children}) => {
     return (
         <svg width={size} height={size} viewBox="0 0 100 100">
             <polygon points={points} fill={fill}/>
-            {children}
+            <g dominantBaseline="middle" textAnchor="middle">{children}</g>
         </svg>
     );
 };

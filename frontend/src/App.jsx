@@ -1,14 +1,23 @@
 import '@fontsource/inter/500.css';
-import { meeplefyTheme } from "./themes/theme.js";
-import { ThemeProvider } from '@mui/material/styles';
-import { SnackbarProvider } from 'notistack';
+import {meeplefyTheme} from "./themes/theme.js";
+import {ThemeProvider} from '@mui/material/styles';
+import {SnackbarProvider} from 'notistack';
 import CssBaseline from '@mui/material/CssBaseline';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Box, CircularProgress } from '@mui/material';
+import {BrowserRouter as Router, Route, Routes} from 'react-router-dom';
+import {Box, CircularProgress} from '@mui/material';
 
-import { Login, Dashboard, Navbar, Signup, UserProfile, ExplorePage, LibraryList, GameLibrary, Plays } from "./components";
-import { AuthProvider, useAuth } from './common/AuthContext';
-import Sidebar from "./components/Sidebar/Sidebar.jsx";
+import {
+    Dashboard,
+    ExplorePage,
+    GameLibrary,
+    LibraryList,
+    Login,
+    Navbar,
+    Plays,
+    Signup,
+    UserProfile
+} from "./components";
+import {AuthProvider, useAuth} from './common/AuthContext';
 import ProtectedRoute from './common/ProtectedRoute';
 
 function AppContent() {
@@ -43,7 +52,7 @@ function AppContent() {
                             path="/dashboard"
                             element={
                                 <ProtectedRoute>
-                                    <Dashboard />
+                                    <Plays/>
                                 </ProtectedRoute>
                             }
                         />
@@ -76,14 +85,6 @@ function AppContent() {
                             element={
                                 <ProtectedRoute>
                                     <GameLibrary />
-                                </ProtectedRoute>
-                            }
-                        />
-                        <Route
-                            path="/plays"
-                            element={
-                                <ProtectedRoute>
-                                    <Plays />
                                 </ProtectedRoute>
                             }
                         />

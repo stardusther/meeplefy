@@ -12,7 +12,7 @@ export const D20Icon = ({size = 100, fill = '#e74c3c', children}) => {
     return (
         <svg width={size} height={size} viewBox="0 0 100 100">
             <polygon points={points} fill={fill}/>
-            {children}
+            <g dominantBaseline="middle" textAnchor="middle">{children}</g>
         </svg>
     );
 };

@@ -20,17 +20,19 @@ const AnimatedDiceShape = ({
                              color = '#3498db',
                              rollingTrigger,
                              onFinalResult,
+                             shouldPlaySound = false,
                            }) => {
   const [result, setResult] = useState(1);
   const [isRolling, setIsRolling] = useState(false);
+  const [showStars, setShowStars] = useState(false);
   const controls = useAnimation();
   const intervalRef = useRef(null);
-  const [play] = useSound(diceSound, {volume: 0.5});
+  const [play] = useSound(diceSound, {volume: 0.1});
 
-  const rollDice = () => {
+  const rollDice = (playSound = false) => {
     if (isRolling) return;
     setIsRolling(true);
-    play();
+    if (playSound) play();
 
     controls.start({
       rotate: [0, -10, 10, -6, 6, -2, 2, 0],
@@ -47,40 +49,88 @@ const AnimatedDiceShape = ({
       setResult(final);
       if (onFinalResult) onFinalResult(final);
       setIsRolling(false);
+
+      if (final === sides) {
+        setShowStars(true);
+        setTimeout(() => setShowStars(false), 1000);
+      }
     }, 1000);
   };
 
+  const hasMounted = useRef(false);
+  const initialTrigger = useRef(rollingTrigger); // ← guardamos trigger inicial
+
   useEffect(() => {
-    if (rollingTrigger != null) rollDice();
+    if (hasMounted.current) {
+      if (rollingTrigger !== initialTrigger.current) {
+        rollDice(shouldPlaySound);
+      }
+    } else {
+      hasMounted.current = true;
+      setResult(sides); // número inicial fijo (máximo valor)
+    }
   }, [rollingTrigger]);
+
 
   const DiceIcon = iconMap[sides] || D6Icon;
 
   return (
       <motion.div
-          onClick={rollDice}
-          animate={controls}
+          onClick={() => rollDice(true)}
+          animate={isRolling ? controls : {rotate: 0}}
           whileHover={{scale: 1.05}}
           style={{
             width: size,
             height: size,
             cursor: 'pointer',
             userSelect: 'none',
+            position: 'relative',
           }}
       >
-        <DiceIcon size={size} fill={color}>
+        <DiceIcon size={size} fill={color} preserveAspectRatio="xMidYMid meet">
           <text
-              x="50"
-              y="60"
+              x="50%"
+              y="50%"
               textAnchor="middle"
-              fontSize={size * 0.4}
+              dominantBaseline="middle"
+              fontSize={size * 0.3}
               fill="white"
               fontWeight="bold"
-              fontFamily="monospace"
+
           >
             {result}
           </text>
         </DiceIcon>
+
+        {showStars && (
+            <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  pointerEvents: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  zIndex: 2,
+                }}
+            >
+              <motion.div
+                  initial={{scale: 0, opacity: 1}}
+                  animate={{scale: 1.5, opacity: 0}}
+                  transition={{duration: 0.8}}
+                  style={{
+                    fontSize: size * 0.5,
+                    color: 'gold',
+                    filter: 'drop-shadow(0 0 4px gold)',
+                  }}
+              >
+                ✨
+              </motion.div>
+            </div>
+        )}
       </motion.div>
   );
 };
