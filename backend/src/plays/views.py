@@ -50,7 +50,11 @@ class PlayView(
 
     @action(methods=['get'], detail=False)
     def get_best_score(self, request, *args, **kwargs):
-        return Response(56, status=status.HTTP_200_OK)
+        best_score = plays_models.PlayerScore.objects.filter(
+            player__user=request.user
+        ).order_by('-total_score', '-play__date').first().total_score
+
+        return Response(best_score, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(method='post',
                          request_body=plays_serializers.FullPlaySerializer(),

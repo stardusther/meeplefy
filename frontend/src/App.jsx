@@ -7,7 +7,6 @@ import {BrowserRouter as Router, Route, Routes} from 'react-router-dom';
 import {Box, CircularProgress} from '@mui/material';
 
 import {
-    Dashboard,
     ExplorePage,
     GameLibrary,
     LibraryList,
@@ -44,7 +43,7 @@ function AppContent() {
                             path="/"
                             element={
                                 <ProtectedRoute>
-                                    <Dashboard />
+                                    <Plays/>
                                 </ProtectedRoute>
                             }
                         />

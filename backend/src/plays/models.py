@@ -3,6 +3,30 @@ from django.utils.translation import gettext_lazy as _
 from django_extensions.db.models import TimeStampedModel
 
 
+#########################################
+
+class RoundScoreQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        result = super().update(**kwargs)
+        # Updates all player scores
+        player_score_ids = self.values_list('player_score_id', flat=True).distinct()
+        for ps_id in player_score_ids:
+            player_score = PlayerScore.objects.get(id=ps_id)
+            player_score.update_total_score()
+        return result
+
+
+class RoundScoreManager(models.Manager):
+    def get_queryset(self):
+        return RoundScoreQuerySet(self.model, using=self._db)
+
+    def update(self, **kwargs):
+        return self.get_queryset().update(**kwargs)
+
+
+#########################################
+
+
 # Create your models here.
 class Round(TimeStampedModel):
     play = models.ForeignKey(
@@ -19,8 +43,20 @@ class RoundScore(models.Model):
     player_score = models.ForeignKey('plays.PlayerScore', on_delete=models.CASCADE, related_name="round_scores")
     score = models.IntegerField()
 
+    objects = RoundScoreManager()
+
     class Meta:
         unique_together=('round', 'player_score')
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.player_score.update_total_score()
+
+    def delete(self, *args, **kwargs):
+        player_score = self.player_score
+        super().delete(*args, **kwargs)
+        player_score.update_total_score()
+
 
 class PlayerScore(TimeStampedModel):
     player = models.ForeignKey(
@@ -33,17 +69,19 @@ class PlayerScore(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name="player_scores"
     )
-
-    @property
-    def total_score(self):
-        """Calculates the total score of all rounds"""
-        total = 0
-        for round in self.round_scores.all():
-            total += round.score
-        return total
+    total_score = models.IntegerField(default=0)
 
     class Meta:
         unique_together = ('play', 'player')
+
+    def update_total_score(self):
+        """Actualiza el total_score según los round_scores relacionados."""
+        from django.db.models import Sum
+        total = self.round_scores.aggregate(total=Sum('score'))['total'] or 0
+
+        self.total_score = total
+        self.save(update_fields=['total_score'])
+
 
 class Play(TimeStampedModel):
     user = models.ForeignKey(

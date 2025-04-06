@@ -16,6 +16,11 @@ class RoundSerializer(serializers.ModelSerializer):
         model = plays_models.Round
         fields = ['id', 'play', 'round_number', 'round_scores']
 
+    def update(self, instance, validated_data):
+        instance = super().update(instance, validated_data)
+        instance.player_score.update_total_score()
+        return instance
+
 
 class PlayerSerializer(serializers.ModelSerializer):
     class Meta:
