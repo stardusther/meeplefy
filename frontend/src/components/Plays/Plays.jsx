@@ -29,6 +29,7 @@ import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import {useSnackbar} from 'notistack';
 import SearchBar from "../../common/SearchBar.jsx";
+import DiceLauncher from '../Dice/DiceLauncher.jsx';
 
 // Datetime picker
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
@@ -658,6 +659,9 @@ const Plays = () => {
                     </DialogActions>
                 </Dialog>
             )}
+
+            <h1 style={{textAlign: 'center', margin: '2rem 0'}}>Lanzador de Dados 🐉</h1>
+            <DiceLauncher/>
         </Box>
     );
 };

@@ -7,3 +7,5 @@ export { default as ExplorePage } from './BoardGames/Explore';
 export { default as GameLibrary } from './BoardGames/Library';
 export { default as LibraryList } from './BoardGames/LibraryList';
 export { default as Plays } from './Plays/Plays';
+export {default as AnimatedDiceShape} from './Dice/AnimatedDiceShape';
+export {default as DiceLauncher} from './Dice/DiceLauncher';
