@@ -297,6 +297,10 @@ const Plays = () => {
                     open={openDialog}
                     onClose={() => setOpenDialog(false)}
                     game={selectedGame}
+                    onEdit={() => {
+                        setOpenDialog(false);       // cerrar detalles
+                        setOpenAddDialog(true);     // abrir el modal de edición
+                    }}
                 />
             )}
             <Divider sx={{marginTop: 10}}/>
