@@ -1,13 +1,20 @@
 import {
     Box,
     Button,
+    Checkbox,
     Dialog,
+    Dialog as MuiDialog,
     DialogActions,
     DialogContent,
+    DialogContentText,
     DialogTitle,
+    DialogTitle as MuiDialogTitle,
+    FormControlLabel,
     Grid,
     IconButton,
+    MenuItem,
     Paper,
+    Stack,
     Table,
     TableBody,
     TableCell,
@@ -18,12 +25,14 @@ import {
     Typography
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
 import SearchBar from "../../common/SearchBar.jsx";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
 import {DatePicker, TimePicker} from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import SearchResultItem from "./SearchResultItem.jsx";
+import {useState} from "react";
 
 const GameDialog = ({
                         open, onClose, onSubmit,
@@ -32,8 +41,37 @@ const GameDialog = ({
                         searchTerm, setSearchTerm, filteredGames,
                         handleAddPlayer, handleRemovePlayer,
                         handlePlayerChange, handleScoreChange,
-                        handleRoundsChange
+                        handleRoundsChange,
+                        availablePlayers,
+                        handleCreatePlayer,
+                        user
                     }) => {
+    const [showCreateDialog, setShowCreateDialog] = useState(false);
+    const [newPlayerName, setNewPlayerName] = useState("");
+    const [isMainUser, setIsMainUser] = useState(false);
+    const [creatingIndex, setCreatingIndex] = useState(null);
+
+    const openPlayerCreation = (index) => {
+        setCreatingIndex(index);
+        setShowCreateDialog(true);
+        setNewPlayerName("");
+        setIsMainUser(false);
+    };
+
+    const confirmCreatePlayer = async () => {
+        await handleCreatePlayer(newPlayerName, isMainUser);
+        setShowCreateDialog(false);
+
+        const created = await handleCreatePlayer(newPlayerName, isMainUser);
+        if (created) {
+            const updatedPlayers = [...newGame.players];
+            updatedPlayers[creatingIndex].id = created.id;
+            setNewGame({...newGame, players: updatedPlayers});
+            setShowCreateDialog(false);
+        }
+
+    };
+
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
             <DialogTitle>
@@ -56,7 +94,6 @@ const GameDialog = ({
                                 onSelect={(id) => setNewGame({...newGame, boardgame: id})}
                             />
                         ))}
-
                     </Box>
                 ) : searchTerm ? (
                     <Typography sx={{mt: 2, color: 'text.secondary'}}>
@@ -83,12 +120,7 @@ const GameDialog = ({
                                         .set('date', newDate.date());
                                     setNewGame({...newGame, date: updated.toISOString()});
                                 }}
-                                slotProps={{
-                                    textField: {
-                                        fullWidth: true,
-                                        margin: 'normal',
-                                    },
-                                }}
+                                slotProps={{textField: {fullWidth: true, margin: 'normal'}}}
                             />
                         </Grid>
 
@@ -105,12 +137,7 @@ const GameDialog = ({
                                         .set('minute', newTime.minute());
                                     setNewGame({...newGame, date: updated.toISOString()});
                                 }}
-                                slotProps={{
-                                    textField: {
-                                        fullWidth: true,
-                                        margin: 'normal',
-                                    },
-                                }}
+                                slotProps={{textField: {fullWidth: true, margin: 'normal'}}}
                             />
                         </Grid>
                     </Grid>
@@ -149,21 +176,29 @@ const GameDialog = ({
                                             <DeleteIcon/>
                                         </IconButton>
                                     </TableCell>
-                                    <TableCell sx={{width: 200, minWidth: 150}}>
-                                        <TextField
-                                            value={player.name}
-                                            onChange={(e) => handlePlayerChange(playerIndex, e.target.value)}
-                                            fullWidth
-                                            inputProps={{
-                                                style: {
-                                                    fontWeight: 'bold',
-                                                },
-                                            }}
-                                        />
+                                    <TableCell sx={{width: 250}}>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <TextField
+                                                select
+                                                value={player.id}
+                                                onChange={(e) => handlePlayerChange(playerIndex, e.target.value)}
+                                                fullWidth
+                                                label="Jugador"
+                                            >
+                                                {availablePlayers.map((p) => (
+                                                    <MenuItem key={p.id}
+                                                              value={p.id}>{p.name}</MenuItem>
+                                                ))}
+                                            </TextField>
+                                            <IconButton
+                                                onClick={() => openPlayerCreation(playerIndex)}
+                                                color="primary">
+                                                <AddIcon/>
+                                            </IconButton>
+                                        </Stack>
                                     </TableCell>
                                     {Array.from({length: newGame.rounds}, (_, roundIndex) => (
-                                        <TableCell key={roundIndex} align="center"
-                                                   sx={{minWidth: 120}}>
+                                        <TableCell key={roundIndex} align="center">
                                             <TextField
                                                 type="number"
                                                 value={player.scores?.[roundIndex] || ""}
@@ -188,6 +223,37 @@ const GameDialog = ({
                     {isEditing ? "Actualizar Partida" : "Guardar"}
                 </Button>
             </DialogActions>
+
+            {/* Mini diálogo para crear jugador */}
+            <MuiDialog open={showCreateDialog} onClose={() => setShowCreateDialog(false)}>
+                <MuiDialogTitle>Crear nuevo jugador</MuiDialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        Introduce el nombre del jugador y marca si eres tú.
+                    </DialogContentText>
+                    <TextField
+                        autoFocus
+                        margin="dense"
+                        label="Nombre"
+                        fullWidth
+                        value={newPlayerName}
+                        onChange={(e) => setNewPlayerName(e.target.value)}
+                    />
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                checked={isMainUser}
+                                onChange={(e) => setIsMainUser(e.target.checked)}
+                            />
+                        }
+                        label="¿Eres tú?"
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setShowCreateDialog(false)}>Cancelar</Button>
+                    <Button onClick={confirmCreatePlayer} variant="contained">Crear</Button>
+                </DialogActions>
+            </MuiDialog>
         </Dialog>
     );
 };

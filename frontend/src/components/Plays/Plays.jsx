@@ -31,12 +31,15 @@ const Plays = () => {
     const [openAddDialog, setOpenAddDialog] = useState(false);
     const [gamesList, setGamesList] = useState([]);
     const {enqueueSnackbar} = useSnackbar();
+    const [availablePlayers, setAvailablePlayers] = useState([]);
+
     const [newGame, setNewGame] = useState({
         boardgame: "",
-        date: new Date().toISOString().slice(0, 16), // Formato para input datetime-local
-        players: [{name: "", score: ""}],
+        date: new Date().toISOString().slice(0, 16),
+        players: [{id: "", scores: [""]}],
         rounds: 1,
     });
+
 
     const [searchTerm, setSearchTerm] = useState("");
     const [filteredGames, setFilteredGames] = useState([]);
@@ -52,6 +55,34 @@ const Plays = () => {
 
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm]);
+
+    useEffect(() => {
+        if (openAddDialog) {
+            fetchPlayers();
+        }
+    }, [openAddDialog]);
+
+    const fetchPlayers = async () => {
+        try {
+            const res = await api.get("/player/", {
+                params: {
+                    user: user.id
+                }
+            });
+            setAvailablePlayers(res.data.results || res.data); // según API
+        } catch (error) {
+            console.error("Error fetching players", error);
+            enqueueSnackbar("Error cargando jugadores", {variant: "error"});
+        }
+    };
+
+    const getEmptyGame = () => ({
+    boardgame: "",
+    date: new Date().toISOString().slice(0, 16),
+    players: [{ id: "", scores: [""] }],
+    rounds: 1,
+});
+
 
     const searchGames = async (term) => {
         try {
@@ -96,7 +127,6 @@ const Plays = () => {
                     user: user.id
                 }
             });
-            console.log
             setLatestGames(response.data.results);
         } catch (error) {
             console.error("Error fetching latest games:", error);
@@ -122,7 +152,6 @@ const Plays = () => {
 
                 return {
                     id: ps.player_data.id,
-                    name: ps.player_data.name,
                     scores,
                 };
             });
@@ -133,6 +162,7 @@ const Plays = () => {
                 rounds: game.number_of_rounds,
                 players,
             });
+
         } catch (error) {
             console.error("Error fetching game details:", error);
             enqueueSnackbar("Error fetching game details", {variant: "error"});
@@ -147,6 +177,34 @@ const Plays = () => {
     const handleNext = () => {
         setCurrentIndex((prevIndex) => (prevIndex === latestGames.length - 1 ? 0 : prevIndex + 1));
     };
+
+    const handleCreatePlayer = async (name, isMainUser = false) => {
+        if (!name.trim()) {
+            enqueueSnackbar("El nombre del jugador no puede estar vacío", {variant: "warning"});
+            return null;
+        }
+
+        try {
+            const response = await api.post("/player/", {
+                name,
+                is_main_user: isMainUser,
+                user: user.id
+            });
+
+            const createdPlayer = response.data;
+
+            setAvailablePlayers((prev) => [...prev, createdPlayer]);
+
+            enqueueSnackbar(`Jugador "${createdPlayer.name}" creado correctamente`, {variant: "success"});
+
+            return createdPlayer;
+        } catch (error) {
+            console.error("Error creando jugador:", error);
+            enqueueSnackbar("Error creando jugador", {variant: "error"});
+            return null;
+        }
+    };
+
 
     // ADD PLAY
     const handleAddPlayer = () => {
@@ -177,11 +235,12 @@ const Plays = () => {
         }));
     };
 
-    const handlePlayerChange = (index, value) => {
+    const handlePlayerChange = (index, id) => {
         const updatedPlayers = [...newGame.players];
-        updatedPlayers[index].name = value;
+        updatedPlayers[index].id = id;
         setNewGame((prev) => ({...prev, players: updatedPlayers}));
     };
+
 
     const handleScoreChange = (playerIndex, roundIndex, value) => {
         const updatedPlayers = [...newGame.players];
@@ -195,14 +254,17 @@ const Plays = () => {
                 boardgame: newGame.boardgame,
                 date: newGame.date,
                 players: newGame.players.map((player) => ({
-                    name: player.name,
+                    player: player.id,
                     scores: player.scores.map((score) => Number(score) || 0),
                 })),
                 rounds: newGame.rounds,
             });
 
             setOpenAddDialog(false);
+            setSelectedGame(null);
+            setNewGame(getEmptyGame());  // limpiar el formulario
             fetchLatestGames();
+
         } catch (error) {
             enqueueSnackbar("Error adding new game", {variant: 'error'})
 
@@ -218,14 +280,18 @@ const Plays = () => {
                 boardgame: newGame.boardgame,
                 date: newGame.date,
                 players: newGame.players.map((player) => ({
-                    name: player.name,
+                    player: player.id,
                     scores: player.scores.map((score) => Number(score) || 0),
                 })),
+
                 rounds: newGame.rounds,
             });
 
             setOpenAddDialog(false);
+            setSelectedGame(null);
+            setNewGame(getEmptyGame());  // limpiar el formulario
             fetchLatestGames();
+
         } catch (error) {
             enqueueSnackbar("Error updating game", {variant: 'error'})
 
@@ -235,9 +301,9 @@ const Plays = () => {
 
     const handleCloseDialog = () => {
         setOpenAddDialog(false);
-        setSelectedGame(null); // salir del modo edición
+        setSelectedGame(null);
+        setNewGame(getEmptyGame());
     };
-
 
     return (
         <Box sx={{p: 3}}>
@@ -260,6 +326,9 @@ const Plays = () => {
                 handlePlayerChange={handlePlayerChange}
                 handleScoreChange={handleScoreChange}
                 handleRoundsChange={handleRoundsChange}
+                availablePlayers={availablePlayers}
+                handleCreatePlayer={handleCreatePlayer}
+                user={user}
             />
 
             {/* Últimas partidas */}

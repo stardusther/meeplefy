@@ -53,8 +53,13 @@ class PlaySerializer(serializers.ModelSerializer):
         ]
 
     def get_winner(self, instance):
-        winner = instance.player_scores.order_by('-total_score').first().player
-        return PlayerSerializer(winner).data
+
+        winner = instance.player_scores.order_by('-total_score').first()
+        if winner:
+            winner = winner.player
+            return PlayerSerializer(winner).data
+        else:
+            return None
 
     def get_podium(self, instance):
         scores = instance.player_scores.order_by('-total_score')

@@ -23,7 +23,7 @@ class PlayView(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
-    queryset = plays_models.Play.objects.all()
+    queryset = plays_models.Play.objects.all().order_by('-date')
     serializer_class = plays_serializers.PlaySerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
@@ -81,22 +81,24 @@ class PlayView(
 
         player_scores = {}
 
-        # Create players
         for player_data in data['players']:
-            player, _ = plays_models.Player.objects.get_or_create(
-                name=player_data['name'],
-                user=user
-            )
-            score = plays_models.PlayerScore.objects.create(play=play, player=player)
-            player_scores[player_data['name']] = score
+            try:
+                player = plays_models.Player.objects.get(id=player_data['player'], user=user)
+            except plays_models.Player.DoesNotExist:
+                return Response(
+                    {"detail": f"Jugador con ID {player_data['player']} no encontrado."},
+                    status=status.HTTP_400_BAD_REQUEST)
 
-        # Create rounds and their scores
+            score = plays_models.PlayerScore.objects.create(play=play, player=player)
+            player_scores[player.id] = score
+
+        # Crear rondas y puntuaciones
         for i in range(data['rounds']):
             round_obj = plays_models.Round.objects.create(play=play, round_number=i + 1)
             for player_data in data['players']:
                 plays_models.RoundScore.objects.create(
                     round=round_obj,
-                    player_score=player_scores[player_data['name']],
+                    player_score=player_scores[player_data['player']],
                     score=player_data['scores'][i]
                 )
 
@@ -109,64 +111,44 @@ class PlayView(
     def update_full_game(self, request, *args, **kwargs):
         user = request.user
         data = request.data
-        play_id = self.get_object()
-
-        if not play_id:
-            return Response({'error': 'Missing play ID'}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            play = plays_models.Play.objects.get(id=play_id, user=user)
+            play = plays_models.Play.objects.get(id=kwargs['pk'], user=user)
         except plays_models.Play.DoesNotExist:
-            return Response({'error': 'Play not found'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Partida no encontrada."}, status=status.HTTP_404_NOT_FOUND)
 
-        # Update basic data
-        if 'boardgame' in data:
-            play.boardgame = boardgame_models.UserBoardgame.objects.get(id=data['boardgame'])
-        if 'date' in data:
-            play.date = datetime.datetime.fromisoformat(data['date'])
+        # Actualizar datos básicos
+        play.boardgame = boardgame_models.Boardgame.objects.get(id=data['boardgame'])
+        play.date = datetime.datetime.fromisoformat(data['date'])
         play.save()
 
-        # Get player and round data
-        players_data = data.get('players', None)
-        rounds_count = data.get('rounds', None)
+        # Eliminar puntuaciones y rondas anteriores
+        plays_models.RoundScore.objects.filter(round__play=play).delete()
+        plays_models.Round.objects.filter(play=play).delete()
+        plays_models.PlayerScore.objects.filter(play=play).delete()
 
-        if players_data and rounds_count:
-            player_scores = {}
+        # Crear nuevas PlayerScore
+        player_scores = {}
+        for player_data in data['players']:
+            try:
+                player = plays_models.Player.objects.get(id=player_data['player'], user=user)
+            except plays_models.Player.DoesNotExist:
+                return Response(
+                    {"detail": f"Jugador con ID {player_data['player']} no encontrado."},
+                    status=status.HTTP_400_BAD_REQUEST)
 
-            # Create players
-            for player_data in players_data:
-                player, _ = plays_models.Player.objects.get_or_create(
-                    name=player_data['name'],
-                    user=user
+            score = plays_models.PlayerScore.objects.create(play=play, player=player)
+            player_scores[player.id] = score
+
+        # Crear nuevas rondas y puntuaciones
+        for i in range(data['rounds']):
+            round_obj = plays_models.Round.objects.create(play=play, round_number=i + 1)
+            for player_data in data['players']:
+                plays_models.RoundScore.objects.create(
+                    round=round_obj,
+                    player_score=player_scores[player_data['player']],
+                    score=player_data['scores'][i]
                 )
-
-                score, _ = plays_models.PlayerScore.objects.get_or_create(
-                    play=play,
-                    player=player
-                )
-                player_scores[player_data['name']] = score
-
-            # Iterate over the rounds
-            for i in range(rounds_count):
-                # Get the round object
-                round_obj, _ = plays_models.Round.objects.get_or_create(
-                    play=play,
-                    round_number=i + 1  # i starts at 0
-                )
-
-                for player_data in players_data:
-                    ps = player_scores[player_data['name']]
-                    score_value = player_data['scores'][i]
-
-                    # Get a round score for each player within this round
-                    round_score, _ = plays_models.RoundScore.objects.get_or_create(
-                        round=round_obj,
-                        player_score=ps
-                    )
-
-                    if round_score.score != score_value:
-                        round_score.score = score_value
-                        round_score.save()
 
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
 
@@ -186,6 +168,7 @@ class PlayerView(
     # Define the fields to search and order for
     search_fields = ("name",)
     ordering_fields = ("name",)
+    filterset_fields = ("name", "user")
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""

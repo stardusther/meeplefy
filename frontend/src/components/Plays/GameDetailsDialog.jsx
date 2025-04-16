@@ -92,7 +92,6 @@ const GameDetailsDialog = ({open, onClose, game, onEdit}) => {
                                     <TableCell><strong>Jugador</strong></TableCell>
                                     <TableCell align="center"><strong>Puntuación
                                         Total</strong></TableCell>
-                                    <TableCell align="center"><strong>Rondas con puntuación</strong></TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -109,7 +108,6 @@ const GameDetailsDialog = ({open, onClose, game, onEdit}) => {
                                             <TableCell>{playerScore.player_data?.name}</TableCell>
                                             <TableCell
                                                 align="center">{playerScore.total_score}</TableCell>
-                                            <TableCell align="center">{roundsPlayed}</TableCell>
                                         </TableRow>
                                     );
                                 })}
