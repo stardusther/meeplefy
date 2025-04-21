@@ -14,6 +14,8 @@ class UserBoardgameFilter(filters.FilterSet):
             'boardgame__name',
             'user',
             'status',
+            'boardgame',
+            'liked'
         ]
 
     def filter_categories(self, queryset, name, value):
@@ -38,8 +40,6 @@ class UserBoardgameFilter(filters.FilterSet):
             num_players = int(value)
         except ValueError:
             return queryset.none()
-
-        print('num', value, num_players)
 
         return queryset.filter(
             boardgame__min_num_players__lte=num_players,  # min_num_players <= num_players

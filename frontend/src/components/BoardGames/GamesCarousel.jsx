@@ -65,7 +65,8 @@ const GameCarousel = ({ title, games, visibleCards = 3 }) => {
                 p: 1,
               }}
             >
-              <GameCard game={game} height={300} />
+                {console.log(game)}
+              <GameCard game={game} height={300}/>
             </Box>
           ))}
         </Box>

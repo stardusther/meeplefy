@@ -112,6 +112,11 @@ class UserBoardgame(TimeStampedModel):
         choices=boardgame_choices.BOARDGAME_STATUS_CHOICES,
         null=True
     )
+    liked = models.BooleanField(
+        verbose_name='Is liked?',
+        help_text='Is the boardgame liked by the user?',
+        default=False
+    )
 
 
 class BoardgamePrice(TimeStampedModel):

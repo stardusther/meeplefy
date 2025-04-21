@@ -42,8 +42,8 @@ class UserBoardgameSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = boardgame_models.UserBoardgame
-        fields = ('id', 'status', 'boardgame', 'boardgame_data', 'user')
-        read_only_fields = ('id',)
+        fields = ('id', 'status', 'boardgame', 'boardgame_data', 'user', 'liked')
+        read_only_fields = ('id', 'boardgame_data')
 
 
 class HotItemsSerializer(serializers.ModelSerializer):
@@ -51,9 +51,9 @@ class HotItemsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = boardgame_models.Boardgame
-        fields = ('name', 'type', 'image', 'average_rating', 'min_num_players', 'max_num_players',
+        fields = ('id', 'name', 'type', 'image', 'average_rating', 'min_num_players', 'max_num_players',
                   'min_playing_time', 'max_playing_time')
-        read_only_fields = ('name', 'type', 'image', 'average_rating', 'min_num_players',
+        read_only_fields = ('id', 'name', 'type', 'image', 'average_rating', 'min_num_players',
                             'max_num_players', 'min_playing_time', 'max_playing_time')
 
     def get_type(self, type):
