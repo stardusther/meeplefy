@@ -93,7 +93,7 @@ const GameLibrary = () => {
   }, [libraryId]);
 
   useEffect(() => {
-    fetchLibraryGames();
+    fetchLibraryGames(selectedCategories, selectedTags, searchText);
   }, [libraryId, selectedCategories, selectedTags, numPlayers, playingTime, searchText]);
 
   const handleCategoryChange = (event) => {
