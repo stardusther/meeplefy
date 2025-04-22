@@ -1,9 +1,6 @@
 import {useEffect, useState} from "react";
-import {Box, Button, Divider, Grid, Typography,} from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
+import {Box, Divider,} from "@mui/material";
 import api from "../../axiosConfig";
-import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
-import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import {useSnackbar} from 'notistack';
 
 // Datetime picker
@@ -12,7 +9,6 @@ import 'dayjs/locale/es';
 import {useAuth} from "../../common/AuthContext.jsx";
 import DiceSelector from "../Dice/DiceSelector.jsx";
 import MetricsCards from "./MetricsCards.jsx";
-import GameCard from "./GameCard.jsx";
 import GameDetailsDialog from "./GameDetailsDialog.jsx";
 import GameDialog from "./GameDialog.jsx";
 import LatestGamesCarousel from "./LatestGamesCarrousel.jsx"; // spanish locale
@@ -63,6 +59,22 @@ const Plays = () => {
         }
     }, [openAddDialog]);
 
+    useEffect(() => {
+        if (openAddDialog) {
+            if (!selectedGame) {
+                setNewGame(getEmptyGame()); // reset si es nueva partida
+            }
+            fetchPlayers(); // se ejecuta siempre
+        }
+    }, [openAddDialog]);
+
+    useEffect(() => {
+  if (openAddDialog && selectedGame) {
+    setSearchTerm(selectedGame.boardgame_data.name || "");
+  }
+}, [openAddDialog, selectedGame]);
+
+
     const fetchPlayers = async () => {
         try {
             const res = await api.get("/player/", {
@@ -78,11 +90,11 @@ const Plays = () => {
     };
 
     const getEmptyGame = () => ({
-    boardgame: "",
-    date: new Date().toISOString().slice(0, 16),
-    players: [{ id: "", scores: [""] }],
-    rounds: 1,
-});
+        boardgame: "",
+        date: new Date().toISOString().slice(0, 16),
+        players: [{id: "", scores: [""]}],
+        rounds: 1,
+    });
 
 
     const searchGames = async (term) => {
@@ -124,7 +136,7 @@ const Plays = () => {
         try {
             const response = await api.get("/play/", {
                 params: {
-                    limit: 5,
+                    limit: 10,
                     user: user.id
                 }
             });
@@ -334,7 +346,13 @@ const Plays = () => {
 
             {/* Últimas partidas */}
             <LatestGamesCarousel latestGames={latestGames} fetchGameDetails={fetchGameDetails}
-                                 currentIndex={currentIndex} setOpenAddDialog={setOpenAddDialog}
+                                 currentIndex={currentIndex}
+                                 setOpenAddDialog={() => {
+                                     setSelectedGame(null);
+                                     setSelectedGame(null);
+                                     setSearchTerm("");
+                                     setOpenAddDialog(true);
+                                 }}
             />
 
             {/* Diálogo de detalles de la partida */}

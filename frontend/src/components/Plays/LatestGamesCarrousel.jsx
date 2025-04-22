@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Box, Typography, Button, IconButton } from '@mui/material';
+import { Box, Typography, IconButton, Button } from '@mui/material';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import AddIcon from '@mui/icons-material/Add';
 import GameCard from './GameCard';
 
-const LatestGamesCarousel = ({ latestGames = [], visibleCards = 4, setOpenAddDialog, fetchGameDetails }) => {
+const LatestGamesCarousel = ({ latestGames = [], visibleCards = 4, fetchGameDetails, setOpenAddDialog }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+
   const totalCards = latestGames.length;
-  const maxIndex = totalCards - visibleCards;
+  const maxIndex = Math.max(0, totalCards - visibleCards);
 
   const scroll = (direction) => {
     let newIndex = currentIndex;
@@ -24,14 +25,16 @@ const LatestGamesCarousel = ({ latestGames = [], visibleCards = 4, setOpenAddDia
 
   return (
     <Box sx={{ mt: 4 }}>
-      {/* Cabecera con botón */}
+      {/* Título y botón */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h5">Últimas partidas</Typography>
         <Button
           variant="contained"
           color="primary"
           startIcon={<AddIcon />}
-          onClick={() => setOpenAddDialog(true)}
+          onClick={() => {
+            setOpenAddDialog(true); // Asegúrate de hacer setSelectedGame(null) justo antes de esto en el padre
+          }}
         >
           Añadir Partida
         </Button>
@@ -50,9 +53,9 @@ const LatestGamesCarousel = ({ latestGames = [], visibleCards = 4, setOpenAddDia
             sx={{
               position: 'absolute',
               top: '50%',
-              left: '20px',
+              left: '10px',
               zIndex: 1,
-              transform: 'translate(0, -50%)',
+              transform: 'translateY(-50%)',
               backgroundColor: 'rgba(0,0,0,0.5)',
               color: '#fff',
               '&:hover': { backgroundColor: 'rgba(0,0,0,0.7)' },
@@ -61,7 +64,7 @@ const LatestGamesCarousel = ({ latestGames = [], visibleCards = 4, setOpenAddDia
             <ArrowBackIosIcon />
           </IconButton>
 
-          {/* Contenido del carrusel */}
+          {/* Carrusel */}
           <Box
             sx={{
               display: 'flex',
@@ -78,7 +81,7 @@ const LatestGamesCarousel = ({ latestGames = [], visibleCards = 4, setOpenAddDia
                   p: 1,
                 }}
               >
-                <GameCard game={game} onClick={fetchGameDetails} height={300} />
+                <GameCard game={game} onClick={() => fetchGameDetails(game.id)} height={300} />
               </Box>
             ))}
           </Box>
@@ -89,9 +92,9 @@ const LatestGamesCarousel = ({ latestGames = [], visibleCards = 4, setOpenAddDia
             sx={{
               position: 'absolute',
               top: '50%',
-              right: '20px',
+              right: '10px',
               zIndex: 1,
-              transform: 'translate(0, -50%)',
+              transform: 'translateY(-50%)',
               backgroundColor: 'rgba(0,0,0,0.5)',
               color: '#fff',
               '&:hover': { backgroundColor: 'rgba(0,0,0,0.7)' },
