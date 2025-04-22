@@ -14,7 +14,8 @@ import DiceSelector from "../Dice/DiceSelector.jsx";
 import MetricsCards from "./MetricsCards.jsx";
 import GameCard from "./GameCard.jsx";
 import GameDetailsDialog from "./GameDetailsDialog.jsx";
-import GameDialog from "./GameDialog.jsx"; // spanish locale
+import GameDialog from "./GameDialog.jsx";
+import LatestGamesCarousel from "./LatestGamesCarrousel.jsx"; // spanish locale
 dayjs.locale('es');
 
 const Plays = () => {
@@ -332,33 +333,9 @@ const Plays = () => {
             />
 
             {/* Últimas partidas */}
-            <Box sx={{mt: 4}}>
-                {/* Botón "Añadir Partida" */}
-                <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                    <Typography variant="h5">Últimas partidas</Typography>
-                    <Button variant="contained" color="primary" startIcon={<AddIcon/>}
-                            onClick={() => setOpenAddDialog(true)}>
-                        Añadir Partida
-                    </Button>
-                </Box>
-
-                {latestGames.length === 0 ? (
-                        <Typography variant="body1" sx={{textAlign: "center", mt: 3}}>
-                            No hay partidas registradas aún. ¡Juega una y vuelve más tarde!
-                        </Typography>
-                    ) :
-                    (<Box display="flex" alignItems="center">
-                        <ArrowBackIosIcon sx={{cursor: "pointer"}} onClick={handlePrev}/>
-                        <Grid container spacing={2} justifyContent="center">
-                            {latestGames.slice(currentIndex, currentIndex + 4).map((game) => (
-                                <Grid item key={game.id} xs={12} sm={6} md={3}>
-                                    <GameCard game={game} onClick={fetchGameDetails}/>
-                                </Grid>
-                            ))}
-                        </Grid>
-                        <ArrowForwardIosIcon sx={{cursor: "pointer"}} onClick={handleNext}/>
-                    </Box>)}
-            </Box>
+            <LatestGamesCarousel latestGames={latestGames} fetchGameDetails={fetchGameDetails}
+                                 currentIndex={currentIndex} setOpenAddDialog={setOpenAddDialog}
+            />
 
             {/* Diálogo de detalles de la partida */}
             {selectedGame && (
