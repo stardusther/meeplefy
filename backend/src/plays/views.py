@@ -46,12 +46,11 @@ class PlayView(
 
     @action(methods=['get'], detail=False)
     def get_games_won(self, request, *args, **kwargs):
-        player = plays_models.Player.objects.filter(user=request.user).first()
-        count = 0
-        for play in player.plays.all():
-            if play.winner == player:
-                count += 1
-        return Response(count, status=status.HTTP_200_OK)
+        player = plays_models.Player.objects.filter(user=request.user, is_main_user=True).first()
+        if not player:
+            return Response(0, status=status.HTTP_200_OK)
+        print('Player', player, 'Wins', player.wins.count())
+        return Response(player.wins.count(), status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
     def get_best_score(self, request, *args, **kwargs):

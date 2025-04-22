@@ -40,7 +40,7 @@ class PlaySerializer(serializers.ModelSerializer):
     rounds = RoundSerializer(many=True, read_only=True)
     boardgame_data = boardgame_serializers.SimpleBoardgameSerializer(read_only=True,
                                                                      source='boardgame')
-    winner = serializers.SerializerMethodField(read_only=True)
+    winner = PlayerSerializer(read_only=True)
     podium = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
@@ -52,14 +52,6 @@ class PlaySerializer(serializers.ModelSerializer):
             'winner', 'podium'
         ]
 
-    def get_winner(self, instance):
-
-        winner = instance.player_scores.order_by('-total_score').first()
-        if winner:
-            winner = winner.player
-            return PlayerSerializer(winner).data
-        else:
-            return None
 
     def get_podium(self, instance):
         scores = instance.player_scores.order_by('-total_score')

@@ -100,6 +100,20 @@ class Play(TimeStampedModel):
         related_name='plays',
         verbose_name='Game players'
     )
+    winner = models.ForeignKey(
+        'plays.Player',
+        related_name='wins',
+        on_delete=models.CASCADE,
+        null=True,
+    )
+
+    def save(self, **kwargs):
+        winner = self.player_scores.order_by('-total_score').first()
+        if winner:
+            self.winner = winner.player
+        else:
+            self.winner = None
+        super().save(**kwargs)
 
     @property
     def number_of_players(self):
