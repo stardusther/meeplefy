@@ -4,7 +4,9 @@ services:
 
   mariadb:
     image: mariadb:10.5
-    restart: on-failure
+    restart: always
+    ports:
+      - "3333:3306"
     environment:
       - MYSQL_DATABASE=meeplefy-db
       - MYSQL_USER=meeplefy
@@ -13,32 +15,80 @@ services:
     volumes:
       - mariadb_data:/var/lib/mysql
 
-  api:
+  redis:
+    image: redis:7
+    restart: always
+
+  backend:
     build:
       context: ./backend
       dockerfile: ./compose/prod/Dockerfile
-    restart: on-failure
-    ports:
-      - "8000:8000"
-    depends_on:
-      - mariadb
     environment:
       - DATABASE_NAME=meeplefy-db
       - DATABASE_USER=meeplefy
       - DATABASE_PASSWORD=meeplefy
       - DATABASE_HOST=mariadb
-      - DATABASE_PORT=3306
-    command: gunicorn --workers 3 --bind 0.0.0.0:8000 backend.wsgi:application
+      - MYSQL_PORT=3306
+    ports:
+      - "10061:8000"
+    depends_on:
+      - mariadb
 
   frontend:
     build:
-      context: ./frontend/
-      dockerfile: ./compose/prod/Dockerfile  # Este es el Dockerfile actualizado para Vite
+      context: ./frontend
+      dockerfile: ./compose/prod/Dockerfile
     ports:
-      - '80:80'
+      - "10060:80"
     depends_on:
-      - api
-    restart: on-failure
+      - backend
+
+  celeryworker-concurrent:
+    build:
+      context: ./backend
+      dockerfile: ./compose/prod/Dockerfile
+    environment:
+      - DATABASE_NAME=meeplefy-db
+      - DATABASE_USER=meeplefy
+      - DATABASE_PASSWORD=meeplefy
+      - DATABASE_HOST=mariadb
+      - MYSQL_PORT=3306
+    depends_on:
+      - redis
+      - mariadb
+      - celerybeat
+    command: celery-worker
+
+  celeryworker-non-concurrent:
+    build:
+      context: ./backend
+      dockerfile: ./compose/prod/Dockerfile
+    environment:
+      - DATABASE_NAME=meeplefy-db
+      - DATABASE_USER=meeplefy
+      - DATABASE_PASSWORD=meeplefy
+      - DATABASE_HOST=mariadb
+      - MYSQL_PORT=3306
+    depends_on:
+      - redis
+      - mariadb
+      - celerybeat
+    command: celery-worker
+
+  celerybeat:
+    build:
+      context: ./backend
+      dockerfile: ./compose/prod/Dockerfile
+    environment:
+      - DATABASE_NAME=meeplefy-db
+      - DATABASE_USER=meeplefy
+      - DATABASE_PASSWORD=meeplefy
+      - DATABASE_HOST=mariadb
+      - MYSQL_PORT=3306
+    depends_on:
+      - redis
+      - mariadb
+    command: celery-beat
 
 volumes:
   mariadb_data:

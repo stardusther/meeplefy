@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create an axios instance
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api', // Base URL of the backend API
+  baseURL: `${import.meta.env.VITE_API_URL}/api`, // Base URL of the backend API
 });
 
 // Interceptor to add the token to the request headers

@@ -91,7 +91,7 @@ class PlayView(
             score = plays_models.PlayerScore.objects.create(play=play, player=player)
             player_scores[player.id] = score
 
-        # Crear rondas y puntuaciones
+        # Create rounds and punctuations
         for i in range(data['rounds']):
             round_obj = plays_models.Round.objects.create(play=play, round_number=i + 1)
             for player_data in data['players']:
@@ -200,6 +200,18 @@ class PlayerScoreView(
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
+
+    def create(self, request, *args, **kwargs):
+        """Method to create a new PlayerScore"""
+        response = super().create(request, *args, **kwargs)
+        # Update the play winner if the player score is the highest
+        player_score = self.get_object()
+        play = player_score.play
+        print('Player Score:', player_score, 'Play:', play)
+        if player_score.total_score == play.player_scores.aggregate(max('total_score'))['total_score']:
+            play.winner = player_score.player
+            play.save()
+        return response
 
 class RoundView(
     mixins.CreateModelMixin,

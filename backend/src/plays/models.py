@@ -108,11 +108,12 @@ class Play(TimeStampedModel):
     )
 
     def save(self, **kwargs):
-        winner = self.player_scores.order_by('-total_score').first()
-        if winner:
-            self.winner = winner.player
-        else:
-            self.winner = None
+        if self.pk:
+            winner = self.player_scores.order_by('-total_score').first()
+            if winner:
+                self.winner = winner.player
+            else:
+                self.winner = None
         super().save(**kwargs)
 
     @property

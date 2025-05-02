@@ -6,7 +6,22 @@ UID := $(shell id -u)
 GID := $(shell id -g)
 
 PROJECTNAME_DEV := $(PROJECTNAME)-dev
-COMPOSE_DEV := env UID=${UID} GID=${GID} docker compose -p $(PROJECTNAME_DEV) -f docker-compose.yml
+COMPOSE_DEV := env UID=${UID} GID=${GID} docker compose --env-file .env.local -p $(PROJECTNAME_DEV) -f docker-compose.yml
+PROJECTNAME_PROD := $(PROJECTNAME)-prod
+COMPOSE_PROD := docker compose --env-file .env.prod -p $(PROJECTNAME_PROD) -f docker-compose.prod.yml
+SERVER_USER := meeplefy
+SERVER_HOST := galeon.ugr.es
+DEPLOY_FILE := meeplefy.tar.gz
+REMOTE_DIR := ~/meeplefy
+
+package: ## Comprime el proyecto en un archivo .tar.gz para producción
+	tar --exclude='./.git' --exclude='./node_modules' --exclude='./frontend/node_modules' \
+	    --exclude='*.tar.gz' \
+	    -czf $(DEPLOY_FILE) .
+
+deploy: package ## Genera el .tar.gz y lo sube a galeon
+	scp $(DEPLOY_FILE) $(SERVER_USER)@$(SERVER_HOST):~
+
 
 help: ## This help.
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -15,6 +30,14 @@ build: ## Build development containers for services (backend, frontend, ...)
 	$(COMPOSE_DEV) build
 up: ## Run development containers for all services
 	$(COMPOSE_DEV) up
+build-prod: ## Build production containers
+	$(COMPOSE_PROD) build
+
+up-prod: ## Run production containers
+	$(COMPOSE_PROD) up
+
+down-prod: ## Stop and remove production containers
+	$(COMPOSE_PROD) down --remove-orphans
 api-newapp: ## Create new app in backend. Expects name argument (i.e.: make api-newapp name=xxxxx)
 	$(COMPOSE_DEV) run --rm backend python manage.py startapp '$(name)'
 	sudo chown -R ${UID}:${GID} ./backend/src/$(name)
@@ -48,3 +71,17 @@ wipe-dev-api-database: down-dev ## Wipe local api database volumes
 	docker volume rm $(PROJECTNAME_DEV)_mariadb_data
 install-package:  ## Installs a new package inside the frontend container
 	$(COMPOSE_DEV) exec -it frontend yarn add $(pkg)
+
+tar: ## Comprime el proyecto en un archivo .tar.gz para producción
+	tar --exclude='./.git' --exclude='./node_modules' --exclude='./frontend/node_modules' \
+	    --exclude='*.tar.gz' \
+	    -czf meeplefy.tar.gz .
+
+deploy: tar ## Comprime, sube, descomprime y limpia en galeon
+	ssh $(SERVER_USER)@$(SERVER_HOST) "mkdir -p $(REMOTE_DIR)"
+	scp $(DEPLOY_FILE) $(SERVER_USER)@$(SERVER_HOST):$(REMOTE_DIR)
+	ssh $(SERVER_USER)@$(SERVER_HOST) "\
+		cd $(REMOTE_DIR) && \
+		tar xzf $(DEPLOY_FILE) && \
+		rm $(DEPLOY_FILE)"
+

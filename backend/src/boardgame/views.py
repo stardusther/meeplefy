@@ -71,6 +71,31 @@ class BoardGameView(
                          responses={status.HTTP_200_OK: boardgame_serializers.HotItemsSerializer()}
                          )
     @action(methods=['get'], detail=False)
+    def get_random_games(self, request, *args, **kwargs):
+        """Get random games from the database but exclude those liked by the user"""
+        user = request.user
+        # Get all liked games
+        liked_games = boardgame_models.UserBoardgame.objects.filter(
+            user=user, liked=True
+        ).values_list('boardgame_id', flat=True)
+        # Get random games (exclude liked games)
+        games = boardgame_models.Boardgame.objects.exclude(id__in=liked_games).order_by('?')[:10]
+
+        # Paginate result
+        page = self.paginate_queryset(games)
+        if page is not None:
+            serialized_data = boardgame_serializers.HotItemsSerializer(page, many=True).data
+            return self.get_paginated_response(serialized_data)
+
+        serialized_data = boardgame_serializers.HotItemsSerializer(games,
+                                                                   many=True).data
+        return Response(serialized_data, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(method='get',
+                         request_body=drf_yasg.utils.no_body,
+                         responses={status.HTTP_200_OK: boardgame_serializers.HotItemsSerializer()}
+                         )
+    @action(methods=['get'], detail=False)
     def get_most_played_games(self, request, *args, **kwargs):
         from .services import BGGService
         try:

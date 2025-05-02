@@ -8,6 +8,7 @@ const ExplorePage = () => {
   const [trendingGames, setTrendingGames] = useState([]);
   const [userGames, setUserGames] = useState([]);
   const [newGames, setNewGames] = useState([]);
+  const [randomGames, setRandomGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -37,6 +38,18 @@ const ExplorePage = () => {
       }
     };
 
+    const fetchSerendipityGames = async () => {
+      try {
+        const response = await api.get('/boardgame/get_random_games');
+        setRandomGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
+      } catch (err) {
+        setError('Error fetching latest games');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     const fetchUserGames = async () => {
       try {
         const response = await api.get('/boardgame/get_user_recommended_games');
@@ -51,6 +64,7 @@ const ExplorePage = () => {
 
     fetchTrendingGames();
     fetchLatestGames();
+    fetchSerendipityGames();
     // fetchUserGames();
   }, []);
 
@@ -65,7 +79,8 @@ const ExplorePage = () => {
   return (
       <>
         <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4} />
-        <GameCarousel title="Juegos publicados este año" games={newGames} visibleCards={4} />
+        <GameCarousel title="Serendipia" games={newGames} visibleCards={4} />
+        <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4} />
         <GameCarousel title="Nuestra selección para ti" games={trendingGames} visibleCards={4} />
       </>
   );

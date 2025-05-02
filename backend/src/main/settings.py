@@ -30,6 +30,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "0.0.0.0",
     "127.0.0.1",
+    "galeon.ugr.es",
 ]
 
 
@@ -196,6 +197,7 @@ REST_FRAMEWORK = {
 # https://pypi.org/project/django-cors-headers/
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
+    "http://galeon.ugr.es:10060",
 ]
 CORS_ALLOW_CREDENTIALS = True
 # CORS_ALLOW_ALL_ORIGINS = True

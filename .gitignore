@@ -52,3 +52,5 @@ Thumbs.db
 ./backend/src/media/
 ./frontend/src/media/
 
+.env.local
+.env.prod
