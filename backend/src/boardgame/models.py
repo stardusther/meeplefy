@@ -117,6 +117,10 @@ class UserBoardgame(TimeStampedModel):
         help_text='Is the boardgame liked by the user?',
         default=False
     )
+    class Meta:
+        verbose_name = _('User board game')
+        verbose_name_plural = _('User board games')
+        unique_together = ('user', 'boardgame')
 
 
 class BoardgamePrice(TimeStampedModel):

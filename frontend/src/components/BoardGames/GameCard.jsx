@@ -17,34 +17,10 @@ import api from "../../axiosConfig.js";
 import {useAuth} from "../../common/AuthContext.jsx";
 
 const GameCard = ({game, height = 300, onViewMore}) => {
-  const [owned, setOwned] = useState(false);
-  const [liked, setLiked] = useState(false);
-  const [userBoardgameId, setUserBoardgameId] = useState(null);
+  const [owned, setOwned] = useState(game.status === 'owned');
+  const [liked, setLiked] = useState(game.liked);
   const {user} = useAuth();
 
-  useEffect(() => {
-    const fetchUserBoardgame = async () => {
-      try {
-        const res = await api.get('/user_boardgame/', {
-          params: {
-            user: user.id,
-            boardgame: game.id,
-          },
-        });
-
-        const existing = res.data?.[0];
-        if (existing) {
-          setUserBoardgameId(existing.id);
-          setLiked(!!existing.liked);
-          setOwned(existing.status === 'owned');
-        }
-      } catch (error) {
-        console.error('Error al cargar UserBoardgame:', error);
-      }
-    };
-
-    fetchUserBoardgame();
-  }, [user.id, game.id]);
 
 const handleLikeToggle = async () => {
     const newLiked = !liked;
@@ -57,11 +33,14 @@ const handleLikeToggle = async () => {
     };
 
     try {
-      if (!userBoardgameId) {
-        const res = await api.post('/user_boardgame/', payload);
-        setUserBoardgameId(res.data.id);
+        // Get the user_boardgame ID if it exists
+        const res = await api.get(`/user_boardgame/?user=${user.id}&boardgame=${game.id}`);
+        const userBoardgame = res.data.results[0];
+        console.log(res.data.results[0]);
+      if (!userBoardgame) {
+        await api.post('/user_boardgame/', payload);
       } else {
-        await api.patch(`/user_boardgame/${userBoardgameId}/`, {liked: newLiked});
+        await api.patch(`/user_boardgame/${userBoardgame.id}/`, {liked: newLiked});
       }
     } catch (error) {
       console.error('Error al guardar like:', error);
@@ -81,11 +60,13 @@ const handleLikeToggle = async () => {
     };
 
     try {
-      if (!userBoardgameId) {
-        const res = await api.post('/user_boardgame/', payload);
-        setUserBoardgameId(res.data.id);
+        // Get the user_boardgame ID if it exists
+        const res = await api.get(`/user_boardgame/?user=${user.id}&boardgame=${game.id}`);
+        const userBoardgame = res.data.results[0];
+      if (!userBoardgame) {
+        await api.post('/user_boardgame/', payload);
       } else {
-        await api.patch(`/user_boardgame/${userBoardgameId}/`, {
+        await api.patch(`/user_boardgame/${userBoardgame.id}/`, {
           status: newOwned ? 'owned' : null,
         });
       }

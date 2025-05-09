@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 # App imports
 from . import models as boardgame_models
+from .choices import STATUS_OWNED_KEY
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -25,16 +26,43 @@ class SimpleBoardgameSerializer(serializers.ModelSerializer):
 class BoardGameSerializer(serializers.ModelSerializer):
     categories_data = CategorySerializer(many=True, read_only=True)
     type = serializers.SerializerMethodField(read_only=True)
+    liked = serializers.SerializerMethodField(read_only=True)
+    status = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = boardgame_models.Boardgame
         fields = ('id', 'name', 'type', 'image', 'thumbnail', 'average_rating', 'categories',
                   'categories_data', 'tags', 'min_num_players', 'max_num_players',
-                  'publication_year', 'min_playing_time', 'max_playing_time')
+                  'publication_year', 'min_playing_time', 'max_playing_time', 'liked',
+                  'status')
         read_only_fields = ('id', 'average_rating')
 
     def get_type(self, type):
         return type.get_type_display()
+
+    def get_liked(self, obj):
+        """
+        Check if the user has liked the boardgame
+        """
+        request = self.context.get('request')
+        if request and hasattr(request, 'user'):
+            user = request.user
+            if user.is_authenticated:
+                return boardgame_models.UserBoardgame.objects.filter(user=user, boardgame=obj, liked=True).exists()
+        return False
+
+    def get_status(self, obj):
+        """
+        Check if the user owns the boardgame
+        """
+        request = self.context.get('request')
+        if request and hasattr(request, 'user'):
+            user = request.user
+            if user.is_authenticated:
+                boardgame = boardgame_models.UserBoardgame.objects.filter(user=user, boardgame=obj).first()
+                return boardgame.status if boardgame else None
+        return None
+
 
 
 class UserBoardgameSerializer(serializers.ModelSerializer):
