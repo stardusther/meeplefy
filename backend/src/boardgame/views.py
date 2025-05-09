@@ -180,29 +180,30 @@ class BoardGameView(
 
             if response.status_code == status.HTTP_200_OK:
                 data = response.json()
-                # Filtrar solo los juegos cuyo idioma incluye 'ES'
-                games_es = [item for item in data['items'] if
-                            'ES' in item.get('versions', {}).get('lang', [])]
+
+                # Filtrar precios por país (ES)
+                games_es = []
+                for item in data.get('items', []):
+                    es_prices = [price for price in item.get('prices', []) if
+                                 price.get('country') == 'ES']
+                    if es_prices:
+                        item['prices'] = es_prices  # mantener solo los precios de ES
+                        games_es.append(item)
 
                 # Delete previous data
                 boardgame.prices.all().delete()
+
                 for item in games_es:
                     for price in item.get('prices', []):
-                        # Set the store url
                         store_url = price['link']
 
                         try:
-                            # Hacemos la redirección
                             store_response = requests.get(store_url, allow_redirects=True,
                                                           timeout=5)
                             final_url = store_response.url
-
-                            # Extraer dominio como nombre de tienda
                             parsed_url = urlparse(final_url)
                             store_name = parsed_url.netloc.replace('www.', '')
-
                         except requests.RequestException:
-                            # En caso de error, lo dejamos como None
                             store_name = None
                             final_url = store_url  # fallback
 
@@ -218,7 +219,7 @@ class BoardGameView(
                                                                                   'stock'] == 'N' else None
                         )
 
-                prices = boardgame.prices.all().values()
+                prices = boardgame.prices.all()
                 return Response(
                     boardgame_serializers.BoardgamePriceSerializer(prices, many=True).data,
                     status=status.HTTP_200_OK
