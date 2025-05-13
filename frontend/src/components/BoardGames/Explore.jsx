@@ -53,7 +53,7 @@ const ExplorePage = () => {
     const fetchUserGames = async () => {
       try {
         const response = await api.get('/boardgame/get_user_recommended_games');
-        setUserGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
+        setUserGames(response.data || []); // Array de juegos
       } catch (err) {
         setError('Error fetching user recommended games');
         console.error(err);
@@ -65,7 +65,7 @@ const ExplorePage = () => {
     fetchTrendingGames();
     fetchLatestGames();
     fetchSerendipityGames();
-    // fetchUserGames();
+    fetchUserGames();
   }, []);
 
   if (loading) {
@@ -81,7 +81,19 @@ const ExplorePage = () => {
         <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4} />
         <GameCarousel title="Serendipia" games={newGames} visibleCards={4} />
         <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4} />
-        <GameCarousel title="Nuestra selección para ti" games={trendingGames} visibleCards={4} />
+        {userGames.length > 0 ? (
+            <GameCarousel title="Nuestra selección para ti" games={userGames} visibleCards={4}/>
+        ) : (
+            <Box sx={{p: 4, textAlign: 'center'}}>
+              <Typography variant="h6" gutterBottom>
+                Aún no podemos recomendarte juegos 😔
+              </Typography>
+              <Typography variant="body1">
+                Marca más juegos como favoritos o indícanos cuáles te gustan para mejorar tus
+                recomendaciones.
+              </Typography>
+            </Box>
+        )}
       </>
   );
 };

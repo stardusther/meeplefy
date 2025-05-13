@@ -31,7 +31,8 @@ class BoardGameSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = boardgame_models.Boardgame
-        fields = ('id', 'name', 'type', 'image', 'thumbnail', 'average_rating', 'categories',
+        fields = (
+        'id', 'bgg_id', 'name', 'type', 'image', 'thumbnail', 'average_rating', 'categories',
                   'categories_data', 'tags', 'min_num_players', 'max_num_players',
                   'publication_year', 'min_playing_time', 'max_playing_time', 'liked',
                   'status')

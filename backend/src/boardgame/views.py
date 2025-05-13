@@ -1,6 +1,8 @@
 # Django imports
+import os
 import datetime
 from urllib.parse import urlparse
+from openai import OpenAI
 
 import drf_yasg.utils
 import requests
@@ -141,9 +143,75 @@ class BoardGameView(
 
     @action(methods=['get'], detail=False)
     def get_user_recommended_games(self, request, *args, **kwargs):
-        print('Work in progress')
+        import json
+        import re
+
+        print("📍 Entrando en get_user_recommended_games")
+        api_key = os.getenv("OPENROUTER_API_KEY")
+
+        client = OpenAI(
+            api_key=api_key,
+            base_url="https://openrouter.ai/api/v1"
+        )
+
+        # Datos de ejemplo
+        likes = ["Catan", "7 Wonders", "Wingspan"]
+        has = ["Catan", "Carcassonne"]
+
+        # Prompt
+        prompt = f"""
+        You are a board game recommendation expert with access to the BoardGameGeek (BGG) database.
+        
+        Here are two lists:
+        
+        1. Games the user likes: {likes}
+        2. Games the user already owns (do NOT include any of these in your recommendation): {has}
+        
+        Return ONLY a list of 5 to 10 BGG game IDs, in valid JSON format, like this:
+        [167791, 148228, 224517]
+        
+        Do not include any games the user already owns. For example, if "Catan" is in the owned list, do not return its ID (13).
+        Do not use Markdown or code blocks. Do not include any names, titles, or explanation. Just return the list of BGG IDs.
+        
+        If there are no recommendations, return an empty list: []
+        """
+        try:
+            response = client.chat.completions.create(
+                model="deepseek/deepseek-chat-v3-0324:free",
+                messages=[{"role": "user", "content": prompt}]
+            )
+            print("Recieved response from OpenRouter")
+        except Exception as e:
+            print("Error calling API:", str(e))
+            return Response({"error": "Error calling OpenRouter API."}, status=500)
+
+        # Extract just the JSON part from the response
+        content = response.choices[0].message.content
+
+        match = re.search(r"\[\s*(\d+\s*,?\s*)+\]", content)
+        if match:
+            json_str = match.group(0)
+            try:
+                ids = json.loads(json_str)
+                print("IDS:", ids)
+            except json.JSONDecodeError as e:
+                print("Error when decoding json:", str(e))
+                ids = []
+        else:
+            print("A valid JSON list was not found.")
+            ids = []
+
+        recommended = []
+        for bgg_id in ids:
+            # Get the game from the database
+            game = boardgame_models.Boardgame.objects.filter(bgg_id=bgg_id).first()
+            if game:
+                recommended.append(game)
+
+        print('Recommended games:', recommended)
+
         return Response(
-                # boardgame_serializers.HotItemsSerializer(games, many=True).data,
+            boardgame_serializers.HotItemsSerializer(recommended, many=True).data,
                 status=status.HTTP_200_OK
             )
 
