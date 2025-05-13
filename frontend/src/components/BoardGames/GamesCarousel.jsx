@@ -10,6 +10,7 @@ const GameCarousel = ({title, games, visibleCards = 3}) => {
     const [selectedGame, setSelectedGame] = useState(null);
 
     const totalCards = games.length;
+    const enableScroll = games.length > visibleCards;
     const maxIndex = totalCards - visibleCards;
 
     const handleViewMore = (game) => {
@@ -40,36 +41,40 @@ const GameCarousel = ({title, games, visibleCards = 3}) => {
                 {/* Contenedor del carrusel */}
                 <Box sx={{position: 'relative', overflow: 'hidden'}}>
                     {/* Flecha Izquierda */}
-                    <IconButton
-                        onClick={() => scroll('left')}
-                        sx={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '20px', // Aseguramos un margen desde el borde izquierdo
-                            zIndex: 1,
-                            transform: 'translate(0, -50%)', // Centrado más preciso
-                            backgroundColor: 'rgba(0,0,0,0.5)',
-                            color: '#fff',
-                            '&:hover': {backgroundColor: 'rgba(0,0,0,0.7)'},
-                        }}
-                    >
-                        <ArrowBackIosIcon/>
-                    </IconButton>
+                    {enableScroll && (
+                        <IconButton
+                            onClick={() => scroll('left')}
+                            sx={{
+                                position: 'absolute',
+                                top: '50%',
+                                left: '20px', // Aseguramos un margen desde el borde izquierdo
+                                zIndex: 1,
+                                transform: 'translate(0, -50%)', // Centrado más preciso
+                                backgroundColor: 'rgba(0,0,0,0.5)',
+                                color: '#fff',
+                                '&:hover': {backgroundColor: 'rgba(0,0,0,0.7)'},
+                            }}
+                        >
+                            <ArrowBackIosIcon/>
+                        </IconButton>
+                    )}
 
                     {/* Contenido del carrusel */}
                     <Box
                         sx={{
                             display: 'flex',
                             transition: 'transform 0.5s ease',
-                            transform: `translateX(-${(100 / visibleCards) * currentIndex}%)`,
+                            transform: enableScroll
+                                ? `translateX(-${(100 / visibleCards) * currentIndex}%)`
+                                : 'translateX(0)',
                         }}
                     >
                         {games.map((game, index) => (
                             <Box
                                 key={game.id || index}
                                 sx={{
-                                    flex: `0 0 calc(100% / ${visibleCards})`,
-                                    maxWidth: `calc(100% / ${visibleCards})`,
+                                    flex: `0 0 calc(100% / ${Math.min(visibleCards, games.length)})`,
+                                    maxWidth: `calc(100% / ${Math.min(visibleCards, games.length)})`,
                                     p: 1,
                                 }}
                             >
@@ -79,21 +84,23 @@ const GameCarousel = ({title, games, visibleCards = 3}) => {
                     </Box>
 
                     {/* Flecha Derecha */}
-                    <IconButton
-                        onClick={() => scroll('right')}
-                        sx={{
-                            position: 'absolute',
-                            top: '50%',
-                            right: '20px', // Aseguramos un margen desde el borde derecho
-                            zIndex: 1,
-                            transform: 'translate(0, -50%)', // Centrado más preciso
-                            backgroundColor: 'rgba(0,0,0,0.5)',
-                            color: '#fff',
-                            '&:hover': {backgroundColor: 'rgba(0,0,0,0.7)'},
-                        }}
-                    >
-                        <ArrowForwardIosIcon/>
-                    </IconButton>
+                    {enableScroll && (
+                        <IconButton
+                            onClick={() => scroll('right')}
+                            sx={{
+                                position: 'absolute',
+                                top: '50%',
+                                right: '20px', // Aseguramos un margen desde el borde derecho
+                                zIndex: 1,
+                                transform: 'translate(0, -50%)', // Centrado más preciso
+                                backgroundColor: 'rgba(0,0,0,0.5)',
+                                color: '#fff',
+                                '&:hover': {backgroundColor: 'rgba(0,0,0,0.7)'},
+                            }}
+                        >
+                            <ArrowForwardIosIcon/>
+                        </IconButton>
+                    )}
                 </Box>
             </Box>
 
