@@ -53,7 +53,6 @@ class PlayView(
         player = plays_models.Player.objects.filter(user=request.user, is_main_user=True).first()
         if not player:
             return Response(0, status=status.HTTP_200_OK)
-        print('Player', player, 'Wins', player.wins.count())
         return Response(player.wins.count(), status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
@@ -218,7 +217,6 @@ class PlayerScoreView(
         # Update the play winner if the player score is the highest
         player_score = self.get_object()
         play = player_score.play
-        print('Player Score:', player_score, 'Play:', play)
         if player_score.total_score == play.player_scores.aggregate(max('total_score'))['total_score']:
             play.winner = player_score.player
             play.save()

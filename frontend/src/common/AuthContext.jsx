@@ -9,11 +9,14 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const { enqueueSnackbar } = useSnackbar();
+    const [token, setToken] = useState(localStorage.getItem('token'));
 
     // Comprobar el token y obtener datos del usuario al montar el contexto
     useEffect(() => {
         const initializeAuth = async () => {
             const token = localStorage.getItem('token');
+            setToken(token);
+
             if (token) {
                 try {
                     await fetchUserData();
@@ -31,6 +34,8 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (token) => {
         localStorage.setItem('token', token);
+        setToken(token);
+
         setLoading(true);
         try {
             await fetchUserData();
@@ -51,6 +56,7 @@ export const AuthProvider = ({ children }) => {
 
     const handleLogout = () => {
         localStorage.removeItem('token');
+        setToken(null);
         setIsAuthenticated(false);
         setUser(null);
     };
@@ -66,7 +72,8 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ isAuthenticated, user, setUser, login, logout, loading }}>
+        <AuthContext.Provider
+            value={{isAuthenticated, user, setUser, login, logout, loading, token}}>
             {children}
         </AuthContext.Provider>
     );

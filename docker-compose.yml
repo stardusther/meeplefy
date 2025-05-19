@@ -22,6 +22,7 @@ services:
       - .env.local
     volumes:
       - ./backend/src:/app
+      - ./backend/credentials:/app/credentials
     ports:
       - "8000:8000"
     depends_on:

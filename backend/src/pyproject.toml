@@ -53,6 +53,14 @@ dependencies = [
     # Excel
     # ------------------------------------------------------------------------------
     "pandas>=2.2.3",
+    # Google
+    "google-api-python-client",
+    "google-auth-httplib2",
+    "google-auth-oauthlib",
+    "social-auth-app-django",
+    # OpenRouter
+    # ------------------------------------------------------------------------------
+    "openai",
 ]
 
 [project.optional-dependencies]

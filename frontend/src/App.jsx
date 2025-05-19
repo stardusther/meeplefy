@@ -16,8 +16,10 @@ import {
     Signup,
     UserProfile
 } from "./components";
+
 import {AuthProvider, useAuth} from './common/AuthContext';
 import ProtectedRoute from './common/ProtectedRoute';
+import GoogleOAuthCallback from "./common/GoogleOAuthCallback.jsx";
 
 function AppContent() {
     const { isAuthenticated, loading } = useAuth();
@@ -39,6 +41,7 @@ function AppContent() {
                     <Routes>
                         <Route path="/login" element={<Login />} />
                         <Route path="/sign-up" element={<Signup />} />
+                        <Route path="/google/callback" element={<GoogleOAuthCallback/>}/>
                         <Route
                             path="/"
                             element={

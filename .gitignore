@@ -54,3 +54,5 @@ Thumbs.db
 
 .env.local
 .env.prod
+
+./backend/credentials/

@@ -197,13 +197,16 @@ REST_FRAMEWORK = {
 }
 
 # CORS settings
+SESSION_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = False  # Required when SAMESITE=None
+CSRF_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SECURE = False
+CORS_ALLOW_CREDENTIALS = True
 # https://pypi.org/project/django-cors-headers/
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://galeon.ugr.es:10060",
 ]
-CORS_ALLOW_CREDENTIALS = True
-# CORS_ALLOW_ALL_ORIGINS = True
 
 # Media settings
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')

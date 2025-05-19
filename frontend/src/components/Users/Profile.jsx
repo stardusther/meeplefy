@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../common/AuthContext';
 import api from '../../axiosConfig.js';
 import UserAvatar from './UserAvatar';
+import ConnectGoogleCalendar from "../../common/ConnectGoogleCalendar.jsx";
 
 const UserProfile = () => {
   const { user, setUser, logout } = useAuth();
@@ -188,6 +189,7 @@ const UserProfile = () => {
         <TextField label="Usuario BoardGameGeek" name="bgg_username" value={formData.bgg_username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
         <TextField label="Nombre de Usuario" name="username" value={formData.username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
         <TextField label="Biografía" name="bio" value={formData.bio} onChange={handleInputChange} fullWidth multiline rows={4} margin="normal" disabled={!editing} />
+          <ConnectGoogleCalendar/>
 
         <Dialog open={open} onClose={() => setOpen(false)}>
           <DialogTitle>Eliminar cuenta</DialogTitle>

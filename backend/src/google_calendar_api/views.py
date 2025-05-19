@@ -11,17 +11,23 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from .models import GoogleCredentials
-
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.permissions import IsAuthenticated
 
 class GoogleOAuthViewSet(viewsets.ViewSet):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
 
     @action(detail=False, methods=['get'])
     def url(self, request):
         flow = Flow.from_client_secrets_file(
             os.path.join('/app/credentials', 'credentials.json'),
             scopes=['https://www.googleapis.com/auth/calendar'],
-            redirect_uri='http://localhost:8000/api/google/oauth/callback/'
         )
+
+        flow.redirect_uri = 'http://localhost:3000/google/callback/'
+
+        print("Redirect URI usado:", flow.redirect_uri)
 
         auth_url, _ = flow.authorization_url(
             access_type='offline',
@@ -33,13 +39,17 @@ class GoogleOAuthViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['get'])
     def callback(self, request):
+
         code = request.GET.get('code')
 
         flow = Flow.from_client_secrets_file(
             os.path.join('/app/credentials', 'credentials.json'),
             scopes=['https://www.googleapis.com/auth/calendar'],
-            redirect_uri='http://localhost:8000/api/google/oauth/callback/'
         )
+        flow.redirect_uri = 'http://localhost:3000/google/callback/'
+        print("Usando redirect_uri:", flow.redirect_uri)
+        print("Usando code:", code)
+
         flow.fetch_token(code=code)
         creds = flow.credentials
 
