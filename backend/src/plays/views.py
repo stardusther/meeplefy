@@ -3,7 +3,7 @@ import datetime
 
 from boardgame import models as boardgame_models
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_yasg.utils import swagger_auto_schema
+from drf_yasg.utils import swagger_auto_schema, no_body
 from plays import models as plays_models
 from plays import serializers as plays_serializers
 # DRF imports
@@ -13,6 +13,10 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+
+
+# App imports
+# from google_api.api_utils import get_service, crear_calendario, crear_evento
 
 
 class PlayView(
@@ -26,7 +30,7 @@ class PlayView(
     queryset = plays_models.Play.objects.all().order_by('-date')
     serializer_class = plays_serializers.PlaySerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsAuthenticated,)
     # Define the fields to search and order for
     filterset_fields = ("user",)
     search_fields = ("name", "user")
@@ -150,6 +154,13 @@ class PlayView(
                 )
 
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
+
+    # @swagger_auto_schema(method='post', request_body=no_body)
+    # @action(methods=['post'], detail=False)
+    # def calendar(self, request, *args, **kwargs):
+    #     service = get_service()
+    #     calendar_id = crear_calendario(service)
+    #     crear_evento(service, calendar_id)
 
 
 class PlayerView(

@@ -50,9 +50,12 @@ THIRD_PARTY_APPS = [
     "rest_framework.authtoken",
     "drf_yasg", # Swagger
     "corsheaders",
+    'social_django',
+
 ]
 
 LOCAL_APPS = [
+    'google_calendar_api',
     'user',
     'boardgame',
     'library',
@@ -212,3 +215,25 @@ CELERY_BROKER_URL=config('REDIS_URL', default='redis://redis:6379/0')
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 CELERY_LOGLEVEL = 'DEBUG'
+
+# Google API settings
+AUTHENTICATION_BACKENDS = (
+    'social_core.backends.google.GoogleOAuth2',
+    'django.contrib.auth.backends.ModelBackend',
+)
+
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = 'REMOVED.apps.googleusercontent.com'
+SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = 'REMOVED'
+
+# LOGIN_URL = 'login'
+# LOGIN_REDIRECT_URL = '/'
+# LOGOUT_REDIRECT_URL = '/'
+
+# Para acceder al calendario
+SOCIAL_AUTH_GOOGLE_OAUTH2_SCOPE = [
+    'https://www.googleapis.com/auth/userinfo.email',
+    'https://www.googleapis.com/auth/userinfo.profile',
+    'https://www.googleapis.com/auth/calendar',
+]
+
+SOCIAL_AUTH_GOOGLE_OAUTH2_EXTRA_DATA = ['refresh_token', 'access_token', 'expires_in']
