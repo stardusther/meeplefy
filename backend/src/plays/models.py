@@ -106,6 +106,12 @@ class Play(TimeStampedModel):
         on_delete=models.CASCADE,
         null=True,
     )
+    google_event_id = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text='Google Calendar event ID'
+    )
 
     def save(self, **kwargs):
         if self.pk:
