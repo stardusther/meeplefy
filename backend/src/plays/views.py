@@ -13,10 +13,8 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
+from google_calendar_api.utils import create_google_event, GoogleAuthError
 
-
-# App imports
-# from google_api.api_utils import get_service, crear_calendario, crear_evento
 
 
 class PlayView(
@@ -80,6 +78,21 @@ class PlayView(
             boardgame=boardgame_models.Boardgame.objects.get(id=data['boardgame']),
             date=datetime.datetime.fromisoformat(data['date'])
         )
+
+        try:
+            event_id = create_google_event(
+                user=user,
+                title=f"Partida de {play.boardgame.name}",
+                description=f"Jugadores: {', '.join([p['username'] for p in data['players']])}",
+                start=play.date.isoformat(),
+                end=(play.date + datetime.timedelta(hours=2)).isoformat()
+            )
+            play.google_event_id = event_id
+            play.save()
+        except GoogleAuthError:
+            print("Usuario sin calendario vinculado.")
+        except Exception as e:
+            print("Error creando evento:", e)
 
         player_scores = {}
 
@@ -153,13 +166,6 @@ class PlayView(
                 )
 
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
-
-    # @swagger_auto_schema(method='post', request_body=no_body)
-    # @action(methods=['post'], detail=False)
-    # def calendar(self, request, *args, **kwargs):
-    #     service = get_service()
-    #     calendar_id = crear_calendario(service)
-    #     crear_evento(service, calendar_id)
 
 
 class PlayerView(

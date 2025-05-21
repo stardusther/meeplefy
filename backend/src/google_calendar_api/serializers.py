@@ -10,4 +10,4 @@ class EventSerializer(serializers.Serializer):
 
 
 class DeleteEventSerializer(serializers.Serializer):
-    event_id = serializers.CharField(max_length=255)
+    event_id = serializers.CharField(max_length=255, required=True)

@@ -39,6 +39,3 @@ class LibraryViewSetTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn(boardgame.id, [game["boardgame_data"]["id"] for game in response.data["boardgames_data"]])
 
-    # def test_sync_bgg_library(self):
-    #     response = self.client.get("/api/library/sync_bgg_library/")
-    #     self.assertEqual(response.status_code, status.HTTP_200_OK)
