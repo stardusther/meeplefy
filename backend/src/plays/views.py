@@ -13,7 +13,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-from google_calendar_api.utils import create_google_event, GoogleAuthError
+from google_calendar_api.utils import create_calendar_event, GoogleAuthError
 
 
 
@@ -80,12 +80,13 @@ class PlayView(
         )
 
         try:
-            event_id = create_google_event(
+            event_id = create_calendar_event(
                 user=user,
                 title=f"Partida de {play.boardgame.name}",
                 description=f"Jugadores: {', '.join([p['username'] for p in data['players']])}",
                 start=play.date.isoformat(),
-                end=(play.date + datetime.timedelta(hours=2)).isoformat()
+                end=(play.date + datetime.timedelta(hours=2)).isoformat(),
+                play_id=play.id
             )
             play.google_event_id = event_id
             play.save()
