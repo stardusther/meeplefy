@@ -167,3 +167,20 @@ class GoogleOAuthViewSet(viewsets.ViewSet):
             return Response({'error': str(e)}, status=404)
         except Exception as e:
             return Response({'error': str(e)}, status=500)
+
+    @action(detail=False, methods=['delete'])
+    def disconnect_calendar(self, request):
+        user = request.user
+        try:
+            delete_meeplefy_calendar(request.user)
+            creds = GoogleCredentials.objects.get(user=user)
+            creds.delete()
+            return Response({'message': 'Cuenta de Google Calendar desconectada correctamente.'},
+                            status=200)
+        except GoogleCredentials.DoesNotExist:
+            return Response({'error': 'No hay una cuenta conectada.'}, status=404)
+
+    @action(detail=False, methods=['get'])
+    def is_connected(self, request):
+        exists = GoogleCredentials.objects.filter(user=request.user).exists()
+        return Response({'connected': exists})
