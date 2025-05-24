@@ -1,5 +1,5 @@
 import {useState, useEffect} from 'react';
-import api from "../axiosConfig.js";
+import api from "../../axiosConfig.js";
 import {Button, CircularProgress, Box} from '@mui/material';
 import {FcGoogle} from 'react-icons/fc';
 import {useSnackbar} from 'notistack';
@@ -16,11 +16,9 @@ const ConnectGoogleCalendar = () => {
       try {
         const res = await api.get('/google/oauth/is_connected/');
         setConnected(res.data.connected);
-        console.log('Conexión con Google Calendar:', res.data.connected);
       } catch (err) {
-        console.error('Error comprobando conexión con Google:', err);
       } finally {
-        setLoadingStatus(false); // 👈 ya se sabe si está conectado o no
+        setLoadingStatus(false);
       }
     };
 
@@ -35,7 +33,6 @@ const ConnectGoogleCalendar = () => {
       const authUrl = response.data.auth_url;
       window.location.href = authUrl;
     } catch (error) {
-      console.error('Error al obtener el URL de autenticación:', error);
       enqueueSnackbar('No se pudo iniciar la conexión con Google Calendar.', {variant: 'error'});
       setIsLoading(false);
     }

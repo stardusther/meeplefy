@@ -1,8 +1,8 @@
 import {useRef, useEffect, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
-import api from "../axiosConfig.js";
+import api from "../../axiosConfig.js";
 import {useSnackbar} from 'notistack';
-import {useAuth} from "./AuthContext.jsx";
+import {useAuth} from "../../common/AuthContext.jsx";
 
 const GoogleOAuthCallback = () => {
     const [status, setStatus] = useState('Procesando autorización...')

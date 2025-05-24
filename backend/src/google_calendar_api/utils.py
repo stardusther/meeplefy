@@ -84,7 +84,8 @@ def create_calendar_event(user, title, description, start, end, play_id):
     calendar_id = creds_obj.calendar_id
 
     if not calendar_id:
-        raise GoogleAuthError("User has no linked calendar.")
+        create_meeplefy_calendar(user)
+        service, creds_obj = get_calendar_service(user)
 
     event = {
         'summary': title,
@@ -97,9 +98,9 @@ def create_calendar_event(user, title, description, start, end, play_id):
     # Save the event ID to the Play model if play_id is provided
     if play_id:
         play = Play.objects.get(id=play_id)
-        play.google_event_id = created_event['id']
+        play.google_event_id = created_event.get('id')
         play.save()
-    return created_event['id']
+    return created_event
 
 
 def delete_calendar_event(user, event_id):

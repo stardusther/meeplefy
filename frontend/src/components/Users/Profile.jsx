@@ -16,7 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../common/AuthContext';
 import api from '../../axiosConfig.js';
 import UserAvatar from './UserAvatar';
-import ConnectGoogleCalendar from "../../common/ConnectGoogleCalendar.jsx";
+import ConnectGoogleCalendar from "../Google Calendar/ConnectGoogleCalendar.jsx";
 
 const UserProfile = () => {
   const { user, setUser, logout } = useAuth();

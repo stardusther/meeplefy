@@ -26,7 +26,7 @@ const Plays = () => {
     const [openDialog, setOpenDialog] = useState(false);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [openAddDialog, setOpenAddDialog] = useState(false);
-    const [gamesList, setGamesList] = useState([]);
+    const [wantsCalendarEvent, setWantsCalendarEvent] = useState(false);
     const {enqueueSnackbar} = useSnackbar();
     const [availablePlayers, setAvailablePlayers] = useState([]);
 
@@ -69,10 +69,10 @@ const Plays = () => {
     }, [openAddDialog]);
 
     useEffect(() => {
-  if (openAddDialog && selectedGame) {
-    setSearchTerm(selectedGame.boardgame_data.name || "");
-  }
-}, [openAddDialog, selectedGame]);
+        if (openAddDialog && selectedGame) {
+            setSearchTerm(selectedGame.boardgame_data.name || "");
+        }
+    }, [openAddDialog, selectedGame]);
 
 
     const fetchPlayers = async () => {
@@ -262,8 +262,10 @@ const Plays = () => {
     };
 
     const handleSubmitNewGame = async () => {
+        console.log('Boardgame:', newGame.boardgame);
+
         try {
-            await api.post("/play/create_full_game/", {
+            const res = await api.post("/play/create_full_game/", {
                 boardgame: newGame.boardgame,
                 date: newGame.date,
                 players: newGame.players.map((player) => ({
@@ -273,17 +275,52 @@ const Plays = () => {
                 rounds: newGame.rounds,
             });
 
+            const createdPlay = res.data;
+
+            // Crear el evento si el usuario ha marcado el toggle
+            if (wantsCalendarEvent && createdPlay?.id) {
+                try {
+                    const boardgameName =
+                        filteredGames.find(g => g.id === newGame.boardgame)?.name || "Partida Meeplefy";
+
+                    const start = newGame.date;
+                    const end = dayjs(start).add(2, "hour").toISOString();
+
+                    const description = `Jugadores: ${newGame.players
+                        .map(p => {
+                            const found = availablePlayers.find(ap => ap.id === p.id);
+                            return found?.name || 'Jugador';
+                        })
+                        .join(", ")}`;
+
+                    await api.post("/google/oauth/create_event/", {
+                        play: createdPlay.id,
+                        title: `Partida de ${boardgameName}`,
+                        start,
+                        end,
+                        description,
+                    });
+
+                    enqueueSnackbar("Evento añadido a Google Calendar", {variant: "success"});
+                } catch (calendarErr) {
+                    enqueueSnackbar("Partida guardada, pero error al crear el evento.", {
+                        variant: "warning",
+                    });
+                    console.error(calendarErr);
+                }
+            }
+
             setOpenAddDialog(false);
             setSelectedGame(null);
-            setNewGame(getEmptyGame());  // limpiar el formulario
+            setNewGame(getEmptyGame());
+            setWantsCalendarEvent(false); // reset
             fetchLatestGames();
-
         } catch (error) {
-            enqueueSnackbar("Error adding new game", {variant: 'error'})
-
+            enqueueSnackbar("Error al añadir un nuevo juego", {variant: "error"});
             console.error("Error adding new game:", error);
         }
     };
+
 
     const handleSubmitEditGame = async () => {
         if (!selectedGame?.id) return;
@@ -342,6 +379,8 @@ const Plays = () => {
                 availablePlayers={availablePlayers}
                 handleCreatePlayer={handleCreatePlayer}
                 user={user}
+                wantsCalendarEvent={wantsCalendarEvent}
+                setWantsCalendarEvent={setWantsCalendarEvent}
             />
 
             {/* Últimas partidas */}

@@ -19,7 +19,7 @@ import {
 
 import {AuthProvider, useAuth} from './common/AuthContext';
 import ProtectedRoute from './common/ProtectedRoute';
-import GoogleOAuthCallback from "./common/GoogleOAuthCallback.jsx";
+import GoogleOAuthCallback from "./components/Google Calendar/GoogleOAuthCallback.jsx";
 
 function AppContent() {
     const { isAuthenticated, loading } = useAuth();

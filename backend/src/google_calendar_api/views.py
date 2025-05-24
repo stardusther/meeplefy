@@ -110,7 +110,7 @@ class GoogleOAuthViewSet(viewsets.ViewSet):
             )
             return Response({
                 'message': 'Evento creado con éxito',
-                'event_id': event['id'],
+                'event_id': event.get('id'),
                 'html_link': event.get('htmlLink')
             }, status=201)
         except GoogleAuthError as e:

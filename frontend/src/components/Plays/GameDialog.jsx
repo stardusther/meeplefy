@@ -33,6 +33,8 @@ import {DatePicker, TimePicker} from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import SearchResultItem from "./SearchResultItem.jsx";
 import {useState} from "react";
+import GoogleCalendarSwitch from "../Google Calendar/GoogleCalendarSwitch.jsx";
+
 
 const GameDialog = ({
                         open, onClose, onSubmit,
@@ -44,7 +46,7 @@ const GameDialog = ({
                         handleRoundsChange,
                         availablePlayers,
                         handleCreatePlayer,
-                        user
+                        user, wantsCalendarEvent, setWantsCalendarEvent
                     }) => {
     const [showCreateDialog, setShowCreateDialog] = useState(false);
     const [newPlayerName, setNewPlayerName] = useState("");
@@ -105,6 +107,14 @@ const GameDialog = ({
                     </Typography>
                 )}
 
+                <Box sx={{mt: 2}}>
+                    <GoogleCalendarSwitch
+                        value={wantsCalendarEvent}
+                        onChange={setWantsCalendarEvent}
+                    />
+                </Box>
+
+
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <Grid container spacing={2}>
                         <Grid item xs={12} sm={6}>
@@ -122,7 +132,9 @@ const GameDialog = ({
                                 }}
                                 slotProps={{textField: {fullWidth: true, margin: 'normal'}}}
                             />
+
                         </Grid>
+
 
                         <Grid item xs={12} sm={6}>
                             <TimePicker
