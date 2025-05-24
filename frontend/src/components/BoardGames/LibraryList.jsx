@@ -113,7 +113,7 @@ const LibraryList = () => {
                 </Box>
 
                 <Button variant="contained" color="primary" onClick={() => handleOpenDialog(null)}>
-                    <AddIcon/> Añadir Librería
+                    <AddIcon/> Añadir biblioteca
                 </Button>
             </Box>
 

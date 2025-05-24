@@ -9,23 +9,28 @@ import {useAuth} from '../../common/AuthContext';
 function Navbar() {
     const {isAuthenticated, logout} = useAuth();
     const [errorMessage, setErrorMessage] = useState('');
-
     const navigate = useNavigate();
 
     const handleLogout = async () => {
         try {
-            await api.post('/user/logout/')
+            await api.post('/user/logout/');
             localStorage.removeItem('token');
             logout();
             navigate('/');
         } catch (error) {
             if (error.response) {
-                setErrorMessage(error.response.data.message || 'Logout failed');
+                setErrorMessage(error.response.data.message || 'Error al cerrar sesión');
             } else {
-                setErrorMessage('Something went wrong.');
+                setErrorMessage('Algo salió mal.');
             }
         }
     };
+
+    const menuItems = [
+        {label: "Tablero", path: "/dashboard"},
+        {label: "Explorar", path: "/explore"},
+        {label: "Biblioteca", path: "/library"},
+    ];
 
     return (
         <AppBar
@@ -57,39 +62,37 @@ function Navbar() {
                             display: "flex",
                             justifyContent: "center",
                             alignItems: "center",
-                            gap: 4, // Espaciado uniforme
+                            gap: 4,
                         }}
                     >
-                        {["Dashboard", "Explore", "Library"].map((text, index, array) => {
-                            const path = `/${text.toLowerCase()}`;
-                            const isActive = location.pathname === path; // Verificar si es la página actual
+                        {menuItems.map((item, index) => {
+                            const isActive = location.pathname === item.path;
 
                             return (
-                                <Box key={text} sx={{display: "flex", alignItems: "center"}}>
+                                <Box key={item.label} sx={{display: "flex", alignItems: "center"}}>
                                     <Button
                                         component={Link}
-                                        to={path}
+                                        to={item.path}
                                         sx={{
                                             textTransform: "none",
                                             fontSize: "1rem",
-                                            color: isActive ? "primary" : "black", // Verde si está activo
+                                            color: isActive ? "primary" : "black",
                                             fontWeight: isActive ? "bold" : "normal",
-                                            textDecoration: isActive ? "underline" : "none", // Subrayado si está activo
-                                            paddingX: 2, // Mejor espaciado
+                                            textDecoration: isActive ? "underline" : "none",
+                                            paddingX: 2,
                                             "&:hover": {color: "gray"},
                                         }}
                                     >
-                                        {text}
+                                        {item.label}
                                     </Button>
 
-                                    {/* Barra vertical bien alineada */}
-                                    {index < array.length - 1 && (
+                                    {index < menuItems.length - 1 && (
                                         <Box
                                             sx={{
                                                 width: "1px",
-                                                height: "1em", // Misma altura que el texto
+                                                height: "1em",
                                                 backgroundColor: "lightgray",
-                                                marginX: 2, // Espaciado correcto
+                                                marginX: 2,
                                                 alignSelf: "center",
                                             }}
                                         />
@@ -107,11 +110,11 @@ function Navbar() {
                     ) : (
                         <>
                             <Button color="inherit" component={Link} to="/login">
-                                Login
+                                Iniciar sesión
                             </Button>
                             <Button color="primary" variant="contained" component={Link}
                                     to="/sign-up">
-                                Sign Up
+                                Registrarse
                             </Button>
                         </>
                     )}

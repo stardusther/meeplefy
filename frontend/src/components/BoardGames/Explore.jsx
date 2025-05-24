@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import api from "../../axiosConfig.js";
-import { Box, Typography, Grid, Card, CardContent, CardMedia } from '@mui/material';
+import {Box, Typography, Button} from '@mui/material';
 
 import GameCarousel from "./GamesCarousel";
 
@@ -10,14 +10,15 @@ const ExplorePage = () => {
   const [newGames, setNewGames] = useState([]);
   const [randomGames, setRandomGames] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [userGamesLoading, setUserGamesLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [hasRequestedRecommendations, setHasRequestedRecommendations] = useState(false);
 
   useEffect(() => {
-    // Llamada al backend
     const fetchTrendingGames = async () => {
       try {
         const response = await api.get('/boardgame/get_most_played_games');
-        setTrendingGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
+        setTrendingGames(response.data.results);
       } catch (err) {
         setError('Error fetching popular games');
         console.error(err);
@@ -29,7 +30,7 @@ const ExplorePage = () => {
     const fetchLatestGames = async () => {
       try {
         const response = await api.get('/boardgame/get_newly_added_games');
-        setNewGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
+        setNewGames(response.data.results);
       } catch (err) {
         setError('Error fetching latest games');
         console.error(err);
@@ -41,21 +42,9 @@ const ExplorePage = () => {
     const fetchSerendipityGames = async () => {
       try {
         const response = await api.get('/boardgame/get_random_games');
-        setRandomGames(response.data.results); // Asegúrate de que el backend devuelva un array de juegos
+        setRandomGames(response.data.results);
       } catch (err) {
-        setError('Error fetching latest games');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    const fetchUserGames = async () => {
-      try {
-        const response = await api.get('/boardgame/get_user_recommended_games');
-        setUserGames(response.data || []); // Array de juegos
-      } catch (err) {
-        setError('Error fetching user recommended games');
+        setError('Error fetching random games');
         console.error(err);
       } finally {
         setLoading(false);
@@ -65,8 +54,21 @@ const ExplorePage = () => {
     fetchTrendingGames();
     fetchLatestGames();
     fetchSerendipityGames();
-    fetchUserGames();
   }, []);
+
+  const handleFetchUserGames = async () => {
+    setUserGamesLoading(true);
+    setHasRequestedRecommendations(true);
+    try {
+      const response = await api.get('/boardgame/get_user_recommended_games');
+      setUserGames(response.data || []);
+    } catch (err) {
+      setError('Error fetching user recommended games');
+      console.error(err);
+    } finally {
+      setUserGamesLoading(false);
+    }
+  };
 
   if (loading) {
     return <Typography variant="h6">Loading games...</Typography>;
@@ -78,13 +80,11 @@ const ExplorePage = () => {
 
   return (
       <>
-        <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4} />
-        <GameCarousel title="Serendipia" games={newGames} visibleCards={4} />
-        <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4} />
+        <Box sx={{p: 4, textAlign: 'center'}}>
         {userGames.length > 0 ? (
             <GameCarousel title="Nuestra selección para ti" games={userGames} visibleCards={4}/>
-        ) : (
-            <Box sx={{p: 4, textAlign: 'center'}}>
+        ) : hasRequestedRecommendations ? (
+            <>
               <Typography variant="h6" gutterBottom>
                 Aún no podemos recomendarte juegos 😔
               </Typography>
@@ -92,8 +92,20 @@ const ExplorePage = () => {
                 Marca más juegos como favoritos o indícanos cuáles te gustan para mejorar tus
                 recomendaciones.
               </Typography>
-            </Box>
+            </>
+        ) : (
+            <Typography variant="h6" gutterBottom>
+              ¿Buscando algo nuevo?
+            </Typography>
         )}
+
+          <Button variant="contained" onClick={handleFetchUserGames} disabled={userGamesLoading}>
+            {userGamesLoading ? 'Cargando...' : '¡Recomiéndame algo!'}
+          </Button>
+        </Box>
+        <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4}/>
+        <GameCarousel title="Serendipia" games={newGames} visibleCards={4}/>
+        <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4}/>
       </>
   );
 };
