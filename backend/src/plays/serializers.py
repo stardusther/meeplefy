@@ -25,7 +25,7 @@ class RoundSerializer(serializers.ModelSerializer):
 class PlayerSerializer(serializers.ModelSerializer):
     class Meta:
         model = plays_models.Player
-        fields = ['id', 'name', 'user', 'is_main_user']
+        fields = ['id', 'name', 'account_user', 'created_by', 'is_main_user']
 
 
 class PlayerScoreSerializer(serializers.ModelSerializer):

@@ -39,7 +39,7 @@ class BoardGameView(
     queryset = boardgame_models.Boardgame.objects.all()
     serializer_class = boardgame_serializers.BoardGameSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsAuthenticated,)
     # Define the fields to search and order for
     search_fields = ("name",)
     ordering_fields = ("name", )
@@ -48,7 +48,8 @@ class BoardGameView(
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
         if self.action in ['list', 'retrieve', 'sync_games_from_bgg', 'get_most_played_games',
-                           'get_user_recommended_games', 'get_newly_added_games']:
+                           'get_user_recommended_games', 'get_newly_added_games',
+                           'get_random_games', ]:
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()

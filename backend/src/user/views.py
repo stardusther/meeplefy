@@ -45,12 +45,9 @@ class UserViewSet(
         if self.action in ['create', 'login']:
             return [AllowAny()]
         # Allow only authenticated users to:
-        elif self.action in ['retrieve', 'update', 'partial_update', 'destroy', 'logout',
+        elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy', 'logout',
                              'current_user']:
             return [IsAuthenticated()]
-        # Allow only admin users to:
-        elif self.action in ['list']:
-            return [IsAdminUser()]
         # Else default to IsAuthenticated
         return super().get_permissions()
 

@@ -48,16 +48,17 @@ class PlayView(
 
     @action(methods=['get'], detail=False)
     def get_games_won(self, request, *args, **kwargs):
-        player = plays_models.Player.objects.filter(user=request.user, is_main_user=True).first()
-        if not player:
-            return Response(0, status=status.HTTP_200_OK)
-        return Response(player.wins.count(), status=status.HTTP_200_OK)
+        count = 0
+        player = plays_models.Player.objects.filter(account_user=request.user).first()
+        if player:
+            count = player.wins.count()
+        return Response(count, status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
     def get_best_score(self, request, *args, **kwargs):
         best_score = 0
         best_score_obj = plays_models.PlayerScore.objects.filter(
-            player__user=request.user, player__is_main_user=True
+            player__account_user=request.user
         ).order_by('-total_score', '-play__date').first()
 
         if best_score_obj:
@@ -99,7 +100,7 @@ class PlayView(
 
         for player_data in data['players']:
             try:
-                player = plays_models.Player.objects.get(id=player_data['player'], user=user)
+                player = plays_models.Player.objects.get(id=player_data['player'], created_by=user)
             except plays_models.Player.DoesNotExist:
                 return Response(
                     {"detail": f"Jugador con ID {player_data['player']} no encontrado."},
@@ -168,6 +169,27 @@ class PlayView(
 
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
 
+    @action(methods=['get'], detail=False)
+    def most_played_games(self, request, *args, **kwargs):
+        from django.db.models import Count
+
+        plays = plays_models.Play.objects.filter(user=request.user)
+        data = plays.values('boardgame__name').annotate(count=Count('id')).order_by('-count')[:10]
+
+        return Response(data, status=status.HTTP_200_OK)
+
+    @action(methods=['get'], detail=False)
+    def win_rate(self, request, *args, **kwargs):
+        main_player = plays_models.Player.objects.filter(account_user=request.user).first()
+        if not main_player:
+            return Response({"win_rate": 0}, status=status.HTTP_200_OK)
+
+        total = main_player.plays.count()
+        wins = main_player.wins.count()
+
+        win_rate = (wins / total) * 100 if total > 0 else 0
+        return Response({"win_rate": round(win_rate, 2)}, status=status.HTTP_200_OK)
+
 
 class PlayerView(
     mixins.CreateModelMixin,
@@ -180,11 +202,11 @@ class PlayerView(
     queryset = plays_models.Player.objects.all()
     serializer_class = plays_serializers.PlayerSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsAuthenticated,)
     # Define the fields to search and order for
     search_fields = ("name",)
     ordering_fields = ("name",)
-    filterset_fields = ("name", "user")
+    filterset_fields = ("name", "account_user", "created_by")
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""

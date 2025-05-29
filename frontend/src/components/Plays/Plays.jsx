@@ -10,8 +10,9 @@ import {useAuth} from "../../common/AuthContext.jsx";
 import DiceSelector from "../Dice/DiceSelector.jsx";
 import MetricsCards from "./MetricsCards.jsx";
 import GameDetailsDialog from "./GameDetailsDialog.jsx";
-import GameDialog from "./GameDialog.jsx";
-import LatestGamesCarousel from "./LatestGamesCarrousel.jsx"; // spanish locale
+import LatestGamesCarousel from "./LatestGamesCarrousel.jsx";
+import UserStats from "./UserStats.jsx";
+import GameDialogStepper from "./GameDialog/GameDialogStepper.jsx"; // spanish locale
 dayjs.locale('es');
 
 const Plays = () => {
@@ -33,7 +34,7 @@ const Plays = () => {
     const [newGame, setNewGame] = useState({
         boardgame: "",
         date: new Date().toISOString().slice(0, 16),
-        players: [{id: "", scores: [""]}],
+        players: [],
         rounds: 1,
     });
 
@@ -92,9 +93,10 @@ const Plays = () => {
     const getEmptyGame = () => ({
         boardgame: "",
         date: new Date().toISOString().slice(0, 16),
-        players: [{id: "", scores: [""]}],
+        players: [],
         rounds: 1,
     });
+
 
 
     const searchGames = async (term) => {
@@ -182,34 +184,25 @@ const Plays = () => {
         }
     };
 
-
-    const handlePrev = () => {
-        setCurrentIndex((prevIndex) => (prevIndex === 0 ? latestGames.length - 1 : prevIndex - 1));
-    };
-
-    const handleNext = () => {
-        setCurrentIndex((prevIndex) => (prevIndex === latestGames.length - 1 ? 0 : prevIndex + 1));
-    };
-
-    const handleCreatePlayer = async (name, isMainUser = false) => {
+    const handleCreatePlayer = async (name, isSelf = false) => {
         if (!name.trim()) {
             enqueueSnackbar("El nombre del jugador no puede estar vacío", {variant: "warning"});
             return null;
         }
 
         try {
-            const response = await api.post("/player/", {
+            const payload = {
                 name,
-                is_main_user: isMainUser,
-                user: user.id
-            });
+                created_by: user.id,
+                account_user: isSelf ? user.id : null
+            };
 
+            const response = await api.post("/player/", payload);
             const createdPlayer = response.data;
 
             setAvailablePlayers((prev) => [...prev, createdPlayer]);
 
             enqueueSnackbar(`Jugador "${createdPlayer.name}" creado correctamente`, {variant: "success"});
-
             return createdPlayer;
         } catch (error) {
             console.error("Error creando jugador:", error);
@@ -361,7 +354,7 @@ const Plays = () => {
             <MetricsCards metrics={metrics}/>
 
             {/* Diálogo para añadir partida */}
-            <GameDialog
+            <GameDialogStepper
                 open={openAddDialog}
                 onClose={handleCloseDialog}
                 onSubmit={selectedGame ? handleSubmitEditGame : handleSubmitNewGame}
@@ -408,6 +401,7 @@ const Plays = () => {
             )}
             <Divider sx={{marginTop: 10}}/>
             <DiceSelector/>
+            <UserStats/>
 
         </Box>
 

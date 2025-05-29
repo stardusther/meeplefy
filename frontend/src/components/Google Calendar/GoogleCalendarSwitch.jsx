@@ -22,7 +22,8 @@ const GoogleCalendarSwitch = ({value, onChange}) => {
     if (!connected) {
         return (
             <Typography variant="body2" sx={{color: 'text.secondary', mt: 1}}>
-                Conecta tu cuenta de Google en tu perfil para activar esta opción.
+                Conecta tu cuenta de Google en tu perfil para activar la creación de eventos en
+                Google Calendar.
             </Typography>
         );
     }

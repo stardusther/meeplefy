@@ -113,13 +113,19 @@ class Play(TimeStampedModel):
         help_text='Google Calendar event ID'
     )
 
+    class Meta:
+        verbose_name = 'Play'
+        verbose_name_plural = 'Plays'
+        ordering = ['-date']
+
+    def update_winner(self):
+        winner_score = self.player_scores.order_by('-total_score').first()
+        self.winner = winner_score.player if winner_score else None
+        self.save(update_fields=['winner'])
+
     def save(self, **kwargs):
         if self.pk:
-            winner = self.player_scores.order_by('-total_score').first()
-            if winner:
-                self.winner = winner.player
-            else:
-                self.winner = None
+            self.update_winner()
         super().save(**kwargs)
 
     @property
@@ -137,15 +143,37 @@ class Player(TimeStampedModel):
         null=False,
         max_length=250
     )
-    user = models.ForeignKey(
+
+    created_by = models.ForeignKey(
         'user.User',
         related_name='player',
         on_delete=models.CASCADE,  # If the user is deleted their plays are deleted too
-        help_text='User ',
+        help_text='Meeplefy User that created this player',
         null=True
     )
-    is_main_user = models.BooleanField(
-        default=False,
-        verbose_name='Is the main user?',
-        help_text="Is this player the account's user?"
+
+    account_user = models.ForeignKey(
+        'user.User',
+        related_name='as_player',
+        null=True, blank=True,
+        on_delete=models.CASCADE,
+        help_text='Meeplefy User that plays as this player',
     )
+
+    class Meta:
+        verbose_name = 'Player'
+        verbose_name_plural = 'Players'
+        unique_together = ('name', 'created_by')
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def is_guest(self):
+        """ Check if the player is a guest (not associated with any account user)."""
+        return self.account_user is None
+
+    @property
+    def is_main_user(self):
+        """ Check if the player is the main user of the account."""
+        return self.account_user == self.created_by
