@@ -17,18 +17,15 @@ dayjs.locale('es');
 
 const Plays = () => {
     const {user} = useAuth();
-    const [metrics, setMetrics] = useState({
-        gamesPlayed: 0,
-        gamesWon: 0,
-        bestScore: 0,
-    });
+    const {enqueueSnackbar} = useSnackbar();
+
+    const [metrics, setMetrics] = useState({gamesPlayed: 0, gamesWon: 0, bestScore: 0});
     const [latestGames, setLatestGames] = useState([]);
     const [selectedGame, setSelectedGame] = useState(null);
     const [openDialog, setOpenDialog] = useState(false);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [openAddDialog, setOpenAddDialog] = useState(false);
     const [wantsCalendarEvent, setWantsCalendarEvent] = useState(false);
-    const {enqueueSnackbar} = useSnackbar();
     const [availablePlayers, setAvailablePlayers] = useState([]);
 
     const [newGame, setNewGame] = useState({
@@ -38,34 +35,29 @@ const Plays = () => {
         rounds: 1,
     });
 
-
     const [searchTerm, setSearchTerm] = useState("");
     const [filteredGames, setFilteredGames] = useState([]);
 
+    const getPlayerId = (player) => {
+        return player?.account_user_data?.player_account ?? player?.id;
+    };
+
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
-            if (searchTerm.trim()) {
-                searchGames(searchTerm);
-            } else {
-                setFilteredGames([]);
-            }
-        }, 300); // debounce
-
+            if (searchTerm.trim()) searchGames(searchTerm);
+            else setFilteredGames([]);
+        }, 300);
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm]);
 
     useEffect(() => {
-        if (openAddDialog) {
-            fetchPlayers();
-        }
+        if (openAddDialog) fetchPlayers();
     }, [openAddDialog]);
 
     useEffect(() => {
         if (openAddDialog) {
-            if (!selectedGame) {
-                setNewGame(getEmptyGame()); // reset si es nueva partida
-            }
-            fetchPlayers(); // se ejecuta siempre
+            if (!selectedGame) setNewGame(getEmptyGame());
+            fetchPlayers();
         }
     }, [openAddDialog]);
 
@@ -75,15 +67,10 @@ const Plays = () => {
         }
     }, [openAddDialog, selectedGame]);
 
-
     const fetchPlayers = async () => {
         try {
-            const res = await api.get("/player/", {
-                params: {
-                    user: user.id
-                }
-            });
-            setAvailablePlayers(res.data.results || res.data); // según API
+            const res = await api.get("/player/", {params: {user: user.id}});
+            setAvailablePlayers(res.data.results || res.data);
         } catch (error) {
             console.error("Error fetching players", error);
             enqueueSnackbar("Error cargando jugadores", {variant: "error"});
@@ -97,14 +84,10 @@ const Plays = () => {
         rounds: 1,
     });
 
-
-
     const searchGames = async (term) => {
         try {
-            const response = await api.get(`/boardgame/?search=${term}`, {
-                params: {limit: 5}
-            });
-            setFilteredGames(response.data.results);
+            const res = await api.get(`/boardgame/?search=${term}`, {params: {limit: 5}});
+            setFilteredGames(res.data.results);
         } catch (error) {
             console.error("Error buscando juegos:", error);
             enqueueSnackbar("Error buscando juegos", {variant: "error"});
@@ -121,52 +104,46 @@ const Plays = () => {
             const [playedRes, wonRes, bestRes] = await Promise.all([
                 api.get("/play/get_games_played/"),
                 api.get("/play/get_games_won/"),
-                api.get("/play/get_best_score/"),
+                api.get("/play/get_best_score/")
             ]);
             setMetrics({
                 gamesPlayed: playedRes.data,
                 gamesWon: wonRes.data,
-                bestScore: bestRes.data,
+                bestScore: bestRes.data
             });
         } catch (error) {
             console.error("Error fetching metrics:", error);
-            enqueueSnackbar("Error fetching metrics", {variant: 'error'})
+            enqueueSnackbar("Error fetching metrics", {variant: 'error'});
         }
     };
 
     const fetchLatestGames = async () => {
         try {
-            const response = await api.get("/play/", {
-                params: {
-                    limit: 10,
-                    user: user.id
-                }
-            });
-            setLatestGames(response.data.results);
+            const res = await api.get("/play/", {params: {limit: 10, user: user.id}});
+            setLatestGames(res.data.results);
         } catch (error) {
             console.error("Error fetching latest games:", error);
-            enqueueSnackbar("Error fetching latest games", {variant: 'error'})
+            enqueueSnackbar("Error fetching latest games", {variant: 'error'});
         }
     };
 
     const fetchGameDetails = async (gameId) => {
         try {
-            const response = await api.get(`/play/${gameId}/`);
-            const game = response.data;
+            const res = await api.get(`/play/${gameId}/`);
+            const game = res.data;
             setSelectedGame(game);
             setOpenDialog(true);
 
-            // Reconstruir jugadores con sus puntuaciones por ronda
             const players = game.player_scores.map((ps) => {
                 const scores = game.rounds.map((round) => {
-                    const scoreObj = round.round_scores.find(
-                        (rs) => rs.player_score === ps.id
-                    );
+                    const scoreObj = round.round_scores.find(rs => rs.player_score === ps.id);
                     return scoreObj?.score ?? "";
                 });
-
                 return {
                     id: ps.player_data.id,
+                    name: ps.player_data.name,
+                    profile_picture: ps.player_data.account_user_data?.picture || null,
+                    account_user_data: ps.player_data.account_user_data || null,
                     scores,
                 };
             });
@@ -177,7 +154,6 @@ const Plays = () => {
                 rounds: game.number_of_rounds,
                 players,
             });
-
         } catch (error) {
             console.error("Error fetching game details:", error);
             enqueueSnackbar("Error fetching game details", {variant: "error"});
@@ -189,19 +165,14 @@ const Plays = () => {
             enqueueSnackbar("El nombre del jugador no puede estar vacío", {variant: "warning"});
             return null;
         }
-
         try {
-            const payload = {
+            const res = await api.post("/player/", {
                 name,
                 created_by: user.id,
                 account_user: isSelf ? user.id : null
-            };
-
-            const response = await api.post("/player/", payload);
-            const createdPlayer = response.data;
-
-            setAvailablePlayers((prev) => [...prev, createdPlayer]);
-
+            });
+            const createdPlayer = res.data;
+            setAvailablePlayers(prev => [...prev, createdPlayer]);
             enqueueSnackbar(`Jugador "${createdPlayer.name}" creado correctamente`, {variant: "success"});
             return createdPlayer;
         } catch (error) {
@@ -211,80 +182,72 @@ const Plays = () => {
         }
     };
 
-
-    // ADD PLAY
     const handleAddPlayer = () => {
-        setNewGame((prev) => ({
+        setNewGame(prev => ({
             ...prev,
-            players: [
-                ...prev.players,
-                {name: "", scores: Array(prev.rounds).fill("")}, // Asegurar matriz de puntuaciones
-            ],
+            players: [...prev.players, {name: "", scores: Array(prev.rounds).fill("")}],
         }));
     };
 
     const handleRoundsChange = (value) => {
-        setNewGame((prev) => ({
+        setNewGame(prev => ({
             ...prev,
             rounds: value,
-            players: prev.players.map((player) => ({
+            players: prev.players.map(player => ({
                 ...player,
-                scores: Array.from({length: value}, (_, i) => player.scores?.[i] || ""), // Ajusta longitud de scores
-            })),
+                scores: Array.from({length: value}, (_, i) => player.scores?.[i] || "")
+            }))
         }));
     };
 
     const handleRemovePlayer = (index) => {
-        setNewGame((prev) => ({
+        setNewGame(prev => ({
             ...prev,
             players: prev.players.filter((_, i) => i !== index),
         }));
     };
 
-    const handlePlayerChange = (index, id) => {
+    const handlePlayerChange = (index, playerObject) => {
         const updatedPlayers = [...newGame.players];
-        updatedPlayers[index].id = id;
-        setNewGame((prev) => ({...prev, players: updatedPlayers}));
+        updatedPlayers[index] = {
+            ...updatedPlayers[index],
+            id: playerObject.id,
+            name: playerObject.name,
+            profile_picture: playerObject.account_user_data?.picture || null,
+            account_user_data: playerObject.account_user_data || null,
+        };
+        setNewGame(prev => ({...prev, players: updatedPlayers}));
     };
-
 
     const handleScoreChange = (playerIndex, roundIndex, value) => {
         const updatedPlayers = [...newGame.players];
         updatedPlayers[playerIndex].scores[roundIndex] = value;
-        setNewGame((prev) => ({...prev, players: updatedPlayers}));
+        setNewGame(prev => ({...prev, players: updatedPlayers}));
     };
 
     const handleSubmitNewGame = async () => {
-        console.log('Boardgame:', newGame.boardgame);
-
         try {
             const res = await api.post("/play/create_full_game/", {
                 boardgame: newGame.boardgame,
                 date: newGame.date,
-                players: newGame.players.map((player) => ({
-                    player: player.id,
-                    scores: player.scores.map((score) => Number(score) || 0),
+                players: newGame.players.map(player => ({
+                    player: getPlayerId(player),
+                    scores: player.scores.map(score => Number(score) || 0),
                 })),
                 rounds: newGame.rounds,
             });
 
             const createdPlay = res.data;
 
-            // Crear el evento si el usuario ha marcado el toggle
             if (wantsCalendarEvent && createdPlay?.id) {
                 try {
-                    const boardgameName =
-                        filteredGames.find(g => g.id === newGame.boardgame)?.name || "Partida Meeplefy";
-
+                    const boardgameName = filteredGames.find(g => g.id === newGame.boardgame)?.name || "Partida Meeplefy";
                     const start = newGame.date;
                     const end = dayjs(start).add(2, "hour").toISOString();
-
-                    const description = `Jugadores: ${newGame.players
-                        .map(p => {
-                            const found = availablePlayers.find(ap => ap.id === p.id);
-                            return found?.name || 'Jugador';
-                        })
-                        .join(", ")}`;
+                    const description = newGame.players.map(p => {
+                        const found = availablePlayers.find(ap => ap.id === p.id);
+                        return found?.name || 'Jugador';
+                    }).join(", ");
 
                     await api.post("/google/oauth/create_event/", {
                         play: createdPlay.id,
@@ -293,12 +256,9 @@ const Plays = () => {
                         end,
                         description,
                     });
-
                     enqueueSnackbar("Evento añadido a Google Calendar", {variant: "success"});
                 } catch (calendarErr) {
-                    enqueueSnackbar("Partida guardada, pero error al crear el evento.", {
-                        variant: "warning",
-                    });
+                    enqueueSnackbar("Partida guardada, pero error al crear el evento.", {variant: "warning"});
                     console.error(calendarErr);
                 }
             }
@@ -306,14 +266,13 @@ const Plays = () => {
             setOpenAddDialog(false);
             setSelectedGame(null);
             setNewGame(getEmptyGame());
-            setWantsCalendarEvent(false); // reset
+            setWantsCalendarEvent(false);
             fetchLatestGames();
         } catch (error) {
             enqueueSnackbar("Error al añadir un nuevo juego", {variant: "error"});
             console.error("Error adding new game:", error);
         }
     };
-
 
     const handleSubmitEditGame = async () => {
         if (!selectedGame?.id) return;
@@ -322,22 +281,19 @@ const Plays = () => {
             await api.patch(`/play/${selectedGame.id}/update_full_game/`, {
                 boardgame: newGame.boardgame,
                 date: newGame.date,
-                players: newGame.players.map((player) => ({
-                    player: player.id,
-                    scores: player.scores.map((score) => Number(score) || 0),
+                players: newGame.players.map(player => ({
+                    player: getPlayerId(player),
+                    scores: player.scores.map(score => Number(score) || 0),
                 })),
-
                 rounds: newGame.rounds,
             });
 
             setOpenAddDialog(false);
             setSelectedGame(null);
-            setNewGame(getEmptyGame());  // limpiar el formulario
+            setNewGame(getEmptyGame());
             fetchLatestGames();
-
         } catch (error) {
-            enqueueSnackbar("Error updating game", {variant: 'error'})
-
+            enqueueSnackbar("Error updating game", {variant: 'error'});
             console.error("Error updating game:", error);
         }
     };
@@ -350,10 +306,8 @@ const Plays = () => {
 
     return (
         <Box sx={{p: 3}}>
-
             <MetricsCards metrics={metrics}/>
 
-            {/* Diálogo para añadir partida */}
             <GameDialogStepper
                 open={openAddDialog}
                 onClose={handleCloseDialog}
@@ -376,35 +330,29 @@ const Plays = () => {
                 setWantsCalendarEvent={setWantsCalendarEvent}
             />
 
-            {/* Últimas partidas */}
             <LatestGamesCarousel latestGames={latestGames} fetchGameDetails={fetchGameDetails}
-                                 currentIndex={currentIndex}
-                                 setOpenAddDialog={() => {
-                                     setSelectedGame(null);
-                                     setSelectedGame(null);
-                                     setSearchTerm("");
-                                     setOpenAddDialog(true);
-                                 }}
-            />
+                                 currentIndex={currentIndex} setOpenAddDialog={() => {
+                setSelectedGame(null);
+                setSearchTerm("");
+                setOpenAddDialog(true);
+            }}/>
 
-            {/* Diálogo de detalles de la partida */}
             {selectedGame && (
                 <GameDetailsDialog
                     open={openDialog}
                     onClose={() => setOpenDialog(false)}
                     game={selectedGame}
                     onEdit={() => {
-                        setOpenDialog(false);       // cerrar detalles
-                        setOpenAddDialog(true);     // abrir el modal de edición
+                        setOpenDialog(false);
+                        setOpenAddDialog(true);
                     }}
                 />
             )}
+
             <Divider sx={{marginTop: 10}}/>
             <DiceSelector/>
             <UserStats/>
-
         </Box>
-
     );
 };
 

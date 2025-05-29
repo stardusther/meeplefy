@@ -1,5 +1,4 @@
-// PlayerStep.jsx
-import React, {useState, useEffect} from "react";
+import {useState, useEffect} from "react";
 import {
     Avatar,
     Box,
@@ -42,7 +41,7 @@ const PlayerStep = ({
             const res = await api.get("/player/", {
                 params: {
                     created_by: user.id,
-                    account_user: null
+                    account_user__isnull: true
                 }
             });
             setInvitedPlayers(res.data.results || res.data);
@@ -73,13 +72,14 @@ const PlayerStep = ({
         }
     };
 
-    const addPlayer = (playerId, name, profile_picture = null) => {
+    const addPlayer = (playerId, name, profile_picture = null, account_user_data = null) => {
         setNewGame((prev) => ({
             ...prev,
             players: [...prev.players, {
                 id: playerId,
                 name,
                 profile_picture,
+                account_user_data,
                 scores: Array(prev.rounds).fill("")
             }]
         }));
@@ -108,10 +108,20 @@ const PlayerStep = ({
             {userSearchResults.length > 0 && (
                 <List>
                     {userSearchResults.map((u) => (
-                        <ListItem key={u.id} button
-                                  onClick={() => addPlayer(u.player_id, u.full_name || u.email, u.picture)}>
+                        <ListItem
+                            key={u.id}
+                            button
+                            onClick={() =>
+                                addPlayer(
+                                    u.player_id,
+                                    u.full_name || u.email,
+                                    u.picture,
+                                    {player_account: u.player_account}
+                                )
+                            }
+                        >
                             <ListItemAvatar>
-                                <Avatar src={u.profile_picture} alt={u.email}/>
+                                <Avatar src={u.picture} alt={u.email}/>
                             </ListItemAvatar>
                             <ListItemText primary={u.full_name || u.email} secondary={u.email}/>
                         </ListItem>

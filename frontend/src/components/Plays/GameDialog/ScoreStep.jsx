@@ -1,4 +1,5 @@
 import {
+    Avatar,
     Box,
     Paper,
     Table,
@@ -10,6 +11,7 @@ import {
     TextField,
     Typography
 } from "@mui/material";
+import PersonIcon from "@mui/icons-material/Person";
 
 const ScoreStep = ({
                        newGame,
@@ -46,7 +48,17 @@ const ScoreStep = ({
                     <TableBody>
                         {newGame.players.map((player, playerIndex) => (
                             <TableRow key={playerIndex}>
-                                <TableCell>{player.name || `Jugador ${playerIndex + 1}`}</TableCell>
+                                <TableCell sx={{minWidth: 200}}>
+                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                                        <Avatar src={player.profile_picture}
+                                                sx={{width: 32, height: 32}}>
+                                            {!player.profile_picture && <PersonIcon/>}
+                                        </Avatar>
+                                        <Typography variant="body2" noWrap>
+                                            {player.name || `Jugador ${playerIndex + 1}`}
+                                        </Typography>
+                                    </Box>
+                                </TableCell>
                                 {Array.from({length: newGame.rounds}, (_, roundIndex) => (
                                     <TableCell key={roundIndex} align="center">
                                         <TextField

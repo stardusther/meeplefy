@@ -103,7 +103,7 @@ class Play(TimeStampedModel):
     winner = models.ForeignKey(
         'plays.Player',
         related_name='wins',
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         null=True,
     )
     google_event_id = models.CharField(
@@ -121,7 +121,6 @@ class Play(TimeStampedModel):
     def update_winner(self):
         winner_score = self.player_scores.order_by('-total_score').first()
         self.winner = winner_score.player if winner_score else None
-        self.save(update_fields=['winner'])
 
     def save(self, **kwargs):
         if self.pk:
@@ -152,10 +151,10 @@ class Player(TimeStampedModel):
         null=True
     )
 
-    account_user = models.ForeignKey(
+    account_user = models.OneToOneField(
         'user.User',
-        related_name='as_player',
-        null=True, blank=True,
+        related_name='player_account',
+        null=True,
         on_delete=models.CASCADE,
         help_text='Meeplefy User that plays as this player',
     )

@@ -3,7 +3,8 @@ import datetime
 
 from boardgame import models as boardgame_models
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_yasg.utils import swagger_auto_schema, no_body
+from drf_yasg.utils import swagger_auto_schema
+from google_calendar_api.utils import create_calendar_event, GoogleAuthError
 from plays import models as plays_models
 from plays import serializers as plays_serializers
 # DRF imports
@@ -13,8 +14,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
-from google_calendar_api.utils import create_calendar_event, GoogleAuthError
-
+from django.db import transaction
 
 
 class PlayView(
@@ -74,17 +74,63 @@ class PlayView(
         user = request.user
         data = request.data
 
-        play = plays_models.Play.objects.create(
-            user=user,
-            boardgame=boardgame_models.Boardgame.objects.get(id=data['boardgame']),
-            date=datetime.datetime.fromisoformat(data['date'])
-        )
+        with transaction.atomic():
+            play = plays_models.Play.objects.create(
+                user=user,
+                boardgame=boardgame_models.Boardgame.objects.get(id=data['boardgame']),
+                date=datetime.datetime.fromisoformat(data['date'])
+            )
 
+            self._try_create_calendar_event(user, play, data)
+            player_scores = self._create_player_scores(user, play, data['players'])
+            self._create_rounds_and_scores(play, player_scores, data['players'], data['rounds'])
+
+        return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_201_CREATED)
+
+    @swagger_auto_schema(method='patch',
+                         request_body=plays_serializers.FullPlaySerializer(),
+                         responses={status.HTTP_201_CREATED: plays_serializers.PlaySerializer()})
+    @action(methods=['patch'], detail=True)
+    def update_full_game(self, request, *args, **kwargs):
+        user = request.user
+        data = request.data
+        play = self.get_object()
+
+        with transaction.atomic():
+            play.boardgame = boardgame_models.Boardgame.objects.get(id=data['boardgame'])
+            play.date = datetime.datetime.fromisoformat(data['date'])
+            play.save()
+
+            # Eliminar datos previos
+            plays_models.RoundScore.objects.filter(round__play=play).delete()
+            plays_models.Round.objects.filter(play=play).delete()
+            plays_models.PlayerScore.objects.filter(play=play).delete()
+
+            try:
+                player_scores = self._create_player_scores(user, play, data['players'])
+            except ValueError as err:
+                return Response({"detail": str(err)}, status=500)
+            self._create_rounds_and_scores(play, player_scores, data['players'], data['rounds'])
+
+        return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
+
+    def _try_create_calendar_event(self, user, play, data):
         try:
+            usernames = []
+            for p in data['players']:
+                try:
+                    player = plays_models.Player.objects.get(id=p['player'])
+                    if player.account_user:
+                        usernames.append(player.account_user.email)
+                    else:
+                        usernames.append(player.name)
+                except Exception:
+                    usernames.append("Desconocido")
+
             event_id = create_calendar_event(
                 user=user,
                 title=f"Partida de {play.boardgame.name}",
-                description=f"Jugadores: {', '.join([p['username'] for p in data['players']])}",
+                description=f"Jugadores: {', '.join(usernames)}",
                 start=play.date.isoformat(),
                 end=(play.date + datetime.timedelta(hours=2)).isoformat(),
                 play_id=play.id
@@ -96,81 +142,41 @@ class PlayView(
         except Exception as e:
             print("Error creando evento:", e)
 
+    def _create_player_scores(self, user, play, players_data):
         player_scores = {}
-
-        for player_data in data['players']:
+        for player_data in players_data:
             try:
-                player = plays_models.Player.objects.get(id=player_data['player'], created_by=user)
-            except plays_models.Player.DoesNotExist:
-                return Response(
-                    {"detail": f"Jugador con ID {player_data['player']} no encontrado."},
-                    status=status.HTTP_400_BAD_REQUEST)
+                player_id = player_data.get('player')
+                print('PLAYER ID', player_id)
+                player = plays_models.Player.objects.get(id=player_id)
+                if player.created_by != user and player.account_user != user:
+                    raise plays_models.Player.DoesNotExist
+            except Exception as err:
+                raise ValueError(f"Error creating player scores: {str(err)}")
 
             score = plays_models.PlayerScore.objects.create(play=play, player=player)
             player_scores[player.id] = score
+        return player_scores
 
-        # Create rounds and punctuations
-        for i in range(data['rounds']):
+    def _create_rounds_and_scores(self, play, player_scores, players_data, rounds):
+        for i in range(rounds):
             round_obj = plays_models.Round.objects.create(play=play, round_number=i + 1)
-            for player_data in data['players']:
+
+            for player_data in players_data:
+                player_id = player_data.get('player')
+                scores = player_data.get('scores', [])
+
+                # Score 0 por defecto si no está definido o es None
+                score_value = scores[i] if i < len(scores) and scores[i] is not None else 0
+
                 plays_models.RoundScore.objects.create(
                     round=round_obj,
-                    player_score=player_scores[player_data['player']],
-                    score=player_data['scores'][i]
+                    player_score=player_scores[player_id],
+                    score=score_value
                 )
-
-        return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_201_CREATED)
-
-    @swagger_auto_schema(method='patch',
-                         request_body=plays_serializers.FullPlaySerializer(),
-                         responses={status.HTTP_200_OK: plays_serializers.PlaySerializer()})
-    @action(methods=['patch'], detail=True)
-    def update_full_game(self, request, *args, **kwargs):
-        user = request.user
-        data = request.data
-
-        try:
-            play = plays_models.Play.objects.get(id=kwargs['pk'], user=user)
-        except plays_models.Play.DoesNotExist:
-            return Response({"detail": "Partida no encontrada."}, status=status.HTTP_404_NOT_FOUND)
-
-        # Actualizar datos básicos
-        play.boardgame = boardgame_models.Boardgame.objects.get(id=data['boardgame'])
-        play.date = datetime.datetime.fromisoformat(data['date'])
-        play.save()
-
-        # Eliminar puntuaciones y rondas anteriores
-        plays_models.RoundScore.objects.filter(round__play=play).delete()
-        plays_models.Round.objects.filter(play=play).delete()
-        plays_models.PlayerScore.objects.filter(play=play).delete()
-
-        # Crear nuevas PlayerScore
-        player_scores = {}
-        for player_data in data['players']:
-            try:
-                player = plays_models.Player.objects.get(id=player_data['player'], user=user)
-            except plays_models.Player.DoesNotExist:
-                return Response(
-                    {"detail": f"Jugador con ID {player_data['player']} no encontrado."},
-                    status=status.HTTP_400_BAD_REQUEST)
-
-            score = plays_models.PlayerScore.objects.create(play=play, player=player)
-            player_scores[player.id] = score
-
-        # Crear nuevas rondas y puntuaciones
-        for i in range(data['rounds']):
-            round_obj = plays_models.Round.objects.create(play=play, round_number=i + 1)
-            for player_data in data['players']:
-                plays_models.RoundScore.objects.create(
-                    round=round_obj,
-                    player_score=player_scores[player_data['player']],
-                    score=player_data['scores'][i]
-                )
-
-        return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
-    def most_played_games(self, request, *args, **kwargs):
+    def get_most_played_games(self, request, *args, **kwargs):
         from django.db.models import Count
 
         plays = plays_models.Play.objects.filter(user=request.user)
@@ -179,7 +185,7 @@ class PlayView(
         return Response(data, status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
-    def win_rate(self, request, *args, **kwargs):
+    def get_win_rate(self, request, *args, **kwargs):
         main_player = plays_models.Player.objects.filter(account_user=request.user).first()
         if not main_player:
             return Response({"win_rate": 0}, status=status.HTTP_200_OK)
@@ -189,6 +195,27 @@ class PlayView(
 
         win_rate = (wins / total) * 100 if total > 0 else 0
         return Response({"win_rate": round(win_rate, 2)}, status=status.HTTP_200_OK)
+
+    @action(methods=['get'], detail=False)
+    def get_plays_per_month(self, request, *args, **kwargs):
+        """Method to get the number of plays per month for the authenticated user"""
+        from django.db.models import Count
+        from django.db.models.functions import TruncMonth
+        from plays.models import Player
+        try:
+            player = request.user.player_account.id
+        except AttributeError:
+            player = Player.objects.create(
+                name=request.user.username,
+                created_by=request.user,
+                account_user=request.user
+            )
+
+        plays = plays_models.Play.objects.filter(players=player)
+        data = plays.annotate(month=TruncMonth('date')).values('month').annotate(
+            count=Count('id')).order_by('month')
+
+        return Response(data, status=status.HTTP_200_OK)
 
 
 class PlayerView(
@@ -206,7 +233,11 @@ class PlayerView(
     # Define the fields to search and order for
     search_fields = ("name",)
     ordering_fields = ("name",)
-    filterset_fields = ("name", "account_user", "created_by")
+    filterset_fields = {
+        "name": ["exact", "icontains"],
+        "created_by": ["exact"],
+        "account_user": ["exact", "isnull"],
+    }
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
@@ -215,6 +246,7 @@ class PlayerView(
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
+
 
 class PlayerScoreView(
     mixins.CreateModelMixin,
@@ -246,10 +278,12 @@ class PlayerScoreView(
         # Update the play winner if the player score is the highest
         player_score = self.get_object()
         play = player_score.play
-        if player_score.total_score == play.player_scores.aggregate(max('total_score'))['total_score']:
+        if player_score.total_score == play.player_scores.aggregate(max('total_score'))[
+            'total_score']:
             play.winner = player_score.player
             play.save()
         return response
+
 
 class RoundView(
     mixins.CreateModelMixin,
@@ -274,6 +308,7 @@ class RoundView(
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
+
 
 class RoundScoreView(
     mixins.CreateModelMixin,

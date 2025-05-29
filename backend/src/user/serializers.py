@@ -9,6 +9,19 @@ from . import models as user_models
 from boardgame import serializers as boardgame_serializers
 
 
+class MinimalUserSerializer(serializers.ModelSerializer):
+    player_account = serializers.SerializerMethodField()
+
+    class Meta:
+        model = user_models.User
+        fields = ['id', 'email', 'picture', 'player_account']
+
+    def get_player_account(self, obj):
+        try:
+            return obj.player_account.id
+        except Exception:
+            return None
+
 class UserSerializer(serializers.ModelSerializer):
     """Class to serialize the user model.
     The password field is write only, so it is not shown in the response."""
@@ -42,7 +55,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = user_models.User
         fields = ('id', 'email', 'username', 'password', 'first_name', 'last_name', 'is_active',
                   'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture', 'bgg_username',
-                  'boardgames_data')
+                  'boardgames_data', 'player_account')
         read_only_fields = ('id', 'date_joined', 'last_login')
 
 

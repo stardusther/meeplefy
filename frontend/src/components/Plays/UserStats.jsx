@@ -18,10 +18,11 @@ function UserStats() {
         async function fetchStats() {
             try {
                 const [monthRes, gamesRes, winRes, scoresRes] = await Promise.all([
-                    api.get('/play/plays_per_month/'),
-                    api.get('/play/most_played_games/'),
-                    api.get('/play/win_rate/'),
-                    api.get('/play/best_scores_per_game/'),
+                    api.get('/play/get_plays_per_month/'),
+                    api.get('/play/get_most_played_games/'),
+                    api.get('/play/get_win_rate/'),
+                    api.get('/play/get_plays_per_month/'),
+
                 ]);
                 setPlaysPerMonth(monthRes.data);
                 setMostPlayedGames(gamesRes.data);

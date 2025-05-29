@@ -2,6 +2,8 @@ from boardgame import serializers as boardgame_serializers
 from plays import models as plays_models
 from rest_framework import serializers
 
+from user.serializers import MinimalUserSerializer
+
 
 class RoundScoreSerializer(serializers.ModelSerializer):
     class Meta:
@@ -23,9 +25,11 @@ class RoundSerializer(serializers.ModelSerializer):
 
 
 class PlayerSerializer(serializers.ModelSerializer):
+    account_user_data = MinimalUserSerializer(source='account_user', read_only=True)
+
     class Meta:
         model = plays_models.Player
-        fields = ['id', 'name', 'account_user', 'created_by', 'is_main_user']
+        fields = ['id', 'name', 'account_user', 'account_user_data', 'created_by', 'is_main_user']
 
 
 class PlayerScoreSerializer(serializers.ModelSerializer):
