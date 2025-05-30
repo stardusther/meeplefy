@@ -225,6 +225,19 @@ const Plays = () => {
         setNewGame(prev => ({...prev, players: updatedPlayers}));
     };
 
+    const handleDeleteGame = async (gameId) => {
+        try {
+            await api.delete(`/play/${gameId}/`);
+            enqueueSnackbar("Partida eliminada correctamente", {variant: "success"});
+            setOpenDialog(false);
+            setSelectedGame(null);
+            fetchLatestGames();
+        } catch (error) {
+            console.error("Error deleting game:", error);
+            enqueueSnackbar("Error al eliminar la partida", {variant: "error"});
+        }
+    };
+
     const handleSubmitNewGame = async () => {
         try {
             const res = await api.post("/play/create_full_game/", {
@@ -324,6 +337,7 @@ const Plays = () => {
                         setOpenDialog(false);
                         setOpenAddDialog(true);
                     }}
+                    onDelete={() => handleDeleteGame(selectedGame.id)}
                 />
             )}
 

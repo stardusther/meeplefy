@@ -21,7 +21,7 @@ import CloseIcon from '@mui/icons-material/Close';
 
 const podioEmojis = ["🥇", "🥈", "🥉"];
 
-const GameDetailsDialog = ({open, onClose, game, onEdit}) => {
+const GameDetailsDialog = ({open, onClose, game, onEdit, onDelete}) => {
     if (!game) return null;
 
     const playerIds = game.player_scores.map((p) => p.id);
@@ -167,6 +167,18 @@ const GameDetailsDialog = ({open, onClose, game, onEdit}) => {
                     startIcon={<EditIcon/>}
                 >
                     Editar
+                </Button>
+                <Button
+                    variant="outlined"
+                    color="error"
+                    onClick={() => {
+                        if (confirm("¿Estás seguro de que quieres eliminar esta partida?")) {
+                            onDelete();
+                        }
+                    }}
+                    sx={{ml: 1}}
+                >
+                    Eliminar
                 </Button>
                 <Button onClick={onClose} color="inherit" startIcon={<CloseIcon/>}>
                     Cerrar
