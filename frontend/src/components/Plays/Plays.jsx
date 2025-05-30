@@ -235,33 +235,10 @@ const Plays = () => {
                     scores: player.scores.map(score => Number(score) || 0),
                 })),
                 rounds: newGame.rounds,
+                wants_calendar_event: wantsCalendarEvent, // Add this line
             });
 
-            const createdPlay = res.data;
-
-            if (wantsCalendarEvent && createdPlay?.id) {
-                try {
-                    const boardgameName = filteredGames.find(g => g.id === newGame.boardgame)?.name || "Partida Meeplefy";
-                    const start = newGame.date;
-                    const end = dayjs(start).add(2, "hour").toISOString();
-                    const description = newGame.players.map(p => {
-                        const found = availablePlayers.find(ap => ap.id === p.id);
-                        return found?.name || 'Jugador';
-                    }).join(", ");
-
-                    await api.post("/google/oauth/create_event/", {
-                        play: createdPlay.id,
-                        title: `Partida de ${boardgameName}`,
-                        start,
-                        end,
-                        description,
-                    });
-                    enqueueSnackbar("Evento añadido a Google Calendar", {variant: "success"});
-                } catch (calendarErr) {
-                    enqueueSnackbar("Partida guardada, pero error al crear el evento.", {variant: "warning"});
-                    console.error(calendarErr);
-                }
-            }
+            enqueueSnackbar("Partida añadida correctamente", {variant: "success"});
 
             setOpenAddDialog(false);
             setSelectedGame(null);
@@ -273,6 +250,7 @@ const Plays = () => {
             console.error("Error adding new game:", error);
         }
     };
+
 
     const handleSubmitEditGame = async () => {
         if (!selectedGame?.id) return;

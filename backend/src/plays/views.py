@@ -4,7 +4,6 @@ import datetime
 from boardgame import models as boardgame_models
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg.utils import swagger_auto_schema
-from google_calendar_api.utils import create_calendar_event, GoogleAuthError
 from plays import models as plays_models
 from plays import serializers as plays_serializers
 # DRF imports
@@ -15,6 +14,7 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from django.db import transaction
+from plays import utils as play_utils
 
 
 class PlayView(
@@ -80,10 +80,15 @@ class PlayView(
                 boardgame=boardgame_models.Boardgame.objects.get(id=data['boardgame']),
                 date=datetime.datetime.fromisoformat(data['date'])
             )
+            if data.get('wants_calendar_event', False):
+                # Attempt to create a calendar event
+                play_utils.try_create_calendar_event(user, play, data)
+            player_scores = play_utils.create_player_scores(play, data['players'], user)
+            play_utils.create_rounds_and_scores(play, player_scores, data['players'],
+                                                data['rounds'])
 
-            self._try_create_calendar_event(user, play, data)
-            player_scores = self._create_player_scores(user, play, data['players'])
-            self._create_rounds_and_scores(play, player_scores, data['players'], data['rounds'])
+            # Duplicate for other users and link
+            play_utils.duplicate_game_for_users(play, user, data)
 
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_201_CREATED)
 
@@ -96,84 +101,19 @@ class PlayView(
         data = request.data
         play = self.get_object()
 
-        with transaction.atomic():
-            play.boardgame = boardgame_models.Boardgame.objects.get(id=data['boardgame'])
-            play.date = datetime.datetime.fromisoformat(data['date'])
-            play.save()
+        try:
+            play_utils.update_play_data(play, data, play.user)
+        except ValueError as err:
+            return Response({"detail": str(err)}, status=500)
 
-            # Eliminar datos previos
-            plays_models.RoundScore.objects.filter(round__play=play).delete()
-            plays_models.Round.objects.filter(play=play).delete()
-            plays_models.PlayerScore.objects.filter(play=play).delete()
-
+            # Update related plays
+        for related_play in play.related_plays.all():
             try:
-                player_scores = self._create_player_scores(user, play, data['players'])
-            except ValueError as err:
-                return Response({"detail": str(err)}, status=500)
-            self._create_rounds_and_scores(play, player_scores, data['players'], data['rounds'])
+                play_utils.update_play_data(related_play, data, related_play.user)
+            except ValueError:
+                continue  # Skip problematic updates
 
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
-
-    def _try_create_calendar_event(self, user, play, data):
-        try:
-            usernames = []
-            for p in data['players']:
-                try:
-                    player = plays_models.Player.objects.get(id=p['player'])
-                    if player.account_user:
-                        usernames.append(player.account_user.email)
-                    else:
-                        usernames.append(player.name)
-                except Exception:
-                    usernames.append("Desconocido")
-
-            event_id = create_calendar_event(
-                user=user,
-                title=f"Partida de {play.boardgame.name}",
-                description=f"Jugadores: {', '.join(usernames)}",
-                start=play.date.isoformat(),
-                end=(play.date + datetime.timedelta(hours=2)).isoformat(),
-                play_id=play.id
-            )
-            play.google_event_id = event_id
-            play.save()
-        except GoogleAuthError:
-            print("Usuario sin calendario vinculado.")
-        except Exception as e:
-            print("Error creando evento:", e)
-
-    def _create_player_scores(self, user, play, players_data):
-        player_scores = {}
-        for player_data in players_data:
-            try:
-                player_id = player_data.get('player')
-                print('PLAYER ID', player_id)
-                player = plays_models.Player.objects.get(id=player_id)
-                if player.created_by != user and player.account_user != user:
-                    raise plays_models.Player.DoesNotExist
-            except Exception as err:
-                raise ValueError(f"Error creating player scores: {str(err)}")
-
-            score = plays_models.PlayerScore.objects.create(play=play, player=player)
-            player_scores[player.id] = score
-        return player_scores
-
-    def _create_rounds_and_scores(self, play, player_scores, players_data, rounds):
-        for i in range(rounds):
-            round_obj = plays_models.Round.objects.create(play=play, round_number=i + 1)
-
-            for player_data in players_data:
-                player_id = player_data.get('player')
-                scores = player_data.get('scores', [])
-
-                # Score 0 por defecto si no está definido o es None
-                score_value = scores[i] if i < len(scores) and scores[i] is not None else 0
-
-                plays_models.RoundScore.objects.create(
-                    round=round_obj,
-                    player_score=player_scores[player_id],
-                    score=score_value
-                )
 
     @action(methods=['get'], detail=False)
     def get_most_played_games(self, request, *args, **kwargs):

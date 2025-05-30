@@ -47,7 +47,10 @@ class UserSerializer(serializers.ModelSerializer):
         return bgg_username
 
     def validate_username(self, username):
-        if user_models.User.objects.filter(username=username).exclude(pk=self.instance.id).exists():
+        if self.instance and user_models.User.objects.filter(username=username).exclude(
+                pk=self.instance.id).exists():
+            raise ValidationError(_("This username is already in use"))
+        elif user_models.User.objects.filter(username=username).exists():
             raise ValidationError(_("This username is already in use"))
         return username
 
@@ -56,7 +59,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ('id', 'email', 'username', 'password', 'first_name', 'last_name', 'is_active',
                   'is_staff', 'is_superuser', 'date_joined', 'last_login', 'picture', 'bgg_username',
                   'boardgames_data', 'player_account')
-        read_only_fields = ('id', 'date_joined', 'last_login')
+        read_only_fields = ('id', 'date_joined', 'last_login', 'player_account')
 
 
 class UserLoginSerializer(serializers.ModelSerializer):

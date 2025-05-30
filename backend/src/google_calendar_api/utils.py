@@ -44,7 +44,9 @@ def create_meeplefy_calendar(user):
     )
 
     if meeplefy_calendar:
-        return meeplefy_calendar['id'], False  # already existed
+        creds_obj.calendar_id = meeplefy_calendar['id']
+        creds_obj.save()
+        return creds_obj.calendar_id, False  # already existed
 
     created = service.calendars().insert(body={
         'summary': 'Meeplefy',
@@ -79,13 +81,14 @@ def list_calendar_events(user):
     } for ev in events]
 
 
-def create_calendar_event(user, title, description, start, end, play_id):
+def create_calendar_event(user, title, description, start, end, play_id, attendees=None):
     service, creds_obj = get_calendar_service(user)
     calendar_id = creds_obj.calendar_id
 
     if not calendar_id:
         create_meeplefy_calendar(user)
         service, creds_obj = get_calendar_service(user)
+        calendar_id = creds_obj.calendar_id
 
     event = {
         'summary': title,

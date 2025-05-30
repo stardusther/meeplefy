@@ -56,7 +56,7 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     'google_calendar_api',
-    'user',
+    'user.apps.UserConfig',  # tells Django to initialize the app using your custom AppConfig
     'boardgame',
     'library',
     'plays',

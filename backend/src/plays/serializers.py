@@ -77,6 +77,7 @@ class FullPlaySerializer(serializers.Serializer):
     date = serializers.DateTimeField()
     rounds = serializers.IntegerField(min_value=1)
     players = PlayerInputSerializer(many=True)
+    wants_calendar_event = serializers.BooleanField(default=False)
 
     def validate_players(self, value):
         if not value:

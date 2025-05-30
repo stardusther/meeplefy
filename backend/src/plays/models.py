@@ -107,11 +107,17 @@ class Play(TimeStampedModel):
         null=True,
     )
     google_event_id = models.CharField(
-        max_length=255,
+        max_length=1024,
         null=True,
         blank=True,
         help_text='Google Calendar event ID'
     )
+    related_plays = models.ManyToManyField(
+        'self',
+        symmetrical=True,
+        blank=True,
+    )
+
 
     class Meta:
         verbose_name = 'Play'
