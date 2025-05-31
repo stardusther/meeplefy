@@ -40,6 +40,10 @@ attrs==24.2.0 \
     #   jsonschema
     #   referencing
     #   requests-cache
+babel==2.17.0 \
+    --hash=sha256:0c54cffb19f690cdcc52a3b50bcbf71e07a808d1c80d549f2459b9d2cf0afb9d \
+    --hash=sha256:4d0b53093fdfb4b21c92b5213dba5a1b23885afa8383709427046b21c366e5f2
+    # via meeplefy (pyproject.toml)
 bgg-api==1.1.10 \
     --hash=sha256:0ecce2e7eb14939cca91419d01d3249bb9ad1bd47f33dd2f36f3a49f25b8acab \
     --hash=sha256:5c872fe40e56513d30af6704956b7c05e1cee567c22007361bac5ae7cd2d9b8b
@@ -896,10 +900,6 @@ python-dateutil==2.9.0.post0 \
 python-decouple==3.8 \
     --hash=sha256:ba6e2657d4f376ecc46f77a3a615e058d93ba5e465c01bbe57289bfb7cce680f \
     --hash=sha256:d0d45340815b25f4de59c974b855bb38d03151d81b037d9e3f463b0c9f8cbd66
-    # via meeplefy (pyproject.toml)
-python-dotenv==1.1.0 \
-    --hash=sha256:41f90bc6f5f177fb41f53e87666db362025010eb28f60a01c9143bfa33a2b2d5 \
-    --hash=sha256:d7c01d9e2293916c18baf562d95698754b0dbbb5e74d457c45d4f6561fb9d55d
     # via meeplefy (pyproject.toml)
 python3-openid==3.2.0 \
     --hash=sha256:33fbf6928f401e0b790151ed2b5290b02545e8775f982485205a066f874aaeaf \

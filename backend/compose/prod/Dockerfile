@@ -18,7 +18,7 @@ WORKDIR /app
 COPY ../../src/requirements/prod-requirements.txt /app/
 
 # Instalar pip y dependencias de producción
-RUN pip install --upgrade pip==24.2 && pip install -r prod-requirements.txt
+RUN pip install --upgrade pip && pip install -r prod-requirements.txt
 
 # Copiar el código fuente del backend
 COPY ../../src /app/

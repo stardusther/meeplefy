@@ -61,6 +61,9 @@ dependencies = [
     # OpenRouter
     # ------------------------------------------------------------------------------
     "openai",
+    # Miscellaneous
+    # ------------------------------------------------------------------------------
+    "babel >= 2.12.1", # https://babel.pocoo.org/en/latest/
 ]
 
 [project.optional-dependencies]

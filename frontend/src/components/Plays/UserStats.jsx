@@ -1,33 +1,54 @@
 import {
-    BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, LineChart, Line,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Legend,
+    Line,
+    LineChart,
+    Pie,
+    PieChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
 } from 'recharts';
 import {useEffect, useState} from 'react';
-import {Box, Typography, CircularProgress} from '@mui/material';
+import {Box, Card, CardContent, CircularProgress, Grid, Typography} from '@mui/material';
 import api from '../../axiosConfig';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#A28DFF', '#FF5C8D'];
+const COLORS = [
+    '#4E79A7', // azul
+    '#A0CBE8', // azul claro
+    '#76B7B2', // verde azulado ✔️
+    '#7bc271', // verde intenso
+    '#F28E2B', // naranja dorado
+    '#E15759', // rojo moderno ✔️
+    '#B07AA1', // violeta
+    '#FF9DA7', // rosa claro
+];
 
 function UserStats() {
     const [playsPerMonth, setPlaysPerMonth] = useState([]);
     const [mostPlayedGames, setMostPlayedGames] = useState([]);
     const [winRate, setWinRate] = useState(null);
-    const [bestScores, setBestScores] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [mostPlayedWith, setMostPlayedWith] = useState([]);
 
     useEffect(() => {
         async function fetchStats() {
             try {
-                const [monthRes, gamesRes, winRes, scoresRes] = await Promise.all([
+                const [monthRes, gamesRes, winRes, coPlayersRes] = await Promise.all([
                     api.get('/play/get_plays_per_month/'),
-                    api.get('/play/get_most_played_games/'),
+                    api.get('/play/get_user_most_played_games/'),
                     api.get('/play/get_win_rate/'),
-                    api.get('/play/get_plays_per_month/'),
-
+                    api.get('/play/get_most_played_with/'),
                 ]);
                 setPlaysPerMonth(monthRes.data);
                 setMostPlayedGames(gamesRes.data);
                 setWinRate(winRes.data.win_rate);
-                setBestScores(scoresRes.data);
+                setMostPlayedWith(coPlayersRes.data);
+
             } catch (error) {
                 console.error("Error cargando estadísticas", error);
             } finally {
@@ -41,59 +62,139 @@ function UserStats() {
     if (loading) return <CircularProgress/>;
 
     return (
-        <Box sx={{padding: 4}}>
+        <Box sx={{padding: {xs: 2, md: 4, marginTop: 4}}}>
             <Typography variant="h5" gutterBottom>Estadísticas de usuario</Typography>
 
-            <Box sx={{marginY: 4}}>
-                <Typography variant="h6">Partidas por mes</Typography>
-                <LineChart width={600} height={300} data={playsPerMonth}>
-                    <XAxis dataKey="month"/>
-                    <YAxis/>
-                    <Tooltip/>
-                    <CartesianGrid stroke="#eee" strokeDasharray="5 5"/>
-                    <Line type="monotone" dataKey="count" stroke="#8884d8"/>
-                </LineChart>
-            </Box>
+            <Grid container spacing={4} sx={{marginTop: 2}}>
+                {/* Fila 1: Mejores puntuaciones y Tasa de victorias */}
+                <Grid item xs={12} md={6}>
+                    <Card>
+                        <CardContent sx={{minHeight: 260}}>
+                            <Typography variant="h6">Jugadores con los que más juegas</Typography>
+                            {mostPlayedWith.length > 0 ? (
+                                <ResponsiveContainer width="100%" height={250}>
+                                    <PieChart>
+                                        <Pie
+                                            data={mostPlayedWith}
+                                            dataKey="times_played"
+                                            nameKey="player_name"
+                                            cx="50%"
+                                            cy="50%"
+                                            outerRadius={80}
+                                            // label // <- Elimínalo para no mostrar el número sobre la porción
+                                        >
+                                            {mostPlayedWith.map((_, index) => (
+                                                <Cell key={`cell-${index}`}
+                                                      fill={COLORS[index % COLORS.length]}/>
+                                            ))}
+                                        </Pie>
+                                        <Tooltip/>
+                                        <Legend verticalAlign="bottom" height={36}/>
+                                    </PieChart>
+                                </ResponsiveContainer>
 
-            <Box sx={{marginY: 4}}>
-                <Typography variant="h6">Juegos más jugados</Typography>
-                <BarChart width={600} height={300} data={mostPlayedGames}>
-                    <XAxis dataKey="boardgame__name"/>
-                    <YAxis/>
-                    <Tooltip/>
-                    <Bar dataKey="count" fill="#82ca9d"/>
-                </BarChart>
-            </Box>
+                            ) : (
+                                <Typography variant="body2">No hay datos disponibles</Typography>
+                            )}
+                        </CardContent>
+                    </Card>
+                </Grid>
 
-            <Box sx={{marginY: 4}}>
-                <Typography variant="h6">Tasa de victorias</Typography>
-                <PieChart width={400} height={250}>
-                    <Pie
-                        data={[
-                            {name: 'Ganadas', value: winRate},
-                            {name: 'Perdidas', value: 100 - winRate}
-                        ]}
-                        cx="50%" cy="50%" outerRadius={80}
-                        label
-                        dataKey="value"
-                    >
-                        {COLORS.map((color, index) => (
-                            <Cell key={`cell-${index}`} fill={color}/>
-                        ))}
-                    </Pie>
-                    <Tooltip/>
-                </PieChart>
-            </Box>
 
-            <Box sx={{marginY: 4}}>
-                <Typography variant="h6">Mejores puntuaciones por juego</Typography>
-                <BarChart width={600} height={300} data={bestScores}>
-                    <XAxis dataKey="play__boardgame__name"/>
-                    <YAxis/>
-                    <Tooltip/>
-                    <Bar dataKey="best_score" fill="#ff7300"/>
-                </BarChart>
-            </Box>
+                <Grid item xs={12} md={6}>
+                    <Card>
+                        <CardContent sx={{minHeight: 260}}>
+                            <Typography variant="h6">Tasa de victorias (%)</Typography>
+                            {winRate !== null ? (
+                                <ResponsiveContainer width="100%" height={250}>
+                                    <PieChart>
+                                        <Pie
+                                            data={[
+                                                {name: `Ganadas`, value: winRate},
+                                                {name: `Perdidas`, value: 100 - winRate}
+                                            ]}
+                                            cx="50%"
+                                            cy="50%"
+                                            outerRadius={80}
+                                            //label={({ percent }) => `${(percent * 100).toFixed(0)}%`} // Mostrar porcentaje
+                                            dataKey="value"
+                                        >
+                                            <Cell fill="#E15759"/> {/* Rojo para perdidas */}
+                                            <Cell
+                                                fill="#76B7B2"/> {/* Verde-azulado para ganadas */}
+                                        </Pie>
+                                        <Tooltip/>
+                                        <Legend verticalAlign="bottom" height={36}/>
+                                    </PieChart>
+                                </ResponsiveContainer>
+
+                            ) : (
+                                <Typography variant="body2">No hay datos disponibles</Typography>
+                            )}
+                        </CardContent>
+                    </Card>
+                </Grid>
+
+                {/* Fila 2: Juegos más jugados */}
+                <Grid item xs={12}>
+                    <Card>
+                        <CardContent sx={{minHeight: 400, overflow: 'visible'}}>
+                            <Typography variant="h6">Juegos más jugados</Typography>
+                            {mostPlayedGames.length > 0 ? (
+                                <Box sx={{height: 360}}>
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={mostPlayedGames}
+                                                  margin={{bottom: 60, top: 20}}>
+                                            <XAxis
+                                                dataKey="boardgame__name"
+                                                interval={0}
+                                                angle={-45}
+                                                textAnchor="end"
+                                            />
+                                            <YAxis/>
+                                            <Tooltip/>
+                                            <CartesianGrid stroke="#eee" strokeDasharray="5 5"/>
+                                            <Bar dataKey="count">
+                                                {mostPlayedGames.map((_, index) => (
+                                                    <Cell
+                                                        key={`cell-${index}`}
+                                                        fill={COLORS[index % COLORS.length]}
+                                                    />
+                                                ))}
+                                            </Bar>
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </Box>
+
+                            ) : (
+                                <Typography variant="body2">No hay datos disponibles</Typography>
+                            )}
+                        </CardContent>
+                    </Card>
+                </Grid>
+
+                {/* Fila 3: Partidas por mes */}
+                <Grid item xs={12}>
+                    <Card>
+                        <CardContent>
+                            <Typography variant="h6">Partidas por mes</Typography>
+                            {playsPerMonth.length > 0 ? (
+                                <ResponsiveContainer width="100%" height={250}>
+                                    <LineChart data={playsPerMonth} margin={{top: 20}}>
+                                        <XAxis dataKey="month"/>
+                                        <YAxis/>
+                                        <Tooltip/>
+                                        <CartesianGrid stroke="#ccc" strokeDasharray="5 5"/>
+                                        <Line type="monotone" dataKey="count" stroke={COLORS[4]}/>
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <Typography variant="body2">No hay datos disponibles</Typography>
+                            )}
+                        </CardContent>
+                    </Card>
+                </Grid>
+            </Grid>
         </Box>
     );
 }

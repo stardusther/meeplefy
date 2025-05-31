@@ -11,6 +11,9 @@ def update_play_data(play, data, user):
         play.date = datetime.datetime.fromisoformat(data['date'])
         play.save()
 
+        # Set players for the play
+        set_players(play, data['players'])
+
         # Delete old data
         plays_models.RoundScore.objects.filter(round__play=play).delete()
         plays_models.Round.objects.filter(play=play).delete()
@@ -48,6 +51,19 @@ def create_rounds_and_scores(play, player_scores, players_data, rounds):
             )
 
 
+def set_players(play, players_data):
+    """
+    Sets players for a play using a list of player dicts like:
+    [{'player': 5, 'scores': [...]}, ...]
+    Only sets valid players (existing in DB).
+    """
+    player_ids = [p.get('player') for p in players_data if 'player' in p]
+    players = plays_models.Player.objects.filter(id__in=player_ids)
+    if players:
+        play.players.set(players)
+
+
+
 def duplicate_game_for_users(original_play, user, data):
     """Creates duplicate plays for other users in the game who have accounts and links them via related_plays."""
     for player_data in data['players']:
@@ -64,6 +80,9 @@ def duplicate_game_for_users(original_play, user, data):
                         boardgame=original_play.boardgame,
                         date=original_play.date
                     )
+
+                    # Set players
+                    set_players(duplicated_play, data['players'])
 
                     # Clone all play data
                     player_scores = create_player_scores(duplicated_play, data['players'],

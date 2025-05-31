@@ -1,3 +1,5 @@
+from babel.dates import format_datetime
+
 from boardgame import serializers as boardgame_serializers
 from plays import models as plays_models
 from rest_framework import serializers
@@ -53,7 +55,7 @@ class PlaySerializer(serializers.ModelSerializer):
             'id', 'user', 'boardgame', 'date',
             'number_of_players', 'number_of_rounds',
             'player_scores', 'rounds', 'boardgame_data',
-            'winner', 'podium'
+            'winner', 'podium', 'players'
         ]
 
 
@@ -98,3 +100,15 @@ class FullPlaySerializer(serializers.Serializer):
                     f"The player '{player['name']}' has {len(player['scores'])} scores, but should be {rounds}"
                 )
         return attrs
+
+
+class PlaysByMonthSerializer(serializers.Serializer):
+    month = serializers.DateTimeField()
+    count = serializers.IntegerField()
+
+    def to_representation(self, instance):
+        rep = super().to_representation(instance)
+
+        # Babel maneja el formateo en español correctamente sin depender del sistema
+        rep['month'] = format_datetime(instance['month'], "LLLL", locale='es_ES').capitalize()
+        return rep
