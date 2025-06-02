@@ -146,6 +146,7 @@ class BoardGameView(
     def get_user_recommended_games(self, request, *args, **kwargs):
         import json
         import re
+        from .models import UserBoardgame
 
         print("📍 Entrando en get_user_recommended_games")
         api_key = os.getenv("OPENROUTER_API_KEY")
@@ -156,8 +157,8 @@ class BoardGameView(
         )
 
         # Datos de ejemplo
-        likes = ["Catan", "7 Wonders", "Wingspan"]
-        has = ["Catan", "Carcassonne"]
+        likes = request.user.games.filter(liked=True).values_list('boardgame__name', flat=True)
+        has = request.user.games.filter(status='owned').values_list('boardgame__name', flat=True)
 
         # Prompt
         prompt = f"""

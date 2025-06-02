@@ -62,7 +62,14 @@ function UserStats() {
     if (loading) return <CircularProgress/>;
 
     return (
-        <Box sx={{padding: {xs: 2, md: 4, marginTop: 4}}}>
+        <Box
+            sx={{
+                padding: {xs: 2, md: 4},
+                marginTop: 4,
+                maxWidth: 1300,
+                mx: 'auto'
+            }}
+        >
             <Typography variant="h5" gutterBottom>Estadísticas de usuario</Typography>
 
             <Grid container spacing={4} sx={{marginTop: 2}}>
@@ -81,7 +88,6 @@ function UserStats() {
                                             cx="50%"
                                             cy="50%"
                                             outerRadius={80}
-                                            // label // <- Elimínalo para no mostrar el número sobre la porción
                                         >
                                             {mostPlayedWith.map((_, index) => (
                                                 <Cell key={`cell-${index}`}
@@ -180,12 +186,14 @@ function UserStats() {
                             <Typography variant="h6">Partidas por mes</Typography>
                             {playsPerMonth.length > 0 ? (
                                 <ResponsiveContainer width="100%" height={250}>
-                                    <LineChart data={playsPerMonth} margin={{top: 20}}>
-                                        <XAxis dataKey="month"/>
+                                    <LineChart data={playsPerMonth}
+                                               margin={{top: 20, bottom: 20, right: 10}}>
+                                        <XAxis dataKey="month" tick={{dy: 20}}/>
                                         <YAxis/>
                                         <Tooltip/>
                                         <CartesianGrid stroke="#ccc" strokeDasharray="5 5"/>
-                                        <Line type="monotone" dataKey="count" stroke={COLORS[4]}/>
+                                        <Line type="monotone" dataKey="count" stroke={COLORS[4]}
+                                              strokeWidth={3} dot={{r: 4}}/>
                                     </LineChart>
                                 </ResponsiveContainer>
                             ) : (

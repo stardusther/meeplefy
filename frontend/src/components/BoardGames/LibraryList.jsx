@@ -170,7 +170,7 @@ const LibraryList = () => {
                     <TextField
                         fullWidth
                         variant="outlined"
-                        label="Nombre de la Librería"
+                        label="Nombre de la biblioteca"
                         value={newLibraryName}
                         onChange={(e) => setNewLibraryName(e.target.value)}
                         margin="dense"
