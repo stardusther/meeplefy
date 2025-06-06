@@ -186,8 +186,9 @@ const UserProfile = () => {
         <TextField label="Nombre" name="first_name" value={formData.first_name} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
         <TextField label="Apellido" name="last_name" value={formData.last_name} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
         <TextField label="Email" name="email" value={formData.email} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
+        <TextField label="Usuario Meeplefy" name="username" value={formData.username}
+                   onChange={handleInputChange} fullWidth margin="normal" disabled={!editing}/>
         <TextField label="Usuario BoardGameGeek" name="bgg_username" value={formData.bgg_username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
-        <TextField label="Nombre de Usuario" name="username" value={formData.username} onChange={handleInputChange} fullWidth margin="normal" disabled={!editing} />
         <TextField label="Biografía" name="bio" value={formData.bio} onChange={handleInputChange} fullWidth multiline rows={4} margin="normal" disabled={!editing} />
           <ConnectGoogleCalendar/>
 

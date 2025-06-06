@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import {
     Box,
     Button,
@@ -42,6 +42,13 @@ const GameDialogStepper = ({
 
     const handleNext = () => setActiveStep((prev) => prev + 1);
     const handleBack = () => setActiveStep((prev) => prev - 1);
+
+    useEffect(() => {
+        if (!open) {
+            setActiveStep(0);
+            // setNewGame(initialGameState); // <-- si quieres limpiar también el formulario
+        }
+    }, [open]);
 
     const renderStepContent = (step) => {
         switch (step) {
