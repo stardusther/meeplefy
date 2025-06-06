@@ -392,6 +392,7 @@ class BoardGameCategoryView(
     serializer_class = boardgame_serializers.CategorySerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
+    pagination_class = None  # Disable pagination for categories
     # Define the fields to search and order for
     search_fields = ("key", "name")
     ordering_fields = ("name", )
@@ -418,6 +419,7 @@ class BoardGameTagView(
     serializer_class = boardgame_serializers.TagSerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAdminUser,)
+    pagination_class = None  # Disable pagination for tags
     # Define the fields to search and order for
     search_fields = ("key", "name")
     ordering_fields = ("name", )

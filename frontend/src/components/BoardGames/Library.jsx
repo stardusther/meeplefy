@@ -54,8 +54,9 @@ const GameLibrary = () => {
         api.get("/boardgame_category/"),
         api.get("/boardgame_tag/")
       ]);
-      setCategories(categoriesResponse.data.results);
-      setTags(tagsResponse.data.results);
+      console.log("Category response:", categoriesResponse.data);
+      setCategories(categoriesResponse.data);
+      setTags(tagsResponse.data);
     } catch (err) {
       enqueueSnackbar("Failed to load filters.", { variant: "error" });
       console.error(err);
