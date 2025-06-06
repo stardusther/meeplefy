@@ -104,6 +104,7 @@ const GameCard = ({game, height = 300, onViewMore}) => {
 
             {/* Imagen */}
             <CardMedia
+                key={game.image}
                 component="img"
                 image={game.image}
                 alt={game.name}

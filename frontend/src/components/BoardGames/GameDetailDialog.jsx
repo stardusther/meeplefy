@@ -3,11 +3,14 @@ import {
     Avatar,
     Box,
     Button,
+    CircularProgress,
+    Collapse,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
     Divider,
+    Fade,
     List,
     ListItem,
     ListItemAvatar,
@@ -22,14 +25,32 @@ import api from '../../axiosConfig';
 
 const GameDetailsDialog = ({game, open, onClose}) => {
     const [prices, setPrices] = useState([]);
+    const [showPrices, setShowPrices] = useState(false);
+    const [loadingPrices, setLoadingPrices] = useState(false);
+
+    const handleShowPrices = () => {
+        setLoadingPrices(true);
+        api.get(`/boardgame/${game.id}/get_boardgame_prices/`)
+            .then(res => {
+                setPrices(res.data);
+                setShowPrices(true);
+            })
+            .catch(err => {
+                console.error('Error al cargar precios:', err);
+            })
+            .finally(() => {
+                setLoadingPrices(false);
+            });
+    };
 
     useEffect(() => {
-        if (game?.id && open) {
-            api.get(`/boardgame/${game.id}/get_boardgame_prices/`)
-                .then(res => setPrices(res.data))
-                .catch(err => console.error('Error al cargar precios:', err));
+        if (open) {
+            // Reset state on dialog open
+            setShowPrices(false);
+            setPrices([]);
+            setLoadingPrices(false);
         }
-    }, [game, open]);
+    }, [open]);
 
     if (!game) return null;
 
@@ -56,7 +77,7 @@ const GameDetailsDialog = ({game, open, onClose}) => {
                     />
                 </Box>
 
-                {/* Info general en una fila */}
+                {/* Info general */}
                 <Box
                     sx={{
                         display: 'flex',
@@ -87,87 +108,108 @@ const GameDetailsDialog = ({game, open, onClose}) => {
                             {game.min_playing_time} - {game.max_playing_time} min
                         </Typography>
                     </Box>
-
-                    {/*<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>*/}
-                    {/*  <LocalMallIcon />*/}
-                    {/*  <Typography variant="body2">*/}
-                    {/*    {game.type}*/}
-                    {/*  </Typography>*/}
-                    {/*</Box>*/}
                 </Box>
 
-                {/* Descripción en bloque aparte */}
+                {/* Descripción */}
                 {game.description && (
                     <Typography variant="body2" sx={{mb: 2}}>
                         <strong>Descripción:</strong> {game.description}
                     </Typography>
                 )}
 
-
                 <Divider sx={{my: 2}}/>
 
                 {/* Precios */}
                 <Typography variant="h6" gutterBottom>Precios disponibles</Typography>
 
-                {prices.length > 0 ? (
-                    <List dense>
-                        {prices.map((price, idx) => {
-                            const domain = new URL(price.link).hostname;
-                            const faviconUrl = `https://www.google.com/s2/favicons?sz=64&domain=${domain}`;
-
-                            return (
-                                <ListItem
-                                    key={idx}
-                                    component="a"
-                                    href={price.link}
-                                    target="_blank"
-                                    sx={{
-                                        textDecoration: 'none',
-                                        borderRadius: 1,
-                                        p: 1,
-                                        mb: 0.5,
-                                        bgcolor: '#fafafa',
-                                        '&:hover': {
-                                            bgcolor: '#f0f0f0',
-                                        },
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                    }}
-                                >
-                                    <ListItemAvatar>
-                                        <Avatar src={faviconUrl} alt={price.store_name}/>
-                                    </ListItemAvatar>
-
-                                    <ListItemText
-                                        primary={
-                                            <Box sx={{
-                                                display: 'flex',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'center'
-                                            }}>
-                                                <Typography
-                                                    variant="subtitle2"
-                                                    sx={{color: 'text.primary'}}>{price.store_name}</Typography>
-                                                <Typography variant="subtitle1"
-                                                            sx={{color: 'text.primary'}}
-                                                            fontWeight="bold">{price.total_price} €</Typography>
-                                            </Box>
-                                        }
-                                        secondary={
-                                            <Typography variant="body2"
-                                                        sx={{color: 'text.secondary'}}>
-                                                🚚
-                                                Envío: {price.shipping} € &nbsp;|&nbsp; {price.stock ? '✅ En stock' : '❌ Sin stock'}
-                                            </Typography>
-                                        }
-                                    />
-                                </ListItem>
-                            );
-                        })}
-                    </List>
-                ) : (
-                    <Typography variant="body2">No hay precios disponibles.</Typography>
+                {!showPrices && !loadingPrices && (
+                    <Box sx={{display: 'flex', justifyContent: 'center', my: 2}}>
+                        <Button variant="contained" onClick={handleShowPrices}>
+                            Ver precios
+                        </Button>
+                    </Box>
                 )}
+
+                {loadingPrices && (
+                    <Box sx={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        gap: 1,
+                        my: 2
+                    }}>
+                        <CircularProgress size={24}/>
+                        <Typography variant="body2">Cargando precios...</Typography>
+                    </Box>
+                )}
+
+                <Collapse in={showPrices}>
+                    {prices.length > 0 ? (
+                        <List dense>
+                            {prices.map((price, idx) => {
+                                const domain = new URL(price.link).hostname;
+                                const faviconUrl = `https://www.google.com/s2/favicons?sz=64&domain=${domain}`;
+
+                                return (
+                                    <Fade in={showPrices} timeout={500} key={idx}
+                                          style={{transitionDelay: `${idx * 100}ms`}}>
+                                        <ListItem
+                                            component="a"
+                                            href={price.link}
+                                            target="_blank"
+                                            sx={{
+                                                textDecoration: 'none',
+                                                borderRadius: 1,
+                                                p: 1,
+                                                mb: 0.5,
+                                                bgcolor: '#fafafa',
+                                                '&:hover': {
+                                                    bgcolor: '#f0f0f0',
+                                                },
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                            }}
+                                        >
+                                            <ListItemAvatar>
+                                                <Avatar src={faviconUrl} alt={price.store_name}/>
+                                            </ListItemAvatar>
+
+                                            <ListItemText
+                                                primary={
+                                                    <Box sx={{
+                                                        display: 'flex',
+                                                        justifyContent: 'space-between',
+                                                        alignItems: 'center'
+                                                    }}>
+                                                        <Typography variant="subtitle2"
+                                                                    sx={{color: 'text.primary'}}>
+                                                            {price.store_name}
+                                                        </Typography>
+                                                        <Typography variant="subtitle1"
+                                                                    sx={{color: 'text.primary'}}
+                                                                    fontWeight="bold">
+                                                            {price.total_price} €
+                                                        </Typography>
+                                                    </Box>
+                                                }
+                                                secondary={
+                                                    <Typography variant="body2"
+                                                                sx={{color: 'text.secondary'}}>
+                                                        🚚
+                                                        Envío: {price.shipping} € &nbsp;|&nbsp; {price.stock ? '✅ En stock' : '❌ Sin stock'}
+                                                    </Typography>
+                                                }
+                                            />
+                                        </ListItem>
+                                    </Fade>
+                                );
+                            })}
+
+                        </List>
+                    ) : (
+                        <Typography variant="body2">No hay precios disponibles.</Typography>
+                    )}
+                </Collapse>
 
             </DialogContent>
 

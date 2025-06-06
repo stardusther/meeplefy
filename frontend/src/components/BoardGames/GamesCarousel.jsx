@@ -78,7 +78,8 @@ const GameCarousel = ({title, games, visibleCards = 3}) => {
                                     p: 1,
                                 }}
                             >
-                                <GameCard game={game} height={300} onViewMore={handleViewMore}/>
+                                <GameCard game={game} height={300} onViewMore={handleViewMore}
+                                          key={selectedGame?.id === game.id && selectedGame === null ? `${game.id}-refresh` : game.id}/>
                             </Box>
                         ))}
                     </Box>
