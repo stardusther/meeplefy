@@ -88,11 +88,14 @@ class BoardGameView(
         # Paginate result
         page = self.paginate_queryset(games)
         if page is not None:
-            serialized_data = boardgame_serializers.HotItemsSerializer(page, many=True).data
+            serialized_data = boardgame_serializers.HotItemsSerializer(
+                page, many=True, context={'request': request}
+            ).data
             return self.get_paginated_response(serialized_data)
 
-        serialized_data = boardgame_serializers.HotItemsSerializer(games,
-                                                                   many=True).data
+        serialized_data = boardgame_serializers.HotItemsSerializer(
+            games, many=True, context={'request': request}
+        ).data
         return Response(serialized_data, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(method='get',
@@ -108,11 +111,14 @@ class BoardGameView(
             # Paginate result
             page = self.paginate_queryset(games)
             if page is not None:
-                serialized_data = boardgame_serializers.HotItemsSerializer(page, many=True).data
+                serialized_data = boardgame_serializers.HotItemsSerializer(
+                    page, many=True, context={'request': request}
+                ).data
                 return self.get_paginated_response(serialized_data)
 
-            serialized_data = boardgame_serializers.HotItemsSerializer(games,
-                                                                       many=True).data
+            serialized_data = boardgame_serializers.HotItemsSerializer(
+                games, many=True, context={'request': request}
+            ).data
             return Response(serialized_data, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -136,11 +142,15 @@ class BoardGameView(
         # Paginated response
         page = self.paginate_queryset(games)
         if page is not None:
-            serializer = boardgame_serializers.HotItemsSerializer(page, many=True)
+            serializer = boardgame_serializers.HotItemsSerializer(
+                page, many=True, context={'request': request}
+            )
             return self.get_paginated_response(serializer.data)
 
         # If there is no pagination, return all results
-        serializer = boardgame_serializers.HotItemsSerializer(games, many=True)
+        serializer = boardgame_serializers.HotItemsSerializer(
+            games, many=True, context={'request': request}
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
@@ -224,9 +234,9 @@ class BoardGameView(
         print('Recommended games:', recommended)
 
         return Response(
-            boardgame_serializers.HotItemsSerializer(recommended, many=True).data,
-                status=status.HTTP_200_OK
-            )
+            boardgame_serializers.HotItemsSerializer(
+                recommended, many=True, context={'request': request}
+            ).data, status=status.HTTP_200_OK)
 
     @action(detail=False, methods=['get'])
     def get_status_choices(self, request, *args, **kwargs):
@@ -292,7 +302,7 @@ class BoardGameView(
         )
 
         return Response(boardgame_serializers.HotItemsSerializer(
-            recommended_games, many=True
+            recommended_games, many=True, context={'request': request}
         ).data, status=200)
 
     @action(detail=True, methods=["get"])

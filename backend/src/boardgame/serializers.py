@@ -49,7 +49,9 @@ class BoardGameSerializer(serializers.ModelSerializer):
         if request and hasattr(request, 'user'):
             user = request.user
             if user.is_authenticated:
-                return boardgame_models.UserBoardgame.objects.filter(user=user, boardgame=obj, liked=True).exists()
+                return boardgame_models.UserBoardgame.objects.filter(
+                    user=user, boardgame=obj, liked=True
+                ).exists()
         return False
 
     def get_status(self, obj):
@@ -60,7 +62,9 @@ class BoardGameSerializer(serializers.ModelSerializer):
         if request and hasattr(request, 'user'):
             user = request.user
             if user.is_authenticated:
-                boardgame = boardgame_models.UserBoardgame.objects.filter(user=user, boardgame=obj).first()
+                boardgame = boardgame_models.UserBoardgame.objects.filter(
+                    user=user, boardgame=obj
+                ).first()
                 return boardgame.status if boardgame else None
         return None
 
@@ -88,23 +92,17 @@ class HotItemsSerializer(serializers.ModelSerializer):
                             'max_num_players', 'min_playing_time', 'max_playing_time', 'liked',
                             'status')
 
-    def get_type(self, type):
-        return type.get_type_display()
+    def get_type(self, obj):
+        return obj.get_type_display()
 
     def get_liked(self, obj):
         """
         Check if the user has liked the boardgame
         """
-        print('OBJECT', obj)
         request = self.context.get('request')
-        print('Request', request)
-        print('Context', self)
         if request and hasattr(request, 'user'):
             user = request.user
             if user.is_authenticated:
-                print('is the game liked?', obj,
-                      boardgame_models.UserBoardgame.objects.filter(user=user, boardgame=obj,
-                                                                    liked=True).exists())
                 return boardgame_models.UserBoardgame.objects.filter(user=user, boardgame=obj,
                                                                      liked=True).exists()
         return False
