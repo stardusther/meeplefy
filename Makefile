@@ -85,6 +85,12 @@ down-prod: ## Stop and remove all production service's containers
 
 down: down-dev down-prod ## Stop and remove all containers (dev and prod)
 
+api-populate-dev: ## Populate the development database with initial data
+	$(COMPOSE_DEV) run --rm backend python manage.py populate_db
+
+api-populate-prod: ## Populate the production database with initial data
+	$(COMPOSE_PROD) run --rm backend python manage.py populate_db
+
 tar: ## Comprime el proyecto en un archivo .tar.gz para producción
 	tar --exclude='./.git' --exclude='./node_modules' --exclude='./frontend/node_modules' \
 	    --exclude='*.tar.gz' \

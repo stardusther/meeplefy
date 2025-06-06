@@ -1,24 +1,34 @@
-from celery import shared_task
-from .services import BGGService
+from main.celery import app
 
-@shared_task
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+@app.task(bind=True)
 def populate_boardgame_database_task():
     """
     Celery task to populate the database with boardgames.
     """
+    from .services import BGGService
+
     service = BGGService()
     service.populate_boardgame_database(async_task=True)
 
 
-@shared_task
-def update_boardgame_database_task():
+@app.task(bind=True)
+def update_boardgame_database_task(self, *args, **kwargs):
     """
     Celery task to update the database's boardgames.
     """
-    service = BGGService()
-    service.update_boardgame_database(async_task=True)
+    from .services import BGGService
+
+    logger.info('Updating boardgame database...')
+    # service = BGGService()
+    # service.update_boardgame_database(async_task=True)
+    logger.info('Boardgame database updated.')
 
 
-@shared_task
-def test_celery():
+@app.task(bind=True)
+def test_celery(self, *args, **kwargs):
     return "Celery is working!"

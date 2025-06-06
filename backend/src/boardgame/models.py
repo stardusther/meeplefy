@@ -35,6 +35,11 @@ class Boardgame(TimeStampedModel):
         verbose_name='Board Game name',
         max_length=512
     )
+    description = models.TextField(
+        verbose_name='Board Game description',
+        null=True,
+        blank=True
+    )
     type = models.CharField(
         choices=boardgame_choices.BOARDGAME_TYPES,
         verbose_name='Board Game type',
