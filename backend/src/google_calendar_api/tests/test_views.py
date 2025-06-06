@@ -33,7 +33,7 @@ class GoogleCalendarAPITestCase(APITestCase):
         )
 
     def test_create_calendar(self):
-        res = self.client.get("/api/google/create_calendar/")
+        res = self.client.get("/api/google/oauth/create_calendar/")
         self.assertIn(res.status_code, [200, 201])
         self.assertIn("calendar_id", res.data)
 
@@ -44,7 +44,7 @@ class GoogleCalendarAPITestCase(APITestCase):
             "start": "2025-06-01T10:00:00",
             "end": "2025-06-01T11:00:00"
         }
-        res = self.client.post("/api/google/create_event/", payload)
+        res = self.client.post("/api/google/oauth/create_event/", payload)
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         self.assertIn("event_id", res.data)
         self.event_id = res.data["event_id"]
@@ -59,21 +59,21 @@ class GoogleCalendarAPITestCase(APITestCase):
             "start": "2025-06-01T11:00:00",
             "end": "2025-06-01T12:00:00"
         }
-        res = self.client.patch("/api/google/update_event/", payload)
+        res = self.client.patch("/api/google/oauth/update_event/", payload)
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data["event_id"], self.event_id)
 
     def test_list_events(self):
-        res = self.client.get("/api/google/list_events/")
+        res = self.client.get("/api/google/oauth/list_events/")
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertIn("events", res.data)
 
     def test_delete_event(self):
         self.test_create_event()  # create and store the event id
 
-        res = self.client.delete("/api/google/delete_event/", {"event_id": self.event_id})
+        res = self.client.delete("/api/google/oauth/delete_event/", {"event_id": self.event_id})
         self.assertEqual(res.status_code, status.HTTP_200_OK)
 
     def test_delete_calendar(self):
-        res = self.client.delete("/api/google/delete_calendar/")
+        res = self.client.delete("/api/google/oauth/delete_calendar/")
         self.assertEqual(res.status_code, status.HTTP_200_OK)

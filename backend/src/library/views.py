@@ -29,7 +29,7 @@ class LibraryView(
     queryset = library_models.Library.objects.all()
     serializer_class = library_serializers.LibrarySerializer
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsAuthenticated,)
     # Define the fields to search and order for
     search_fields = ("title",)
     ordering_fields = ("title", )

@@ -30,6 +30,7 @@ def update_play_data(play, data, user):
 
 def create_player_scores(play, players_data, user):
     player_scores = {}
+
     for player_data in players_data:
         player_id = player_data.get('player')
         player = plays_models.Player.objects.get(id=player_id)
@@ -70,7 +71,6 @@ def duplicate_game_for_users(original_play, user, data):
 
         try:
             player = plays_models.Player.objects.get(id=player_data['player'])
-            print('Duplicating play for player:', player)
             account_user = getattr(player, 'account_user', None)
 
             if account_user and account_user != user:

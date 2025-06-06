@@ -62,7 +62,7 @@ api-test: ## Run api tests
 api-pip-compile-dev: ## Generate dev-requirements.txt (only for local development)
 	$(COMPOSE_DEV) run --rm backend pip-compile -v --extra dev -o requirements/dev-requirements.txt pyproject.toml
 api-pip-compile-prod: ## Generate prod-requirements.txt (for production environments)
-	$(COMPOSE_DEV) run --rm backend pip-compile -v --extra prod -o requirements/prod-requirements.txt pyproject.toml
+	$(COMPOSE_PROD) run --rm backend pip-compile -v --extra prod -o requirements/prod-requirements.txt pyproject.toml
 api-pip-compile: api-pip-compile-prod api-pip-compile-dev ## Alias for 'api-pip-compile-prod' and 'api-pip-compile-dev'
 
 down-dev: ## Stop and remove all developer service's containers

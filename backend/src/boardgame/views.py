@@ -10,6 +10,7 @@ from boardgamegeek import BGGClient
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg.utils import swagger_auto_schema
+from django.db.models import Count, Q
 # DRF imports
 from rest_framework import mixins, status
 from rest_framework.decorators import action
@@ -23,6 +24,8 @@ from . import choices as boardgame_choices
 from . import models as boardgame_models
 from . import serializers as boardgame_serializers
 from .filters import UserBoardgameFilter
+from plays.models import Play, Player
+
 
 bgg = BGGClient()
 
@@ -47,10 +50,8 @@ class BoardGameView(
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
         # Allow only authenticated users to:
-        if self.action in ['list', 'retrieve', 'sync_games_from_bgg', 'get_most_played_games',
-                           'get_user_recommended_games', 'get_newly_added_games',
-                           'get_random_games', ]:
-            return [IsAuthenticated()]
+        if self.action in ['create', 'destroy', 'update', 'partial_update']:
+            return [IsAdminUser()]
         # Else default to IsAdminUser
         return super().get_permissions()
 
@@ -159,16 +160,26 @@ class BoardGameView(
         # Datos de ejemplo
         likes = request.user.games.filter(liked=True).values_list('boardgame__name', flat=True)
         has = request.user.games.filter(status='owned').values_list('boardgame__name', flat=True)
+        most_played_qs = (
+            request.user.plays
+            .values_list('boardgame__name', flat=True)
+            .annotate(play_count=Count('id'))
+            .order_by('-play_count')[:10]
+        )
+        most_played = list(most_played_qs)
 
         # Prompt
         prompt = f"""
         You are a board game recommendation expert with access to the BoardGameGeek (BGG) database.
         
-        Here are two lists:
+        Here are three lists:
         
         1. Games the user likes: {likes}
         2. Games the user already owns (do NOT include any of these in your recommendation): {has}
+        2. Games the user plays the most (do NOT include any of these in your recommendation): {most_played_qs}
         
+        Use all three to inform your recommendation.
+
         Return ONLY a list of 5 to 10 BGG game IDs, in valid JSON format, like this:
         [167791, 148228, 224517]
         
@@ -221,6 +232,68 @@ class BoardGameView(
     def get_status_choices(self, request, *args, **kwargs):
         choices = [{"key": key, "value": value} for key, value in boardgame_choices.BOARDGAME_STATUS_CHOICES]
         return Response(choices)
+
+    @action(detail=False, methods=['get'])
+    def get_advanced_recommendations(self, request, *args, **kwargs):
+        user = request.user
+
+        # User's most played games
+        user_plays = Play.objects.filter(user=user)
+        most_played = (
+            user_plays.values("boardgame")
+            .annotate(play_count=Count("id"))
+            .order_by("-play_count")
+        )
+
+        most_played_ids = [entry["boardgame"] for entry in most_played]
+
+        # Get categories from those games
+        common_categories = (
+            boardgame_models.BoardgameCategory.objects.filter(boardgame__id__in=most_played_ids)
+            .annotate(count=Count("boardgame"))
+            .order_by("-count")
+        )
+
+        top_category_ids = [cat.id for cat in common_categories[:3]]  # get top 3 categories
+
+        # Get user's friends (players from shared plays)
+        user_player = Player.objects.filter(account_user=user).first()
+        if not user_player:
+            return Response({"detail": "User player profile not found."}, status=404)
+
+        shared_plays = Play.objects.filter(players=user_player)
+        friend_players = (
+            Player.objects
+            .filter(plays__in=shared_plays)
+            .exclude(account_user=user)
+            .distinct()
+        )
+
+        friend_user_ids = [p.account_user.id for p in friend_players if p.account_user]
+
+        # get games liked/played by friends
+        liked_game_ids_by_friends = set(
+            boardgame_models.UserBoardgame.objects
+            .filter(user__id__in=friend_user_ids, liked=True)
+            .values_list("boardgame_id", flat=True)
+        )
+
+        # Recommend games not played by user, that match either category or friends’ games
+        recommended_games = (
+            boardgame_models.Boardgame.objects
+            .filter(
+                Q(id__in=liked_game_ids_by_friends) |
+                Q(categories__id__in=top_category_ids)
+            )
+            .exclude(id__in=most_played_ids)
+            .distinct()
+            .annotate(relevance=Count("categories"))
+            .order_by("-relevance")[:10]
+        )
+
+        return Response(boardgame_serializers.HotItemsSerializer(
+            recommended_games, many=True
+        ).data, status=200)
 
     @action(detail=True, methods=["get"])
     def get_boardgame_prices(self, request, *args, **kwargs):

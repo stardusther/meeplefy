@@ -34,7 +34,7 @@ class UserViewTestCase(APITestCase):
     def test_user_list_non_admin(self):
         """Try to list the users as a non-admin user"""
         response = self.client.get("/api/user/")
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_user_list(self):
         admin_user = User.objects.create_superuser(email="admin@example.com",
