@@ -360,17 +360,22 @@ class BoardGameView(
                             store_name = None
                             final_url = store_url  # fallback
 
-                        boardgame_models.BoardgamePrice.objects.create(
-                            boardgame=boardgame,
-                            total_price=price['price'],
-                            base_price=price['product'],
-                            shipping=price.get('shipping') or None,
-                            discount=price.get('discount') or None,
-                            link=final_url,
-                            store_name=store_name,
-                            stock=True if price['stock'] == 'Y' else False if price[
-                                                                                  'stock'] == 'N' else None
-                        )
+                        print('Final URL:', final_url)
+                        try:
+                            boardgame_models.BoardgamePrice.objects.create(
+                                boardgame=boardgame,
+                                total_price=price['price'],
+                                base_price=price['product'],
+                                shipping=price.get('shipping') or None,
+                                discount=price.get('discount') or None,
+                                link=final_url,
+                                store_name=store_name,
+                                stock=True if price['stock'] == 'Y' else False if price[
+                                                                                      'stock'] == 'N' else None
+                            )
+                        except Exception as e:
+                            print(f"Error creating price for {boardgame.name}: {e}")
+                            continue
 
                 prices = boardgame.prices.all()
                 return Response(

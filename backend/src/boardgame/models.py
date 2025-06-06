@@ -137,7 +137,7 @@ class BoardgamePrice(TimeStampedModel):
                                    null=True)
     discount = models.DecimalField(verbose_name='Price Discount', max_digits=4, decimal_places=2,
                                    null=True)
-    link = models.URLField(verbose_name='Store link')
+    link = models.URLField(verbose_name='Store link', max_length=1024, null=True)
     store_name = models.CharField(verbose_name='Store name', max_length=512, null=True)
     stock = models.BooleanField(verbose_name='In stock?',
                                 null=True)  # If stock is null then it's a 'maybe'
