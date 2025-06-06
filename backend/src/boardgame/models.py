@@ -130,12 +130,13 @@ class BoardgamePrice(TimeStampedModel):
         verbose_name='Boardgame',
         on_delete=models.CASCADE
     )
-    total_price = models.DecimalField(verbose_name='Boardgame price with shipping', max_digits=4,
+    total_price = models.DecimalField(verbose_name='Boardgame price with shipping', max_digits=10,
                                       decimal_places=2)
-    base_price = models.DecimalField(verbose_name='Boardgame price', max_digits=4, decimal_places=2)
-    shipping = models.DecimalField(verbose_name='Shipping price', max_digits=4, decimal_places=2,
+    base_price = models.DecimalField(verbose_name='Boardgame price', max_digits=10,
+                                     decimal_places=2)
+    shipping = models.DecimalField(verbose_name='Shipping price', max_digits=10, decimal_places=2,
                                    null=True)
-    discount = models.DecimalField(verbose_name='Price Discount', max_digits=4, decimal_places=2,
+    discount = models.DecimalField(verbose_name='Price Discount', max_digits=10, decimal_places=2,
                                    null=True)
     link = models.URLField(verbose_name='Store link', max_length=1024, null=True)
     store_name = models.CharField(verbose_name='Store name', max_length=512, null=True)

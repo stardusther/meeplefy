@@ -44,13 +44,21 @@ const GameDetailsDialog = ({game, open, onClose}) => {
     };
 
     useEffect(() => {
-        if (open) {
-            // Reset state on dialog open
+        if (game?.id && open) {
             setShowPrices(false);
+            setLoadingPrices(true);
             setPrices([]);
-            setLoadingPrices(false);
+
+            api.get(`/boardgame/${game.id}/get_boardgame_prices/`)
+                .then(res => {
+                    setPrices(res.data);
+                    setShowPrices(true);
+                })
+                .catch(err => console.error('Error al cargar precios:', err))
+                .finally(() => setLoadingPrices(false));
         }
-    }, [open]);
+    }, [game, open]);
+
 
     if (!game) return null;
 
@@ -122,24 +130,9 @@ const GameDetailsDialog = ({game, open, onClose}) => {
                 {/* Precios */}
                 <Typography variant="h6" gutterBottom>Precios disponibles</Typography>
 
-                {!showPrices && !loadingPrices && (
-                    <Box sx={{display: 'flex', justifyContent: 'center', my: 2}}>
-                        <Button variant="contained" onClick={handleShowPrices}>
-                            Ver precios
-                        </Button>
-                    </Box>
-                )}
-
                 {loadingPrices && (
-                    <Box sx={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        gap: 1,
-                        my: 2
-                    }}>
-                        <CircularProgress size={24}/>
-                        <Typography variant="body2">Cargando precios...</Typography>
+                    <Box sx={{display: 'flex', justifyContent: 'center', my: 3}}>
+                        <CircularProgress/>
                     </Box>
                 )}
 
@@ -204,12 +197,14 @@ const GameDetailsDialog = ({game, open, onClose}) => {
                                     </Fade>
                                 );
                             })}
-
                         </List>
                     ) : (
-                        <Typography variant="body2">No hay precios disponibles.</Typography>
+                        !loadingPrices && (
+                            <Typography variant="body2">No hay precios disponibles.</Typography>
+                        )
                     )}
                 </Collapse>
+
 
             </DialogContent>
 
