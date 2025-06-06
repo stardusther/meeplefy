@@ -55,6 +55,9 @@ api-mergemigrations: ## Run Django's merge migrations command
 api-migrate: ## Run backend Django's manage.py 'migrate' command
 	$(COMPOSE_DEV) run --rm backend python manage.py migrate
 	sudo chown -R ${UID}:${GID} ./backend/src/
+api-migrate-prod: ## Run backend Django's manage.py 'migrate' command
+	$(COMPOSE_PROD) run --rm backend python manage.py migrate
+	sudo chown -R ${UID}:${GID} ./backend/src/
 api-createsuperuser: ## Run backend Django's manage.py 'createsuperuser' command
 	$(COMPOSE_DEV) run --rm backend python manage.py createsuperuser
 api-test: ## Run api tests
@@ -69,8 +72,18 @@ down-dev: ## Stop and remove all developer service's containers
 	$(COMPOSE_DEV) down --remove-orphans
 wipe-dev-api-database: down-dev ## Wipe local api database volumes
 	docker volume rm $(PROJECTNAME_DEV)_mariadb_data
+wipe-prod-api-database: down-dev ## Wipe local api database volumes
+	docker volume rm $(PROJECTNAME_PROD)_mariadb_data
 install-package:  ## Installs a new package inside the frontend container
 	$(COMPOSE_DEV) exec -it frontend yarn add $(pkg)
+
+down-dev: ## Stop and remove all developer service's containers
+	$(COMPOSE_DEV) down --remove-orphans
+
+down-prod: ## Stop and remove all production service's containers
+	$(COMPOSE_PROD) down --remove-orphans
+
+down: down-dev down-prod ## Stop and remove all containers (dev and prod)
 
 tar: ## Comprime el proyecto en un archivo .tar.gz para producción
 	tar --exclude='./.git' --exclude='./node_modules' --exclude='./frontend/node_modules' \
