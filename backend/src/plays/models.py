@@ -130,8 +130,6 @@ class Play(TimeStampedModel):
         self.winner = winner_score.player if winner_score else None
 
     def save(self, **kwargs):
-        if self.pk:
-            self.update_winner()
         super().save(**kwargs)
 
     @property

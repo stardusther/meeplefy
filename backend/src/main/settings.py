@@ -25,6 +25,7 @@ SECRET_KEY = 'django-insecure-REMOVED'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config("DJANGO_DEBUG", cast=bool, default=True)
+# DEBUG = True  # Set to False in production
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -57,10 +58,10 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     'main',  # To use management commands
     'google_calendar_api',
-    'user.apps.UserConfig',  # tells Django to initialize the app using your custom AppConfig
+    'user.apps.UserConfig',  # tells Django to initialize the app using a custom AppConfig
     'boardgame',
     'library',
-    'plays',
+    'plays.apps.GameConfig',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
