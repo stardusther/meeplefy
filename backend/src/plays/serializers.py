@@ -60,7 +60,7 @@ class PlaySerializer(serializers.ModelSerializer):
 
 
     def get_podium(self, instance):
-        scores = instance.player_scores.order_by('-total_score')
+        scores = instance.player_scores.order_by('-total_score')[:3]
         podium = []
         for score in scores:
             podium.append({
