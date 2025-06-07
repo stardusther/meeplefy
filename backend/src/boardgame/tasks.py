@@ -30,5 +30,22 @@ def update_boardgame_database_task(self, *args, **kwargs):
 
 
 @app.task(bind=True)
+def update_boardgame_prices(self, *args, **kwargs):
+    """
+    Celery task to update the database's boardgames.
+    """
+    from .utils import get_prices
+    from .models import Boardgame
+
+    logger.info('Updating boardgame prices...')
+    for boardgame in Boardgame.objects.all():
+        try:
+            get_prices(boardgame)
+        except Exception as e:
+            logger.error(f'Error updating prices for boardgame {boardgame.id}: {e}')
+            continue
+    logger.info('Boardgame prices updated.')
+
+@app.task(bind=True)
 def test_celery(self, *args, **kwargs):
     return "Celery is working!"
