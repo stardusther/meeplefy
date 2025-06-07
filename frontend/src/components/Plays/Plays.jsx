@@ -119,7 +119,11 @@ const Plays = () => {
 
     const fetchLatestGames = async () => {
         try {
-            const res = await api.get("/play/", {params: {limit: 10, user: user.id}});
+            const res = await api.get("/play/", {
+                params: {
+                    limit: 10, player: user.player_account.id
+                }
+            });
             setLatestGames(res.data.results);
         } catch (error) {
             console.error("Error fetching latest games:", error);

@@ -95,9 +95,6 @@ class PlayView(
             play_utils.create_rounds_and_scores(play, player_scores, data['players'],
                                                 data['rounds'])
 
-            # Duplicate for other users and link
-            play_utils.duplicate_game_for_users(play, user, data)
-
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_201_CREATED)
 
     @swagger_auto_schema(method='patch',
