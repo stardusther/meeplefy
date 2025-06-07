@@ -10,17 +10,11 @@ from boardgame import serializers as boardgame_serializers
 
 
 class MinimalUserSerializer(serializers.ModelSerializer):
-    player_account = serializers.SerializerMethodField()
 
     class Meta:
         model = user_models.User
         fields = ['id', 'email', 'picture', 'player_account']
 
-    def get_player_account(self, obj):
-        try:
-            return obj.player_account.id
-        except Exception:
-            return None
 
 class UserSerializer(serializers.ModelSerializer):
     """Class to serialize the user model.

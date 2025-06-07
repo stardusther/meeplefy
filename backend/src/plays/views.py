@@ -48,7 +48,7 @@ class PlayView(
 
     @action(methods=['get'], detail=False)
     def get_games_played(self, request, *args, **kwargs):
-        return Response(request.user.plays.count(), status=status.HTTP_200_OK)
+        return Response(request.user.player_account.plays.count(), status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
     def get_games_won(self, request, *args, **kwargs):

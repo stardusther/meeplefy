@@ -121,7 +121,8 @@ const Plays = () => {
         try {
             const res = await api.get("/play/", {
                 params: {
-                    limit: 10, player: user.player_account.id
+                    limit: 10,
+                    players: user.player_account
                 }
             });
             setLatestGames(res.data.results);
