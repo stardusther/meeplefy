@@ -26,6 +26,7 @@ import ClassTwoToneIcon from '@mui/icons-material/ClassTwoTone';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CancelIcon from '@mui/icons-material/Cancel';
+import GameDetailsDialog from "./GameDetailDialog.jsx";
 
 const GameLibrary = () => {
   const { libraryId } = useParams();
@@ -38,6 +39,7 @@ const GameLibrary = () => {
   const [playingTime, setPlayingTime] = useState("");
   const [searchText, setSearchText] = useState("");
   const [filteredGames, setFilteredGames] = useState([]);
+  const [selectedGame, setSelectedGame] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const { enqueueSnackbar } = useSnackbar();
@@ -88,6 +90,11 @@ const GameLibrary = () => {
       setLoading(false);
     }
   };
+
+  const handleViewMore = (game) => {
+    setSelectedGame(game);
+  };
+
 
   useEffect(() => {
     fetchCategoriesAndTags();
@@ -252,10 +259,18 @@ const GameLibrary = () => {
         </IconButton>
       )}
 
-      <GameCard game={game.boardgame_data} status={game.status} notes={game.notes} height={300}/>
+      <GameCard game={game.boardgame_data} status={game.status} onViewMore={handleViewMore}
+                height={300}/>
     </Grid>
   ))}
 </Grid>
+
+      {/* Dialog de Detalles del Juego */}
+      <GameDetailsDialog
+          game={selectedGame}
+          open={!!selectedGame}
+          onClose={() => setSelectedGame(null)}
+      />
 
 
       {/* Diálogo de Confirmación */}

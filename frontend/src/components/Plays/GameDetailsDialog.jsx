@@ -159,7 +159,7 @@ const GameDetailsDialog = ({open, onClose, game, onEdit, onDelete}) => {
 
                 <Button
                     variant="contained"
-                    color="success"
+                    color="primary"
                     onClick={() => {
                         onClose();
                         onEdit();
