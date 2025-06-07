@@ -125,9 +125,9 @@ function UserStats() {
                                             //label={({ percent }) => `${(percent * 100).toFixed(0)}%`} // Mostrar porcentaje
                                             dataKey="value"
                                         >
-                                            <Cell fill="#E15759"/> {/* Rojo para perdidas */}
+                                            <Cell fill="#76B7B2"/> {/* Rojo para perdidas */}
                                             <Cell
-                                                fill="#76B7B2"/> {/* Verde-azulado para ganadas */}
+                                                fill="#E15759"/> {/* Verde-azulado para ganadas */}
                                         </Pie>
                                         <Tooltip/>
                                         <Legend verticalAlign="bottom" height={36}/>
