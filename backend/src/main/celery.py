@@ -34,11 +34,13 @@ def debug_task(self):
 
 @app.on_after_configure.connect
 def setup_periodic_tasks(sender, **kwargs):
+    from datetime import timedelta
+
     from boardgame.tasks import test_celery, update_boardgame_database_task
 
     # Calls test('hello') every 10 seconds.
     sender.add_periodic_task(60.0, debug_task.s(), name='celerybeat debug task')
     # sender.add_periodic_task(schedule=60, sig=test_celery.s(), name='working celery')
     # Update bgg game records
-    sender.add_periodic_task(schedule=60, sig=update_boardgame_database_task.s(),
+    sender.add_periodic_task(schedule=timedelta(days=10), sig=update_boardgame_database_task.s(),
                              name='update boardgame database task')

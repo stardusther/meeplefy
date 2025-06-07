@@ -24,8 +24,8 @@ def update_boardgame_database_task(self, *args, **kwargs):
     from .services import BGGService
 
     logger.info('Updating boardgame database...')
-    # service = BGGService()
-    # service.update_boardgame_database(async_task=True)
+    service = BGGService()
+    service.update_boardgame_database(async_task=True)
     logger.info('Boardgame database updated.')
 
 

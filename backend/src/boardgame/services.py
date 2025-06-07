@@ -49,35 +49,40 @@ class BGGService:
             return game
 
         # Fetch data from BGG API
-        bgg_game = bgg.game(game_id=bgg_id)
-        print('BGG GAME FOUND', bgg_game)
-        if not bgg_game:
-            logger.error(f"Game with bgg_id {bgg_id} not found in BGG API.")
+        try:
+            bgg_game = bgg.game(game_id=bgg_id)
+            print('BGG GAME FOUND', bgg_game)
+            if not bgg_game:
+                logger.error(f"Game with bgg_id {bgg_id} not found in BGG API.")
+                return None
+        except Exception as e:
+            logger.error(f"Error fetching game with bgg_id {bgg_id}: {e}")
             return None
 
         try:
-            print('CREATING GAME')
-            # Create the game in the database
-            game = boardgame_models.Boardgame.objects.create(
-                bgg_id=bgg_game.id,
-                name=bgg_game.name,
-                image=bgg_game.image,
-                type=self.get_type(bgg_game),
-                thumbnail=bgg_game.thumbnail,
-                average_rating=bgg_game.stats.get("average"),
-                min_num_players=bgg_game.minplayers,
-                max_num_players=bgg_game.maxplayers,
-                min_playing_time=bgg_game.minplaytime,
-                max_playing_time=bgg_game.maxplaytime,
-                publication_year=bgg_game.yearpublished
+            print('CREATING GAME with data from BGG API:', bgg_game.__dict__)
+            # Create or update the game from the database
+            game, created = boardgame_models.Boardgame.objects.update_or_create(
+                bgg_id=bgg_game.id,  # Lookup field
+                defaults={
+                    'name': bgg_game.name,
+                    'description': bgg_game.description,
+                    'image': bgg_game.image,
+                    'type': self.get_type(bgg_game),
+                    'thumbnail': bgg_game.thumbnail,
+                    'average_rating': bgg_game.stats.get("average"),
+                    'min_num_players': bgg_game.minplayers,
+                    'max_num_players': bgg_game.maxplayers,
+                    'min_playing_time': bgg_game.minplaytime,
+                    'max_playing_time': bgg_game.maxplaytime,
+                    'publication_year': bgg_game.yearpublished
+                }
             )
-            print('CREATING GAME')
-
+            print('GAME CREATED', game, 'CREATED?', created)
             # Assign categories
             if bgg_game.categories:
                 game.categories.set(self.get_or_create_game_categories(bgg_game.categories))
 
-            logger.info(f'Game ({game.bgg_id}) {game.name} ({game.type}) created')
         except Exception as err:
             logger.error('Something went wrong while creating game: ', err)
             game = None
