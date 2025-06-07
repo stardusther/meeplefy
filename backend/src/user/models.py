@@ -86,4 +86,7 @@ class User(AbstractUser):
         self.email = self.email.lower()
         if not self.username:
             self.username = self.email
+        elif self.player_account and self.player_account.name != self.username:
+            self.player_account.name = self.username
+            self.player_account.save()
         super(User, self).save(*args, **kwargs)
