@@ -72,6 +72,7 @@ class PlayerScore(TimeStampedModel):
 
     class Meta:
         unique_together = ('play', 'player')
+        ordering = ['-total_score']
 
     def update_total_score(self):
         """Actualiza el total_score según los round_scores relacionados."""

@@ -247,6 +247,7 @@ class PlayerScoreView(
     # Define the fields to search and order for
     search_fields = ("player_name",)
     ordering_fields = ("total_score",)
+    ordering = ("-total_score",)
 
     def get_permissions(self):
         """Method to get the permissions for the view set actions (endpoints)"""
