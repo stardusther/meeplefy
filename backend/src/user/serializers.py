@@ -47,9 +47,10 @@ class UserSerializer(serializers.ModelSerializer):
         return bgg_username
 
     def validate_username(self, username):
-        if self.instance and user_models.User.objects.filter(username=username).exclude(
-                pk=self.instance.id).exists():
-            raise ValidationError(_("This username is already in use"))
+        if self.instance:
+            if user_models.User.objects.filter(username=username).exclude(
+                    id=self.instance.id).exists():
+                raise ValidationError(_("This username is already in use"))
         elif user_models.User.objects.filter(username=username).exists():
             raise ValidationError(_("This username is already in use"))
         return username
