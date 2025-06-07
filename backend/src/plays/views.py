@@ -124,14 +124,14 @@ class PlayView(
     def get_user_most_played_games(self, request, *args, **kwargs):
         from django.db.models import Count
 
-        plays = plays_models.Play.objects.filter(user=request.user)
+        plays = plays_models.Play.objects.filter(players=request.user.player_account)
         data = plays.values('boardgame__name').annotate(count=Count('id')).order_by('-count')[:10]
 
         return Response(data, status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
     def get_win_rate(self, request, *args, **kwargs):
-        main_player = plays_models.Player.objects.filter(account_user=request.user).first()
+        main_player = request.user.player_account
         if not main_player:
             return Response({"win_rate": 0}, status=status.HTTP_200_OK)
 
