@@ -105,25 +105,40 @@ const GameDialogStepper = ({
             </DialogTitle>
             <DialogContent>
                 <Stepper activeStep={activeStep} alternativeLabel sx={{mb: 3}}>
-                    {steps.map((label, index) => (
-                        <Step key={index}>
-                            <StepLabel
-                                onClick={() => setActiveStep(index)}
-                                sx={{
-                                    cursor: 'pointer',
-                                    '& .MuiStepLabel-label': {
-                                        cursor: 'pointer',
-                                    },
-                                    '& .MuiStepIcon-root': {
-                                        cursor: 'pointer',
-                                    },
-                                }}
-                            >
-                                {label}
-                            </StepLabel>
-                        </Step>
-                    ))}
+                    {steps.map((label, index) => {
+                        const isAllowed = () => {
+                            if (index === 0) return true;
+                            if (index === 1 || index === 2) return !!newGame.boardgame;
+                            return false;
+                        };
+
+                        return (
+                            <Step key={index}>
+                                <StepLabel
+                                    onClick={() => {
+                                        if (!isAllowed()) {
+                                            alert("Por favor, selecciona un juego antes de continuar.");
+                                            return;
+                                        }
+                                        setActiveStep(index);
+                                    }}
+                                    sx={{
+                                        cursor: isAllowed() ? 'pointer' : 'not-allowed',
+                                        '& .MuiStepLabel-label': {
+                                            cursor: isAllowed() ? 'pointer' : 'not-allowed',
+                                        },
+                                        '& .MuiStepIcon-root': {
+                                            cursor: isAllowed() ? 'pointer' : 'not-allowed',
+                                        },
+                                    }}
+                                >
+                                    {label}
+                                </StepLabel>
+                            </Step>
+                        );
+                    })}
                 </Stepper>
+
 
 
                 {renderStepContent(activeStep)}
