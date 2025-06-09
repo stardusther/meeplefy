@@ -81,9 +81,9 @@ const ExplorePage = () => {
   return (
       <>
         <Box sx={{p: 4, textAlign: 'center'}}>
-        {userGames.length > 0 ? (
+          {userGamesLoading ? null : userGames.length > 0 ? (
             <GameCarousel title="Nuestra selección para ti" games={userGames} visibleCards={4}/>
-        ) : hasRequestedRecommendations ? (
+          ) : hasRequestedRecommendations ? (
             <>
               <Typography variant="h6" gutterBottom>
                 Aún no podemos recomendarte juegos 😔
@@ -93,16 +93,17 @@ const ExplorePage = () => {
                 recomendaciones.
               </Typography>
             </>
-        ) : (
+          ) : (
             <Typography variant="h6" gutterBottom>
               ¿Buscando algo nuevo?
             </Typography>
-        )}
+          )}
 
           <Button variant="contained" onClick={handleFetchUserGames} disabled={userGamesLoading}>
             {userGamesLoading ? 'Cargando...' : '¡Recomiéndame algo!'}
           </Button>
         </Box>
+
         <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4}/>
         <GameCarousel title="Serendipia" games={newGames} visibleCards={4}/>
         <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4}/>
