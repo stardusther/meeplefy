@@ -25,6 +25,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AddIcon from '@mui/icons-material/Add';
 import CollectionsBookmarkTwoToneIcon from '@mui/icons-material/CollectionsBookmarkTwoTone';
+import DeleteIcon from '@mui/icons-material/Delete';
 import {useNavigate} from 'react-router-dom';
 import SearchBar from "../../common/SearchBar.jsx";
 
@@ -38,6 +39,10 @@ const LibraryList = () => {
     const {enqueueSnackbar} = useSnackbar();
     const navigate = useNavigate();
     const [searchText, setSearchText] = useState('');
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [libraryToDelete, setLibraryToDelete] = useState(null);
+
+    const protectedTitles = ['Juegos en mi colección', 'Juegos que me gustan'];
 
     const fetchLibraries = async (search = "") => {
         try {
@@ -97,6 +102,33 @@ const LibraryList = () => {
             enqueueSnackbar('Error al guardar la librería', {variant: 'error'});
         }
     };
+
+    const confirmDeleteLibrary = (library) => {
+        if (protectedTitles.includes(library.title)) {
+            enqueueSnackbar('Esta biblioteca no se puede eliminar.', {variant: 'warning'});
+            return;
+        }
+        setLibraryToDelete(library);
+        setDeleteDialogOpen(true);
+    };
+
+    const handleDeleteLibrary = async () => {
+        if (!libraryToDelete) return;
+
+        try {
+            setLibraries(prev => prev.filter(lib => lib.id !== libraryToDelete.id)); // animación
+            await api.delete(`/library/${libraryToDelete.id}/`);
+            enqueueSnackbar('Biblioteca eliminada con éxito', {variant: 'success'});
+        } catch (err) {
+            console.error('Error deleting library:', err);
+            enqueueSnackbar('Error al eliminar la biblioteca', {variant: 'error'});
+        } finally {
+            setDeleteDialogOpen(false);
+            setLibraryToDelete(null);
+        }
+    };
+
+
 
     if (loading) return <Typography>Loading libraries...</Typography>;
 
@@ -189,10 +221,21 @@ const LibraryList = () => {
                                                 onClick={() => navigate(`/library/${library.id}`)}>
                                         <VisibilityIcon/>
                                     </IconButton>
-                                    <IconButton color="secondary"
-                                                onClick={() => handleOpenDialog(library)}>
-                                        <EditIcon/>
-                                    </IconButton>
+                                    {!protectedTitles.includes(library.title) && (
+                                        <IconButton color="secondary"
+                                                    onClick={() => handleOpenDialog(library)}>
+                                            <EditIcon/>
+                                        </IconButton>
+                                    )}
+
+                                    {!protectedTitles.includes(library.title) && (
+                                        <IconButton color="error"
+                                                    onClick={() => confirmDeleteLibrary(library)}>
+
+                                            <DeleteIcon/>
+                                        </IconButton>
+                                    )}
+
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -210,6 +253,7 @@ const LibraryList = () => {
                         value={newLibraryName}
                         onChange={(e) => setNewLibraryName(e.target.value)}
                         margin="dense"
+                        disabled={protectedTitles.includes(newLibraryName)}
                     />
                 </DialogContent>
                 <DialogActions>
@@ -219,6 +263,27 @@ const LibraryList = () => {
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
+                <DialogTitle>Eliminar Biblioteca</DialogTitle>
+                <DialogContent>
+                    <Typography>
+                        ¿Estás seguro de que deseas eliminar la biblioteca{' '}
+                        <strong>{libraryToDelete?.title}</strong>? Esta acción no se puede deshacer.
+                    </Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setDeleteDialogOpen(false)}>Cancelar</Button>
+                    <Button
+                        onClick={handleDeleteLibrary}
+                        variant="contained"
+                        color="error"
+                    >
+                        Eliminar
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
         </Box>
     );
 };

@@ -31,7 +31,7 @@ class LibraryView(
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAuthenticated,)
     # Define the fields to search and order for
-    search_fields = ("title", "user")
+    search_fields = ("title",)
     ordering_fields = ("title", )
     filterset_class = LibraryFilter
 
@@ -43,6 +43,15 @@ class LibraryView(
             return [IsAuthenticated()]
         # Else default to IsAdminUser
         return super().get_permissions()
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if instance.title in ['Juegos en mi colección', 'Juegos que me gustan']:
+            return Response(
+                {'detail': 'No se puede eliminar esta biblioteca especial.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        return super().destroy(request, *args, **kwargs)
 
     @swagger_auto_schema(method='post', request_body=library_serializers.AddGameToLibrarySerializer)
     @action(detail=True, methods=['post'])
