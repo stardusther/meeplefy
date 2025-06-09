@@ -1,5 +1,6 @@
 #Django imports
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password as django_validate_password
 from django.utils.translation import gettext as _
 # DRF imports
 from rest_framework import serializers
@@ -25,7 +26,18 @@ class UserSerializer(serializers.ModelSerializer):
                                                                     source='boardgames')
 
     def validate_password(self, password):
-        """Method to encrypt the password before storing it in the database"""
+        """
+        Validate the strength of the password using Django's built-in validators,
+        and hash it before saving.
+        """
+        try:
+            # Valida fuerza de la contraseña
+            django_validate_password(password, user=self.instance)
+        except ValidationError as e:
+            # Convierte errores de Django en errores de DRF
+            raise ValidationError(e.messages)
+
+        # Si pasa validación, la hasheamos
         return make_password(password)
 
     def validate_picture(self, picture):

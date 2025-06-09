@@ -1,41 +1,40 @@
 import {useState} from 'react';
-
 import {
     Box,
     Button,
     Card,
     Container,
     Divider,
+    FormHelperText,
     InputAdornment,
     Link,
     TextField,
-    Typography,
-    Alert
+    Typography
 } from '@mui/material';
 
 import {LockOutlined, MailOutlined} from '@mui/icons-material';
 import SportsEsportsRoundedIcon from '@mui/icons-material/SportsEsportsRounded';
-import { useNavigate } from 'react-router-dom';
+import {useNavigate} from 'react-router-dom';
 import api from "../../axiosConfig.js";
-import { useSnackbar } from 'notistack';
+import {useSnackbar} from 'notistack';
 
 function Signup() {
     const [email, setEmail] = useState('');
     const [confirmEmail, setConfirmEmail] = useState('');
-    const { enqueueSnackbar } = useSnackbar();
     const [password, setPassword] = useState('');
     const [emailError, setEmailError] = useState('');
-
+    const [passwordError, setPasswordError] = useState([]);
+    const {enqueueSnackbar} = useSnackbar();
     const navigate = useNavigate();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
 
         if (email !== confirmEmail) {
-            setEmailError('Los correos electrónicos no coinciden'); // Mostrar mensaje de error
+            setEmailError('Los correos electrónicos no coinciden');
             return;
         } else {
-            setEmailError(''); // Limpiar el mensaje de error si coinciden
+            setEmailError('');
         }
 
         try {
@@ -43,12 +42,29 @@ function Signup() {
                 email: email,
                 password: password,
             });
+
+            setPasswordError(''); // limpiar error de password
             navigate('/login');
         } catch (error) {
             if (error.response) {
-                enqueueSnackbar(error.response.data.message, { variant: 'error' })
+                const data = error.response.data;
+
+                if (data.password) {
+                    setPasswordError(Array.isArray(data.password) ? data.password : [data.password]);
+                } else {
+                    setPasswordError([]);
+                }
+
+
+                if (data.email) {
+                    setEmailError(Array.isArray(data.email) ? data.email.join(' ') : data.email);
+                }
+
+                if (data.message) {
+                    enqueueSnackbar(data.message, {variant: 'error'});
+                }
             } else {
-                enqueueSnackbar('Algo salió mal', { variant: 'error' })
+                enqueueSnackbar('Algo salió mal', {variant: 'error'});
             }
         }
     };
@@ -63,7 +79,6 @@ function Signup() {
                        alignItems: 'center',
                    }}
         >
-            {/* Contenedor principal */}
             <Card
                 sx={{
                     display: 'flex',
@@ -76,19 +91,14 @@ function Signup() {
                     minHeight: '50vh',
                 }}
             >
-                {/* Texto de bienvenida */}
                 <Typography component="h1" variant="h4" gutterBottom color='primary'>
                     ¡Bienvenido!
                 </Typography>
                 <SportsEsportsRoundedIcon color='primary' fontSize='large'/>
 
-                <Divider role="presentation" variant='middle' flexItem sx={{
-                    margin: 2,
-                }}/>
-                {/* Formulario */}
+                <Divider role="presentation" variant='middle' flexItem sx={{margin: 2}}/>
 
                 <Box component="form" onSubmit={handleSubmit} sx={{mt: 2, width: '100%'}}>
-                    {/* Campo de correo electrónico */}
                     <TextField
                         label="Correo Electrónico"
                         type="email"
@@ -98,6 +108,8 @@ function Signup() {
                         value={email}
                         size='small'
                         onChange={(e) => setEmail(e.target.value)}
+                        error={Boolean(emailError)}
+                        helperText={emailError}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
@@ -115,8 +127,8 @@ function Signup() {
                         value={confirmEmail}
                         size='small'
                         onChange={(e) => setConfirmEmail(e.target.value)}
-                        error={Boolean(emailError)} // Mostrar estado de error
-                        helperText={emailError} // Mostrar el mensaje de error debajo del campo
+                        error={Boolean(emailError)}
+                        helperText={emailError}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
@@ -126,7 +138,6 @@ function Signup() {
                         }}
                     />
 
-                    {/* Campo de contraseña */}
                     <TextField
                         label="Contraseña"
                         type="password"
@@ -136,6 +147,7 @@ function Signup() {
                         value={password}
                         size='small'
                         onChange={(e) => setPassword(e.target.value)}
+                        error={Boolean(passwordError.length)}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
@@ -144,14 +156,21 @@ function Signup() {
                             ),
                         }}
                     />
+                    {passwordError.length > 0 && (
+                        <FormHelperText error>
+                            <ul style={{margin: 0, paddingLeft: '1.25rem'}}>
+                                {passwordError.map((err, index) => (
+                                    <li key={index}>{err}</li>
+                                ))}
+                            </ul>
+                        </FormHelperText>
+                    )}
 
-                    {/* Botón para enviar */}
                     <Button type="submit" fullWidth variant="contained" color="primary"
                             sx={{mt: 3, mb: 2}}>
                         Registrarse
                     </Button>
 
-                    {/* Link para registro */}
                     <Box sx={{
                         display: 'flex',
                         flexDirection: 'column',
