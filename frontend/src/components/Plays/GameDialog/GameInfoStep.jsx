@@ -1,17 +1,13 @@
-import {
-    Box,
-    Grid,
-    Typography,
-    TextField,
-    MenuItem,
-} from "@mui/material";
+import {Box, Grid, Typography,} from "@mui/material";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
 import {DatePicker, TimePicker} from "@mui/x-date-pickers";
+import {esES} from "@mui/x-date-pickers/locales";
 import dayjs from "dayjs";
 import SearchBar from "../../../common/SearchBar.jsx";
 import SearchResultItem from "../SearchResultItem.jsx";
 import GoogleCalendarSwitch from "../../Google Calendar/GoogleCalendarSwitch.jsx";
+
 
 const GameInfoStep = ({
                           newGame,
@@ -57,13 +53,14 @@ const GameInfoStep = ({
                 />
             </Box>
 
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es"
+                                  localeText={esES.components.MuiLocalizationProvider.defaultProps.localeText}>
                 <Grid container spacing={2}>
                     <Grid item xs={12} sm={6}>
                         <DatePicker
                             label="Fecha"
                             format="DD/MM/YYYY"
-                            value={dayjs(newGame.date)}
+                            value={dayjs.tz(newGame.date, "Europe/Madrid")}
                             onChange={(newDate) => {
                                 const current = dayjs(newGame.date);
                                 const updated = current
