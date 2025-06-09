@@ -91,6 +91,12 @@ api-populate-dev: ## Populate the development database with initial data
 api-populate-prod: ## Populate the production database with initial data
 	$(COMPOSE_PROD) run --rm backend python manage.py populate_db
 
+api-update-db-dev: ## Populate the development database with initial data
+	$(COMPOSE_DEV) run --rm backend python manage.py update_game_db
+
+api-update-db-prod: ## Populate the production database with initial data
+	$(COMPOSE_PROD) run --rm backend python manage.py update_game_db
+
 tar: ## Comprime el proyecto en un archivo .tar.gz para producción
 	tar --exclude='./.git' --exclude='./node_modules' --exclude='./frontend/node_modules' \
 	    --exclude='*.tar.gz' \
