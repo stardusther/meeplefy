@@ -83,6 +83,10 @@ class BGGService:
             if bgg_game.categories:
                 game.categories.set(self.get_or_create_game_categories(bgg_game.categories))
 
+            # Assign tags
+            if bgg_game.mechanics:
+                game.tags.set(self.get_or_create_game_tags(bgg_game.mechanics))
+
         except Exception as err:
             logger.error('Something went wrong while creating game: ', err)
             game = None
@@ -103,6 +107,24 @@ class BGGService:
         for category in categories:
             cat, _ = boardgame_models.BoardgameCategory.objects.get_or_create(name=category)
             result.append(cat)
+        return result
+
+    def get_or_create_game_tags(self, tags):
+        """
+        Retrieves or creates game tags in the database.
+
+        Args:
+            tags (list[str]): List of tag names.
+
+        Returns:
+            list[BoardgameTag]: List of tag instances.
+        """
+        result = []
+        for tag in tags:
+            print('Trying to get tag', tag)
+            tag, _ = boardgame_models.BoardgameTag.objects.get_or_create(name=tag)
+            print('TAG FOUND', tag)
+            result.append(tag)
         return result
 
     def get_most_played(self):
@@ -206,6 +228,10 @@ class BGGService:
                     if bgg_game.categories:
                         boardgame.categories.set(
                             self.get_or_create_game_categories(bgg_game.categories))
+
+                    if bgg_game.mechanics:
+                        boardgame.tags.set(
+                            self.get_or_create_game_tags(bgg_game.mechanics))
 
                     # Save the updated boardgame
                     boardgame.save()

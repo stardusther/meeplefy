@@ -29,10 +29,10 @@ import SearchBar from "../../common/SearchBar.jsx";
 
 const LibraryList = () => {
     const {user} = useAuth();
-    const [libraries, setLibraries] = useState([]); // Lista de librerías del usuario
+    const [libraries, setLibraries] = useState([]); // Lista de bibliotecas del usuario
     const [loading, setLoading] = useState(true);
     const [open, setOpen] = useState(false); // Controla el diálogo
-    const [selectedLibrary, setSelectedLibrary] = useState(null); // Librería seleccionada
+    const [selectedLibrary, setSelectedLibrary] = useState(null); // biblioteca seleccionada
     const [newLibraryName, setNewLibraryName] = useState('');
     const {enqueueSnackbar} = useSnackbar();
     const navigate = useNavigate();
@@ -49,7 +49,7 @@ const LibraryList = () => {
                 setLibraries(response.data.results);
             } catch (err) {
                 console.error('Error fetching libraries:', err);
-                enqueueSnackbar('Error al cargar las librerías', {variant: 'error'});
+                enqueueSnackbar('Error al cargar las bibliotecas', {variant: 'error'});
             } finally {
                 setLoading(false);
             }
@@ -75,18 +75,18 @@ const LibraryList = () => {
     const handleSaveLibrary = async () => {
         try {
             if (selectedLibrary) {
-                // Editar librería existente
+                // Editar biblioteca existente
                 await api.patch(`/library/${selectedLibrary.id}/`, {
                     title: newLibraryName,
                 });
-                enqueueSnackbar('Librería actualizada con éxito', {variant: 'success'});
+                enqueueSnackbar('Biblioteca actualizada con éxito', {variant: 'success'});
             } else {
-                // Crear nueva librería
+                // Crear nueva biblioteca
                 await api.post('/library/', {
                     title: newLibraryName,
                     user: user.id,
                 });
-                enqueueSnackbar('Librería creada con éxito', {variant: 'success'});
+                enqueueSnackbar('Biblioteca creada con éxito', {variant: 'success'});
             }
 
             // Refrescar lista de librerías

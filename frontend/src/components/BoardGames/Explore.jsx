@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import api from "../../axiosConfig.js";
-import {Box, Typography, Button} from '@mui/material';
+import {Box, Typography, Button, CircularProgress} from '@mui/material';
 
 import GameCarousel from "./GamesCarousel";
 
@@ -99,12 +99,17 @@ const ExplorePage = () => {
             </Typography>
           )}
 
-          <Button variant="contained" onClick={handleFetchUserGames} disabled={userGamesLoading}>
-            {userGamesLoading ? 'Cargando...' : '¡Recomiéndame algo!'}
-          </Button>
+            {userGamesLoading ? (
+                <CircularProgress sx={{mt: 2}}/>
+            ) : (
+                <Button variant="contained" onClick={handleFetchUserGames}>
+                    ¡Recomiéndame algo!
+                </Button>
+            )}
         </Box>
 
-        <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4}/>
+
+          <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4}/>
         <GameCarousel title="Serendipia" games={newGames} visibleCards={4}/>
         <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4}/>
       </>
