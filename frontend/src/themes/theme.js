@@ -39,7 +39,7 @@ import { createTheme } from '@mui/material/styles';
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#719883', // Color principal personalizado
+        main: '#81a2b9', // Color principal personalizado
     },
     secondary: {
       main: '#d5d7dc', // Color secundario personalizado
@@ -52,7 +52,7 @@ const theme = createTheme({
         main: '#ffffff', // Color blanco
     },
     background: {
-      default: '#E8EEE7', // Color de fondo del body
+        default: '#b7d0e5', // Color de fondo del body
       paper: '#ffffff',   // Color de fondo de los componentes
     },
   },

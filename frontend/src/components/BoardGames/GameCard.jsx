@@ -73,6 +73,7 @@ const GameCard = ({game, height = 300, onViewMore}) => {
             sx={{
                 position: 'relative',
                 height: height,
+                // maxWidth: 400,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-end',
@@ -94,11 +95,12 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                     zIndex: 1,
                     '& .MuiBadge-badge': {
                         fontSize: '1rem',
-                        padding: '6px 12px',
+                        padding: '12px 12px',
                         borderRadius: '3px',
                         boxShadow: '0 0 8px rgba(0, 0, 0, 0.5)',
                         transform: 'scale(1.1)',
                     },
+
                 }}
             />
 
