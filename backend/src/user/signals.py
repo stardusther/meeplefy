@@ -19,3 +19,4 @@ def create_player_for_user(sender, instance, created, **kwargs):
                 'created_by': instance,
             }
         )
+

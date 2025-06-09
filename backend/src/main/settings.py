@@ -59,7 +59,7 @@ LOCAL_APPS = [
     'main',  # To use management commands
     'google_calendar_api',
     'user.apps.UserConfig',  # tells Django to initialize the app using a custom AppConfig
-    'boardgame',
+    'boardgame.apps.BoardgameConfig',
     'library',
     'plays.apps.GameConfig',
 ]

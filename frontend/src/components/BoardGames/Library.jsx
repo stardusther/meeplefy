@@ -1,32 +1,33 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import {useEffect, useState} from "react";
+import {useParams} from "react-router-dom";
 import {
   Box,
   Button,
+  Dialog,
+  DialogActions,
+  DialogTitle,
   FormControl,
   Grid,
+  IconButton,
   InputLabel,
   MenuItem,
   OutlinedInput,
   Select,
-  Typography,
-  IconButton,
-  Dialog,
-  DialogActions,
-  DialogTitle,
-  TextField
+  TextField,
+  Typography
 } from "@mui/material";
 import GameCard from "./GameCard.jsx";
 import SearchBar from "../../common/SearchBar.jsx";
 import api from "../../axiosConfig.js";
-import { useAuth } from "../../common/AuthContext.jsx";
-import { useSnackbar } from "notistack";
+import {useAuth} from "../../common/AuthContext.jsx";
+import {useSnackbar} from "notistack";
 import AddGameDialog from "../../common/AddGameDialog.jsx";
 import ClassTwoToneIcon from '@mui/icons-material/ClassTwoTone';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CancelIcon from '@mui/icons-material/Cancel';
 import GameDetailsDialog from "./GameDetailDialog.jsx";
+
 
 const GameLibrary = () => {
   const { libraryId } = useParams();
