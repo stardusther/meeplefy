@@ -81,12 +81,13 @@ class UserViewSet(
         try:
             user = user_models.User.objects.get(email=email)  # Raises exception if not found
         except Exception as err:
-            return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'Credenciales inválidas'}, status=status.HTTP_400_BAD_REQUEST)
 
         # Check if account is blocked
         if user.locked_until and user.locked_until > timezone.now():
             minutes_left = (user.locked_until - timezone.now()).seconds // 60
-            return Response({'error': f'Account locked. Try again in {minutes_left} minutes.'},
+            return Response(
+                {'error': f'Cuenta bloqueada. Prueba de nuevo en {minutes_left} minutos.'},
                             status=status.HTTP_403_FORBIDDEN)
 
         try:
@@ -120,7 +121,7 @@ class UserViewSet(
                 user.locked_until = timezone.now() + datetime.timedelta(minutes=5)  # Bloq 5 minutes
 
             user.save()
-            return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'Credenciales inválidas'}, status=status.HTTP_400_BAD_REQUEST)
 
 
     def __generate_auth_token(self, user):
