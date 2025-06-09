@@ -6,4 +6,7 @@ class LibraryFilter(filters.FilterSet):
 
     class Meta:
         model = library_models.Library
-        fields = []
+        fields = [
+            'title',
+            'user',
+        ]
