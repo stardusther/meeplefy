@@ -190,6 +190,7 @@ const PlayerStep = ({
                                         </Avatar>
                                     )}
                                 </ListItemAvatar>
+                                {console.log(player.name)}
                                 <ListItemText primary={player.name || `Jugador ${index + 1}`}/>
                             </ListItem>
                         ))}

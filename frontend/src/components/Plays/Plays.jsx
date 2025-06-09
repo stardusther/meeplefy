@@ -80,9 +80,18 @@ const Plays = () => {
     const getEmptyGame = () => ({
         boardgame: "",
         date: new Date().toISOString().slice(0, 16),
-        players: [],
+        players: [{
+            id: user.player_account,
+            name: user.username || "Tú",
+            profile_picture: user.picture || null,
+            account_user_data: {
+                picture: user.picture,
+            },
+            scores: [""], // Una ronda por defecto
+        }],
         rounds: 1,
     });
+
 
     const searchGames = async (term) => {
         try {

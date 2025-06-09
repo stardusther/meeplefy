@@ -40,7 +40,15 @@ const GameDialogStepper = ({
                            }) => {
     const [activeStep, setActiveStep] = useState(0);
 
-    const handleNext = () => setActiveStep((prev) => prev + 1);
+    const handleNext = () => {
+        if (activeStep === 0 && !newGame.boardgame) {
+            // Si no hay juego seleccionado
+            alert("Por favor, selecciona un juego antes de continuar.");
+            return;
+        }
+        setActiveStep((prev) => prev + 1);
+    };
+
     const handleBack = () => setActiveStep((prev) => prev - 1);
 
     useEffect(() => {
