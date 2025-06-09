@@ -73,6 +73,18 @@ const PlayerStep = ({
     };
 
     const addPlayer = (playerId, name, profile_picture = null, account_user_data = null) => {
+        if (!playerId) {
+            enqueueSnackbar("ID del jugador no válido", {variant: "error"});
+            return;
+        }
+
+        const isAlreadyAdded = newGame.players.some((player) => player.id === playerId);
+
+        if (isAlreadyAdded) {
+            enqueueSnackbar("Este jugador ya ha sido añadido", {variant: "warning"});
+            return;
+        }
+
         setNewGame((prev) => ({
             ...prev,
             players: [...prev.players, {
@@ -84,6 +96,8 @@ const PlayerStep = ({
             }]
         }));
     };
+
+
 
     const handleCreateInvited = async () => {
         const created = await handleCreatePlayer(newPlayerName, false);
@@ -113,17 +127,17 @@ const PlayerStep = ({
                             button
                             onClick={() =>
                                 addPlayer(
-                                    u.player_id,
-                                    u.full_name || u.email,
+                                    u.player_account,
+                                    u.username,
                                     u.picture,
                                     {player_account: u.player_account}
                                 )
                             }
                         >
                             <ListItemAvatar>
-                                <Avatar src={u.picture} alt={u.email}/>
+                                <Avatar src={u.picture} alt={u.username}/>
                             </ListItemAvatar>
-                            <ListItemText primary={u.full_name || u.email} secondary={u.email}/>
+                            <ListItemText primary={u.full_name || u.username} secondary={u.email}/>
                         </ListItem>
                     ))}
                 </List>
