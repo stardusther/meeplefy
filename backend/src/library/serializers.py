@@ -24,19 +24,20 @@ class LibrarySerializer(serializers.ModelSerializer):
 
     def get_tags(self, obj):
         all_tags = []
-        print("Fetching tags for library:", obj.title)
-        for boardgame in obj.boardgames.all():
-            if boardgame.boardgame.tags:
-                all_tags.extend(boardgame.boardgame.tags)  # assuming tags is a list
+        for user_bg in obj.boardgames.all():
+            boardgame = user_bg.boardgame
+            if boardgame and hasattr(boardgame, 'tags'):
+                # Si es una ManyToMany, obtenemos los nombres
+                all_tags.extend(tag.name for tag in boardgame.tags.all())
         top_tags = [tag for tag, _ in Counter(all_tags).most_common(3)]
-        print("Top tags for library:", top_tags)
         return top_tags
 
     def get_categories(self, obj):
         all_categories = []
-        for boardgame in obj.boardgames.all():
-            if hasattr(boardgame, 'categories'):
-                all_categories.extend(boardgame.categories)  # assuming categories is a list
+        for user_bg in obj.boardgames.all():
+            boardgame = user_bg.boardgame
+            if boardgame and hasattr(boardgame, 'categories'):
+                all_categories.extend(cat.name for cat in boardgame.categories.all())
         top_categories = [cat for cat, _ in Counter(all_categories).most_common(3)]
         return top_categories
 
