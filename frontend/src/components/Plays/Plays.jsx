@@ -236,7 +236,8 @@ const Plays = () => {
             enqueueSnackbar("Partida eliminada correctamente", {variant: "success"});
             setOpenDialog(false);
             setSelectedGame(null);
-            fetchLatestGames();
+            await fetchLatestGames();
+            await fetchMetrics();
         } catch (error) {
             console.error("Error deleting game:", error);
             enqueueSnackbar("Error al eliminar la partida", {variant: "error"});
@@ -262,7 +263,8 @@ const Plays = () => {
             setSelectedGame(null);
             setNewGame(getEmptyGame());
             setWantsCalendarEvent(false);
-            fetchLatestGames();
+            await fetchLatestGames();
+            await fetchMetrics();
         } catch (error) {
             enqueueSnackbar("Error al añadir un nuevo juego", {variant: "error"});
             console.error("Error adding new game:", error);
@@ -287,7 +289,8 @@ const Plays = () => {
             setOpenAddDialog(false);
             setSelectedGame(null);
             setNewGame(getEmptyGame());
-            fetchLatestGames();
+            await fetchLatestGames();
+            await fetchMetrics();
         } catch (error) {
             enqueueSnackbar("Error updating game", {variant: 'error'});
             console.error("Error updating game:", error);

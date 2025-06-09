@@ -99,10 +99,25 @@ const GameDialogStepper = ({
                 <Stepper activeStep={activeStep} alternativeLabel sx={{mb: 3}}>
                     {steps.map((label, index) => (
                         <Step key={index}>
-                            <StepLabel>{label}</StepLabel>
+                            <StepLabel
+                                onClick={() => setActiveStep(index)}
+                                sx={{
+                                    cursor: 'pointer',
+                                    '& .MuiStepLabel-label': {
+                                        cursor: 'pointer',
+                                    },
+                                    '& .MuiStepIcon-root': {
+                                        cursor: 'pointer',
+                                    },
+                                }}
+                            >
+                                {label}
+                            </StepLabel>
                         </Step>
                     ))}
                 </Stepper>
+
+
                 {renderStepContent(activeStep)}
             </DialogContent>
             <DialogActions>
