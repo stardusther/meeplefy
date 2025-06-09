@@ -42,8 +42,6 @@ def update_owned_and_liked_boardgames(sender, instance, created, **kwargs):
         title='Juegos que me gustan',
     )
 
-    print(f"Updating libraries for user: {instance.user.username}, created: {created}")
-
     old_status = getattr(instance, '_old_status', None)
     new_status = instance.status
 
