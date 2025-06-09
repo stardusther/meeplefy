@@ -116,6 +116,7 @@ def delete_calendar_event(user, event_id):
 
 def delete_meeplefy_calendar(user):
     service, creds_obj = get_calendar_service(user)
+    print(f"Deleting calendar for user: {user.username}, creds_obj: {creds_obj}")
 
     calendar_id = creds_obj.calendar_id
     if not calendar_id:

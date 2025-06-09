@@ -14,6 +14,6 @@ class GoogleCredentials(TimeStampedModel):
     calendar_id = models.CharField(max_length=255, null=True, blank=True)
 
     def __str__(self):
-        return f"Credencials of {self.user.name} {self.user.last_name}"
+        return f"Credencials of {self.user}"
 
 # Create your models here.

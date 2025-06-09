@@ -31,7 +31,7 @@ class LibraryView(
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     permission_classes = (IsAuthenticated,)
     # Define the fields to search and order for
-    search_fields = ("title",)
+    search_fields = ("title", "user")
     ordering_fields = ("title", )
     filterset_class = LibraryFilter
 

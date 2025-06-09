@@ -191,6 +191,7 @@ class BGGService:
                 else:
                     # Update the fields
                     boardgame.name = bgg_game.name
+                    boardgame.description = bgg_game.description
                     boardgame.image = bgg_game.image
                     boardgame.thumbnail = bgg_game.thumbnail
                     boardgame.average_rating = bgg_game.stats.get("average")
