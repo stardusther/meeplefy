@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import {
     Box,
     Button,
+    Chip,
     Dialog,
     DialogActions,
     DialogContent,
@@ -29,36 +30,35 @@ import SearchBar from "../../common/SearchBar.jsx";
 
 const LibraryList = () => {
     const {user} = useAuth();
-    const [libraries, setLibraries] = useState([]); // Lista de bibliotecas del usuario
+    const [libraries, setLibraries] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [open, setOpen] = useState(false); // Controla el diálogo
-    const [selectedLibrary, setSelectedLibrary] = useState(null); // biblioteca seleccionada
+    const [open, setOpen] = useState(false);
+    const [selectedLibrary, setSelectedLibrary] = useState(null);
     const [newLibraryName, setNewLibraryName] = useState('');
     const {enqueueSnackbar} = useSnackbar();
     const navigate = useNavigate();
     const [searchText, setSearchText] = useState('');
 
     const fetchLibraries = async (search = "") => {
-            try {
-                const response = await api.get('/library/', {
-                    params: {
-                        user: user.id,
-                        search: search || undefined,
-                    },
-                });
-                setLibraries(response.data.results);
-            } catch (err) {
-                console.error('Error fetching libraries:', err);
-                enqueueSnackbar('Error al cargar las bibliotecas', {variant: 'error'});
-            } finally {
-                setLoading(false);
-            }
+        try {
+            const response = await api.get('/library/', {
+                params: {
+                    user: user.id,
+                    search: search || undefined,
+                },
+            });
+            setLibraries(response.data.results);
+        } catch (err) {
+            console.error('Error fetching libraries:', err);
+            enqueueSnackbar('Error al cargar las bibliotecas', {variant: 'error'});
+        } finally {
+            setLoading(false);
+        }
     };
 
     useEffect(() => {
         fetchLibraries(searchText);
     }, [user.id, searchText]);
-
 
     const handleOpenDialog = (library) => {
         setSelectedLibrary(library);
@@ -75,13 +75,11 @@ const LibraryList = () => {
     const handleSaveLibrary = async () => {
         try {
             if (selectedLibrary) {
-                // Editar biblioteca existente
                 await api.patch(`/library/${selectedLibrary.id}/`, {
                     title: newLibraryName,
                 });
                 enqueueSnackbar('Biblioteca actualizada con éxito', {variant: 'success'});
             } else {
-                // Crear nueva biblioteca
                 await api.post('/library/', {
                     title: newLibraryName,
                     user: user.id,
@@ -89,7 +87,6 @@ const LibraryList = () => {
                 enqueueSnackbar('Biblioteca creada con éxito', {variant: 'success'});
             }
 
-            // Refrescar lista de librerías
             const response = await api.get('/library/', {
                 params: {user: user.id},
             });
@@ -118,9 +115,9 @@ const LibraryList = () => {
             </Box>
 
             <SearchBar
-              placeholder="Buscar por nombre de biblioteca..."
-              sx={{ width: '50%' }}
-              onSearch={(text) => setSearchText(text)}
+                placeholder="Buscar por nombre de biblioteca..."
+                sx={{width: '50%'}}
+                onSearch={(text) => setSearchText(text)}
             />
 
             <TableContainer component={Paper} sx={{borderRadius: 2, boxShadow: 2}}>
@@ -132,6 +129,9 @@ const LibraryList = () => {
                             </TableCell>
                             <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
                                 Núm. juegos
+                            </TableCell>
+                            <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
+                                Categorías
                             </TableCell>
                             <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
                                 Etiquetas
@@ -147,7 +147,43 @@ const LibraryList = () => {
                                 <TableCell align="center">{library.title}</TableCell>
                                 <TableCell
                                     align="center">{library.boardgames_data.length}</TableCell>
-                                <TableCell align="center">Tag1, Tag2, Tag3</TableCell>
+
+                                <TableCell align="center">
+                                    {library.categories?.map((cat, idx) => (
+                                        <Chip
+                                            key={`cat-${idx}`}
+                                            label={cat}
+                                            sx={{
+                                                mx: 0.25,
+                                                backgroundColor: 'primary.main',
+                                                color: 'white',
+                                                borderRadius: 1,
+                                                fontWeight: 'bold',
+                                                height: 24,
+                                                px: 1,
+                                            }}
+                                        />
+
+                                    ))}
+                                </TableCell>
+                                <TableCell align="center">
+                                    {library.tags?.map((tag, idx) => (
+                                        <Chip
+                                            key={`tag-${idx}`}
+                                            label={tag}
+                                            sx={{
+                                                mx: 0.25,
+                                                backgroundColor: 'secondary.main',
+                                                color: 'white',
+                                                borderRadius: 1,
+                                                fontWeight: 'bold',
+                                                height: 24,
+                                                px: 1,
+                                            }}
+                                        />
+
+                                    ))}
+                                </TableCell>
                                 <TableCell align="center">
                                     <IconButton color="primary"
                                                 onClick={() => navigate(`/library/${library.id}`)}>
@@ -165,7 +201,7 @@ const LibraryList = () => {
             </TableContainer>
 
             <Dialog open={open} onClose={handleCloseDialog}>
-                <DialogTitle>{selectedLibrary ? "Editar Librería" : "Añadir Nueva Librería"}</DialogTitle>
+                <DialogTitle>{selectedLibrary ? "Editar Biblioteca" : "Añadir Nueva Biblioteca"}</DialogTitle>
                 <DialogContent>
                     <TextField
                         fullWidth
