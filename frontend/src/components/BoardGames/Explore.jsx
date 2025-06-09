@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import api from "../../axiosConfig.js";
-import {Box, Typography, Button, CircularProgress} from '@mui/material';
+import {Box, Typography, Button, CircularProgress, TextField} from '@mui/material';
 
 import GameCarousel from "./GamesCarousel";
 
@@ -13,6 +13,31 @@ const ExplorePage = () => {
   const [userGamesLoading, setUserGamesLoading] = useState(false);
   const [error, setError] = useState(null);
   const [hasRequestedRecommendations, setHasRequestedRecommendations] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+
+  const handleSearchChange = async (e) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+
+    if (query.trim().length >= 2) {
+      setSearching(true);
+      try {
+        const response = await api.get(`/boardgame/?search=${encodeURIComponent(query)}`);
+        setSearchResults(response.data.results);
+      } catch (err) {
+        console.error("Error searching games", err);
+        setSearchResults([]);
+      } finally {
+        setSearching(false);
+      }
+    } else {
+      setSearchResults(null); // Volvemos a null si el input queda vacío o menor de 2 caracteres
+    }
+  };
+
+
 
   useEffect(() => {
     const fetchTrendingGames = async () => {
@@ -81,6 +106,41 @@ const ExplorePage = () => {
   return (
       <>
         <Box sx={{p: 4, textAlign: 'center'}}>
+          <TextField
+              placeholder="Buscar juegos"
+              variant="standard" // o 'outlined' si prefieres
+              fullWidth
+              value={searchQuery}
+              onChange={handleSearchChange}
+              InputProps={{
+                disableUnderline: true,
+                sx: {
+                  backgroundColor: 'white',
+                  borderRadius: 2,
+                  px: 2,
+                  py: 1,
+                  boxShadow: 1,
+                }
+              }}
+              sx={{
+                mb: 4,
+              }}
+          />
+
+
+          {searching && <CircularProgress sx={{mb: 2}}/>}
+          {searchResults?.length > 0 && (
+              <GameCarousel title={`Resultados de "${searchQuery}"`} games={searchResults}
+                            visibleCards={4}/>
+          )}
+
+        </Box>
+
+        <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4}/>
+        <GameCarousel title="Serendipia" games={newGames} visibleCards={4}/>
+        <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4}/>
+
+        <Box sx={{p: 4, textAlign: 'center'}}>
           {userGamesLoading ? null : userGames.length > 0 ? (
             <GameCarousel title="Nuestra selección para ti" games={userGames} visibleCards={4}/>
           ) : hasRequestedRecommendations ? (
@@ -107,11 +167,6 @@ const ExplorePage = () => {
                 </Button>
             )}
         </Box>
-
-
-          <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4}/>
-        <GameCarousel title="Serendipia" games={newGames} visibleCards={4}/>
-        <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4}/>
       </>
   );
 };
