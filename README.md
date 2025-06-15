@@ -7,7 +7,7 @@ Para poner en marcha el proyecto Meeplefy en tu entorno local, sigue estos pasos
 ## 1. Clonar el repositorio
 
 ```bash
-git clone <url-del-repo>
+git clone git@bitbucket.org:meeplefy/meeplefy.git
 cd meeplefy
 ```
 
@@ -51,7 +51,7 @@ make up
 Esto iniciará todos los servicios necesarios (backend, frontend, base de datos, etc.) y el proyecto
 estará disponible en tu navegador, normalmente en:
 
-- Frontend: [http://localhost:5173](http://localhost:3000)
+- Frontend: [http://localhost:3000](http://localhost:3000)
 - Backend (API): [http://localhost:8000](http://localhost:8000)
 
 ---
