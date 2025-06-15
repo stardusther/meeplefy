@@ -97,7 +97,7 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                     position: 'absolute',
                     top: 0,
                     left: 120,
-                    zIndex: 1,
+                    zIndex: 10,
                     '& .MuiBadge-badge': {
                         fontSize: '1rem',
                         padding: '12px 12px',
