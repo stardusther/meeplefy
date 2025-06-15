@@ -82,6 +82,10 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                     opacity: 1,
                     visibility: 'visible',
                 },
+                ':hover .hover-content .hover-inner': {
+                    transform: 'translateY(0%)',
+                },
+
 
             }}
         >
@@ -134,18 +138,27 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                     backgroundColor: 'rgba(0, 0, 0, 0.85)',
                     color: '#fff',
                     display: 'flex',
-                    flexDirection: 'column',
                     justifyContent: 'center',
                     alignItems: 'center',
                     textAlign: 'center',
                     opacity: 0,
-                    visibility: 'hidden', // 🔥 key part
+                    visibility: 'hidden',
                     transition: 'opacity 0.3s ease, visibility 0.3s ease',
-                    padding: 1.5,
+                    willChange: 'opacity, visibility',
                     zIndex: 1,
                     pointerEvents: 'auto',
+                    overflow: 'hidden', // needed!
                 }}
             >
+                <Box
+                    className="hover-inner"
+                    sx={{
+                        transform: 'translateY(100%)',
+                        transition: 'transform 0.4s ease',
+                        willChange: 'transform',
+                    }}
+                >
+
 
 
                 {/* Textos */}
@@ -239,6 +252,7 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                         Ver más
                     </Button>
                 </Box>
+            </Box>
             </Box>
         </Card>
     );
