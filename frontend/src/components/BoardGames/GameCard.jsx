@@ -80,8 +80,9 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                 overflow: 'hidden',
                 ':hover .hover-content': {
                     opacity: 1,
-                    transform: 'translateY(0)',
+                    visibility: 'visible',
                 },
+
             }}
         >
             {/* Badge */}
@@ -106,7 +107,6 @@ const GameCard = ({game, height = 300, onViewMore}) => {
 
             {/* Imagen */}
             <CardMedia
-                key={game.image}
                 component="img"
                 image={game.image}
                 alt={game.name}
@@ -117,8 +117,10 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                     position: 'absolute',
                     top: 0,
                     left: 0,
+                    zIndex: 0, // make sure it's behind
                 }}
             />
+
 
             {/* Hover content */}
             <Box
@@ -137,11 +139,15 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                     alignItems: 'center',
                     textAlign: 'center',
                     opacity: 0,
-                    transform: 'translateY(100%)',
-                    transition: 'opacity 0.3s ease, transform 0.3s ease',
+                    visibility: 'hidden', // 🔥 key part
+                    transition: 'opacity 0.3s ease, visibility 0.3s ease',
                     padding: 1.5,
+                    zIndex: 1,
+                    pointerEvents: 'auto',
                 }}
             >
+
+
                 {/* Textos */}
                 <Box sx={{mb: 1}}>
                     <Typography variant="h5" sx={{mb: 0.3}}>{game.name}</Typography>
