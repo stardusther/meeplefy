@@ -87,7 +87,7 @@ class Play(TimeStampedModel):
     user = models.ForeignKey(
         'user.User',
         related_name='plays',
-        on_delete=models.SET_NULL  # If the user is deleted their plays are not deleted too
+        on_delete=models.CASCADE  # If the user is deleted their plays are deleted too
     )
     boardgame = models.ForeignKey(
         'boardgame.Boardgame',
