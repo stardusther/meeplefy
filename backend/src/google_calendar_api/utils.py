@@ -119,15 +119,13 @@ def delete_meeplefy_calendar(user):
     print(f"Deleting calendar for user: {user.username}, creds_obj: {creds_obj}")
 
     calendar_id = creds_obj.calendar_id
-    if not calendar_id:
-        raise GoogleAuthError("No calendar_id to delete.")
-
-    try:
-        service.calendars().delete(calendarId=calendar_id).execute()
-        creds_obj.calendar_id = None
-        creds_obj.save()
-    except Exception as e:
-        raise Exception(f"Failed to delete calendar: {str(e)}")
+    if calendar_id:
+        try:
+            service.calendars().delete(calendarId=calendar_id).execute()
+            creds_obj.calendar_id = None
+            creds_obj.save()
+        except Exception as e:
+            raise Exception(f"Failed to delete calendar: {str(e)}")
 
 
 def update_calendar_event(user, event_id, title, description, start, end):
