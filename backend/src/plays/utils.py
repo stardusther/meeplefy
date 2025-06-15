@@ -64,39 +64,6 @@ def set_players(play, players_data):
         play.players.set(players)
 
 
-
-def duplicate_game_for_users(original_play, user, data):
-    """Creates duplicate plays for other users in the game who have accounts and links them via related_plays."""
-    for player_data in data['players']:
-
-        try:
-            player = plays_models.Player.objects.get(id=player_data['player'])
-            account_user = getattr(player, 'account_user', None)
-
-            if account_user and account_user != user:
-                with transaction.atomic():
-                    duplicated_play = plays_models.Play.objects.create(
-                        user=account_user,
-                        boardgame=original_play.boardgame,
-                        date=original_play.date
-                    )
-
-                    # Set players
-                    set_players(duplicated_play, data['players'])
-
-                    # Clone all play data
-                    player_scores = create_player_scores(duplicated_play, data['players'],
-                                                         account_user)
-                    create_rounds_and_scores(duplicated_play, player_scores, data['players'],
-                                             data['rounds'])
-
-                    # Symmetrically link original and duplicated plays
-                    duplicated_play.related_plays.add(original_play)
-
-        except plays_models.Player.DoesNotExist:
-            continue
-
-
 def try_create_calendar_event(user, play, data):
     """
     Creates a Google Calendar event and attaches it to the play. Invites all players with an account.

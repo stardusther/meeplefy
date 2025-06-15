@@ -22,3 +22,12 @@ class Library(TimeStampedModel):
         'boardgame.UserBoardgame',
         related_name='libraries',
     )
+
+    class Meta:
+        verbose_name = _('Library')
+        verbose_name_plural = _('Libraries')
+        ordering = ['title']
+        unique_together = (
+            'title',
+            'user',
+        )

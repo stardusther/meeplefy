@@ -111,13 +111,6 @@ class PlayView(
         except ValueError as err:
             return Response({"detail": str(err)}, status=500)
 
-            # Update related plays
-        for related_play in play.related_plays.all():
-            try:
-                play_utils.update_play_data(related_play, data, related_play.user)
-            except ValueError:
-                continue  # Skip problematic updates
-
         return Response(plays_serializers.PlaySerializer(play).data, status=status.HTTP_200_OK)
 
     @action(methods=['get'], detail=False)
