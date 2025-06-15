@@ -104,10 +104,11 @@ const GameCard = ({game, height = 300, onViewMore}) => {
                         borderRadius: '3px',
                         boxShadow: '0 0 8px rgba(0, 0, 0, 0.5)',
                         transform: 'scale(1.1)',
+                        color: 'white',
                     },
-
                 }}
             />
+
 
             {/* Imagen */}
             <CardMedia
