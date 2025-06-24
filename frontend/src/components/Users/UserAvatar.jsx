@@ -1,4 +1,3 @@
-import React from 'react';
 import { Avatar } from '@mui/material';
 
 // Function to generate a consistent color based on the user's unique identifier
@@ -29,6 +28,7 @@ const UserAvatar = ({ imageUrl, userName, userIdentifier, size = 40 }) => {
                 height: size,
                 bgcolor: imageUrl ? 'transparent' : avatarColor, // Apply the generated color if there's no image
                 fontSize: size / 2, // Adjust font size based on avatar size
+                color: imageUrl ? 'inherit' : 'white',
             }}
         >
             {/* Show the first letter of the user's name if there is no image */}

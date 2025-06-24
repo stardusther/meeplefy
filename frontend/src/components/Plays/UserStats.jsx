@@ -28,7 +28,7 @@ const COLORS = [
     '#FF9DA7', // rosa claro
 ];
 
-function UserStats() {
+function UserStats({refreshTrigger}) {
     const [playsPerMonth, setPlaysPerMonth] = useState([]);
     const [mostPlayedGames, setMostPlayedGames] = useState([]);
     const [winRate, setWinRate] = useState(null);
@@ -57,7 +57,7 @@ function UserStats() {
         }
 
         fetchStats();
-    }, []);
+    }, [refreshTrigger]);
 
     if (loading) return <CircularProgress/>;
 

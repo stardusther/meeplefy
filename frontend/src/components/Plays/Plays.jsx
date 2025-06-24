@@ -27,6 +27,7 @@ const Plays = () => {
     const [openAddDialog, setOpenAddDialog] = useState(false);
     const [wantsCalendarEvent, setWantsCalendarEvent] = useState(false);
     const [availablePlayers, setAvailablePlayers] = useState([]);
+    const [statsRefreshKey, setStatsRefreshKey] = useState(0);
 
     const [newGame, setNewGame] = useState({
         boardgame: "",
@@ -247,6 +248,7 @@ const Plays = () => {
             setSelectedGame(null);
             await fetchLatestGames();
             await fetchMetrics();
+            setStatsRefreshKey(prev => prev + 1);
         } catch (error) {
             console.error("Error deleting game:", error);
             enqueueSnackbar("Error al eliminar la partida", {variant: "error"});
@@ -274,6 +276,7 @@ const Plays = () => {
             setWantsCalendarEvent(false);
             await fetchLatestGames();
             await fetchMetrics();
+            setStatsRefreshKey(prev => prev + 1);
         } catch (error) {
             enqueueSnackbar("Error al añadir un nuevo juego", {variant: "error"});
             console.error("Error adding new game:", error);
@@ -300,6 +303,7 @@ const Plays = () => {
             setNewGame(getEmptyGame());
             await fetchLatestGames();
             await fetchMetrics();
+            setStatsRefreshKey(prev => prev + 1);
         } catch (error) {
             enqueueSnackbar("Error updating game", {variant: 'error'});
             console.error("Error updating game:", error);
@@ -360,7 +364,7 @@ const Plays = () => {
 
             <Divider sx={{marginTop: 10}}/>
             <DiceSelector/>
-            <UserStats/>
+            <UserStats refreshTrigger={statsRefreshKey}/>
         </Box>
     );
 };
