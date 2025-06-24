@@ -1,34 +1,53 @@
-# Etapa base
-FROM python:3.11.1-slim
+# Argumentos de localización y zona horaria
+ARG LOCALE=es_ES.UTF-8
+ARG TIMEZONE=Europe/Madrid
 
+# Imagen base de Python 3.11 slim
+FROM python:3.11-slim-bullseye AS compile-image
+
+# Variables de entorno
 ENV PYTHONUNBUFFERED=1
+ENV TZ=$TIMEZONE
+ENV PATH="/opt/venv/bin:$PATH"
+ARG LOCALE
+ARG TIMEZONE
 
-# Instalar paquetes de sistema necesarios
-RUN apt-get update && apt-get install -y \
-    build-essential \
+# Instalación de paquetes del sistema necesarios y configuración del entorno virtual
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev \
+    gettext \
     libmariadb-dev \
+    build-essential \
+    default-libmysqlclient-dev \
     netcat \
- && apt-get clean \
- && rm -rf /var/lib/apt/lists/*
+    locales \
+    && echo "$LOCALE UTF-8" > /etc/locale.gen \
+    && locale-gen \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m venv /opt/venv
 
-# Crear directorio de trabajo
-WORKDIR /app
+# Actualización de pip y pip-tools
+RUN pip install --upgrade pip==23.2.1 pip-tools==7.3.0
 
-# Copiar solo requirements de producción
-COPY ../../src/requirements/prod-requirements.txt /app/
+# Copia de los archivos de dependencias (prod-requirements.txt)
+COPY src/requirements/prod-requirements.txt /app/requirements/prod-requirements.txt
 
-# Instalar pip y dependencias de producción
-RUN pip install --upgrade pip && pip install -r prod-requirements.txt
+# Instalación de dependencias en el entorno virtual
+RUN pip-sync /app/requirements/prod-requirements.txt && rm -rf /root/.cache/pip
 
-# Copiar el código fuente del backend
-COPY ../../src /app/
+# Copia del código fuente al contenedor
+COPY src /app/
 
-# Copiar y dar permisos al entrypoint
-COPY ../../compose/entrypoint.sh /entrypoint.sh
+# Copia del entrypoint
+COPY compose/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# Definir entrypoint y comando por defecto
+# Definir el directorio de trabajo
+WORKDIR /app
+
+# Exposición del puerto
+EXPOSE 8000
+
+# Establecimiento del entrypoint y comando por defecto
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "main.wsgi:application"]
-
-EXPOSE 8000
