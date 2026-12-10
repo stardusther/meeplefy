@@ -4,12 +4,12 @@
 
 Meeplefy es una aplicación web para llevar el registro de tu afición a los juegos de mesa: tu colección, las partidas que juegas y las estadísticas que salen de ellas.
 
-![Tablero de Meeplefy](docs/screenshots/dashboard.png)
+![Estadísticas de Meeplefy](docs/screenshots/charts.png)
 
 ## Qué puedes hacer
 
 - **Registrar partidas** con sus jugadores, puntuación por rondas y ganador. Las partidas pueden aparecer en tu Google Calendar.
-- **Ver tus estadísticas**: partidas jugadas, partidas ganadas, mejor puntuación y tus últimas partidas.
+- **Ver tus estadísticas**: partidas jugadas y ganadas, mejor puntuación, tasa de victorias, juegos más jugados, con quién juegas más y partidas por mes.
 - **Organizar tu colección** en bibliotecas: juegos que tienes, que quieres, que has prestado o que te gustan, y bibliotecas propias como «Para dos» o «Noche de amigos».
 - **Explorar juegos** del catálogo de [BoardGameGeek](https://boardgamegeek.com), con su ficha y precios en tiendas españolas (vía [preciosjuegosdemesa.es](https://preciosjuegosdemesa.es)).
 - **Recibir recomendaciones** de juegos según lo que tienes, lo que te gusta y lo que más juegas, generadas con un modelo de lenguaje a través de [OpenRouter](https://openrouter.ai).
@@ -17,11 +17,13 @@ Meeplefy es una aplicación web para llevar el registro de tu afición a los jue
 
 ## Capturas
 
-| Inicio de sesión | Bibliotecas |
+| Registrar una partida | Lanzador de dados |
 | --- | --- |
-| ![Inicio de sesión](docs/screenshots/login.png) | ![Bibliotecas](docs/screenshots/library.png) |
-| **Explorar** | **Perfil** |
-| ![Explorar](docs/screenshots/explore.png) | ![Perfil](docs/screenshots/profile.png) |
+| ![Registrar una partida](docs/screenshots/add-play.png) | ![Lanzador de dados](docs/screenshots/dice.png) |
+| **Bibliotecas** | **Perfil** |
+| ![Bibliotecas](docs/screenshots/library.png) | ![Perfil](docs/screenshots/profile.png) |
+| **Inicio de sesión** | |
+| ![Inicio de sesión](docs/screenshots/login.png) | |
 
 ## Tecnología
 
