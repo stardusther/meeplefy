@@ -50,10 +50,10 @@ function Navbar() {
                 }}
             >
                 {/* Título */}
-                <Typography variant="h4" component={Link} to="/"
-                            sx={{textDecoration: "none", color: "inherit"}}>
-                    Meeplefy
-                </Typography>
+                <Box component={Link} to="/" sx={{display: "flex", alignItems: "center", gap: 1.25, textDecoration: "none", color: "inherit"}}>
+                    <Box component="img" src="/favicon.svg" alt="" sx={{width: 34, height: 34}}/>
+                    <Typography sx={{fontWeight: 800, fontSize: 22, letterSpacing: "-0.02em"}}>Meeplefy</Typography>
+                </Box>
 
                 {/* Menú de navegación centrado */}
                 {isAuthenticated && (
