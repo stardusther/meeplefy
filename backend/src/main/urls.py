@@ -38,7 +38,7 @@ schema_view = get_schema_view(
       default_version='0.1.0',
       description="App to manage a game library",
       terms_of_service="https://www.google.com/policies/terms/",
-      contact=openapi.Contact(name="Esther García Gallego", email="29974046+stardusther@users.noreply.github.com"),
+      contact=openapi.Contact(name="Esther García Gallego", url="https://github.com/stardusther"),
    ),
    public=True,
    permission_classes=[permissions.AllowAny,],
