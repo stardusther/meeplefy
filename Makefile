@@ -9,8 +9,8 @@ PROJECTNAME_DEV := $(PROJECTNAME)-dev
 COMPOSE_DEV := env UID=${UID} GID=${GID} docker compose --env-file .env.local -p $(PROJECTNAME_DEV) -f docker-compose.yml
 PROJECTNAME_PROD := $(PROJECTNAME)-prod
 COMPOSE_PROD := docker compose --env-file .env.prod -p $(PROJECTNAME_PROD) -f docker-compose.prod.yml
-SERVER_USER := meeplefy
-SERVER_HOST := galeon.ugr.es
+SERVER_USER ?= meeplefy
+SERVER_HOST ?= your-server.example.com
 DEPLOY_FILE := meeplefy.tar.gz
 REMOTE_DIR := ~/meeplefy
 
