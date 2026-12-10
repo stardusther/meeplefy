@@ -7,6 +7,8 @@ from openai import OpenAI
 import drf_yasg.utils
 import requests
 from boardgamegeek import BGGClient
+import logging
+
 from django.conf import settings
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
@@ -29,6 +31,7 @@ from .filters import UserBoardgameFilter
 from plays.models import Play, Player
 
 
+logger = logging.getLogger(__name__)
 bgg = BGGClient(access_token=settings.BGG_ACCESS_TOKEN or None)
 
 # Create your views here.
@@ -159,81 +162,85 @@ class BoardGameView(
     def get_user_recommended_games(self, request, *args, **kwargs):
         import json
         import re
-        from .models import UserBoardgame
-
-        print("📍 Entrando en get_user_recommended_games")
-        api_key = os.getenv("OPENROUTER_API_KEY")
+        import time
 
         client = OpenAI(
-            api_key=api_key,
-            base_url="https://openrouter.ai/api/v1"
+            api_key=os.getenv("OPENROUTER_API_KEY"),
+            base_url="https://openrouter.ai/api/v1",
+            timeout=45,
+            max_retries=0,
         )
 
-        # Datos de ejemplo
-        likes = request.user.games.filter(liked=True).values_list('boardgame__name', flat=True)
-        has = request.user.games.filter(status='owned').values_list('boardgame__name', flat=True)
-        most_played_qs = (
+        user_games = request.user.games
+        likes = list(user_games.filter(liked=True).values_list('boardgame__name', flat=True))
+        has = list(user_games.filter(status='owned').values_list('boardgame__name', flat=True))
+        most_played = list(
             request.user.plays
             .values_list('boardgame__name', flat=True)
             .annotate(play_count=Count('id'))
             .order_by('-play_count')[:10]
         )
-        most_played = list(most_played_qs)
 
-        # Prompt
+        # The model picks from games that exist in this catalog, so every answer can be shown.
+        known_ids = user_games.filter(Q(liked=True) | Q(status__isnull=False)).values_list('boardgame_id', flat=True)
+        candidates = list(
+            boardgame_models.Boardgame.objects
+            .filter(type=boardgame_choices.TYPE_BOARDGAME_KEY)
+            .exclude(id__in=known_ids)
+            .order_by('-average_rating')
+            .values_list('id', 'name')[:120]
+        )
+        if not candidates:
+            return Response([], status=status.HTTP_200_OK)
+        catalog = "\n".join(f"{game_id}: {name}" for game_id, name in candidates)
+
         prompt = f"""
-        You are a board game recommendation expert with access to the BoardGameGeek (BGG) database.
-        
-        Here are three lists:
-        
-        1. Games the user likes: {likes}
-        2. Games the user already owns (do NOT include any of these in your recommendation): {has}
-        2. Games the user plays the most (do NOT include any of these in your recommendation): {most_played_qs}
-        
-        Use all three to inform your recommendation.
+        You are a board game recommendation expert.
 
-        Return ONLY a list of 5 to 10 BGG game IDs, in valid JSON format, like this:
-        [167791, 148228, 224517]
-        
-        Do not include any games the user already owns. For example, if "Catan" is in the owned list, do not return its ID (13).
-        Do not use Markdown or code blocks. Do not include any names, titles, or explanation. Just return the list of BGG IDs.
-        
-        If there are no recommendations, return an empty list: []
+        Games the user likes: {likes}
+        Games the user already owns: {has}
+        Games the user plays the most: {most_played}
+
+        Choose the 5 to 10 games from the CATALOG below that this user would enjoy most,
+        based on the three lists above. Only choose from the catalog.
+
+        CATALOG (id: name):
+        {catalog}
+
+        Return ONLY a JSON list with the ids of the chosen games, like this: [12, 345, 678]
+        Do not use Markdown or code blocks, and do not add any text.
         """
-        try:
-            response = client.chat.completions.create(
-                model="deepseek/deepseek-chat-v3-0324:free",
-                messages=[{"role": "user", "content": prompt}]
-            )
-            print("Recieved response from OpenRouter")
-        except Exception as e:
-            print("Error calling API:", str(e))
-            return Response({"error": "Error calling OpenRouter API."}, status=500)
 
-        # Extract just the JSON part from the response
-        content = response.choices[0].message.content
+        # Free models are withdrawn or rate-limited now and then: try each configured one in order.
+        content = None
+        for model in settings.OPENROUTER_MODELS:
+            started = time.monotonic()
+            try:
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": prompt}],
+                    # A short answer needs little thinking; this keeps reasoning models fast.
+                    extra_body={"reasoning": {"effort": "low", "exclude": True}},
+                )
+                content = response.choices[0].message.content or ''
+                logger.info("OpenRouter model %s answered in %.1f s", model, time.monotonic() - started)
+                break
+            except Exception as e:
+                logger.warning("OpenRouter model %s failed: %s", model, e)
+        if content is None:
+            return Response({"error": "Error calling OpenRouter API."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
+        ids = []
         match = re.search(r"\[\s*(\d+\s*,?\s*)+\]", content)
         if match:
-            json_str = match.group(0)
             try:
-                ids = json.loads(json_str)
-                print("IDS:", ids)
+                ids = json.loads(match.group(0))
             except json.JSONDecodeError as e:
-                print("Error when decoding json:", str(e))
-                ids = []
-        else:
-            print("A valid JSON list was not found.")
-            ids = []
+                logger.warning("Could not decode the recommended ids: %s", e)
 
-        recommended = []
-        for bgg_id in ids:
-            # Get the game from the database
-            game = boardgame_models.Boardgame.objects.filter(bgg_id=bgg_id).first()
-            if game:
-                recommended.append(game)
-
-        print('Recommended games:', recommended)
+        candidate_ids = {game_id for game_id, _ in candidates}
+        by_id = boardgame_models.Boardgame.objects.in_bulk([i for i in ids if i in candidate_ids])
+        recommended = [by_id[i] for i in dict.fromkeys(ids) if i in by_id]
 
         return Response(
             boardgame_serializers.HotItemsSerializer(

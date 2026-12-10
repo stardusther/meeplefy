@@ -62,6 +62,7 @@ You need [Docker](https://docs.docker.com/get-docker/) and `make`.
    | `VITE_API_URL` | Backend address. Locally, `http://localhost:8000`. |
    | `BGG_ACCESS_TOKEN` | Optional: importing games from BoardGameGeek and its live "popular today" list. Without it, Explore uses the games already in your database. Request one at [boardgamegeek.com/applications](https://boardgamegeek.com/applications). |
    | `OPENROUTER_API_KEY` | Game recommendations. Free at [openrouter.ai](https://openrouter.ai) (Profile → API Keys). |
+   | `OPENROUTER_MODELS` | Optional: comma-separated models to try in order. Defaults to free models; change it if one is withdrawn. |
    | `GOOGLE_OAUTH2_CLIENT_ID`, `GOOGLE_OAUTH2_CLIENT_SECRET` | Optional: Google Calendar sync. Create them in [Google Cloud Console](https://console.cloud.google.com/apis/credentials). |
    | `DJANGO_SECRET_KEY` | Required in production. Can stay empty locally. |
    | `DATABASE_PASSWORD` | Required in production (`.env.prod`). Locally the database uses `meeplefy`. |
