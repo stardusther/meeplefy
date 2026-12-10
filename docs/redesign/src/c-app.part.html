@@ -60,15 +60,22 @@
   .price span { color: var(--muted); font-size: 12px; }
   .price.best { background: #e9f7ef; } .price.best strong { color: #1f8a4c; }
   h4 { margin: 22px 0 10px; font-size: 15px; }
+  .game .rate .ic, .facts .ic { font-size: 15px; margin-top: -3px; }
+  .game .info .ic { font-size: 15px; margin-top: -2px; }
+  .game .acts button { display: grid; place-items: center; }
+  .game .acts button .ic { font-size: 18px; }
+  .game .acts button[data-a=like].on { background: #e74c3c; }
+  .drawer .close { display: grid; place-items: center; }
+  aside a .ic { font-size: 21px; }
 EXTRA_CSS-->
 <!--EXPLORAR
 <section class="view" id="v-explorar">
   <header>
     <div><h1>Explorar</h1><p>1.204 juegos en el catálogo</p></div>
-    <div class="search"><input placeholder="Buscar juegos…"><button class="btn">＋ Añadir partida</button></div>
+    <div class="search"><input placeholder="Buscar juegos…"><button class="btn"><span class="ic">add</span>Añadir partida</button></div>
   </header>
   <div class="reco">
-    <div style="font-size:34px">✨</div>
+    <span class="ic fill" style="font-size:34px">auto_awesome</span>
     <div><b>Recomendaciones para ti</b><p>Basadas en lo que tienes, lo que te gusta y a qué juegas más.</p></div>
     <button class="btn">Ver recomendaciones</button>
   </div>
@@ -82,7 +89,7 @@ EXPLORAR-->
 <section class="view" id="v-biblioteca">
   <header>
     <div><h1>Biblioteca</h1><p>5 bibliotecas · 18 juegos</p></div>
-    <div class="search"><input placeholder="Buscar en tus juegos…"><button class="btn">＋ Nueva biblioteca</button></div>
+    <div class="search"><input placeholder="Buscar en tus juegos…"><button class="btn"><span class="ic">add</span>Nueva biblioteca</button></div>
   </header>
   <div class="libs" id="libs"></div>
   <div class="section-h"><h2 id="libTitle">Juegos en mi colección</h2><span id="libCount"></span></div>
@@ -93,10 +100,10 @@ BIBLIOTECA-->
 <!--DRAWER
 <div class="scrim" id="scrim"></div>
 <div class="drawer" id="drawer">
-  <div class="hero"><img id="dImg" alt=""><h2 id="dName"></h2><button class="close" id="dClose">✕</button></div>
+  <div class="hero"><img id="dImg" alt=""><h2 id="dName"></h2><button class="close" id="dClose"><span class="ic">close</span></button></div>
   <div class="body">
     <div class="facts"><div><small>Valoración</small><b id="dRate"></b></div><div><small>Jugadores</small><b id="dPlayers"></b></div><div><small>Duración</small><b id="dTime"></b></div></div>
-    <div class="row2"><button class="btn" id="dOwn">Lo tengo</button><button class="btn light" id="dLike">♡ Me gusta</button><button class="btn light">＋ Biblioteca</button></div>
+    <div class="row2"><button class="btn" id="dOwn">Lo tengo</button><button class="btn light" id="dLike"><span class="ic">favorite</span>Me gusta</button><button class="btn light"><span class="ic">library_add</span>Biblioteca</button></div>
     <p class="desc" id="dDesc"></p>
     <h4>Precios en tiendas</h4>
     <div id="dPrices"></div>
@@ -118,9 +125,9 @@ const liked = new Set(['Emberleaf', 'Arydia']), owned = new Set(['Emberleaf', 'D
 function card(n, status) {
   const g = GAMES[n];
   const st = status ? `<span class="status ${status}">${{ owned: 'Lo tengo', wish: 'Lo quiero', loan: 'Prestado' }[status]}</span>` : '';
-  return `<div class="game" data-n="${n}"><div class="cov"><img src="${COVERS[n]}" alt="${n}"><span class="rate">★ ${g.r}</span>
-    <div class="acts"><button data-a="own" class="${owned.has(n) ? 'on' : ''}" title="Lo tengo">✓</button><button data-a="like" class="${liked.has(n) ? 'on' : ''}" title="Me gusta">♥</button></div>${st}</div>
-    <div class="info"><b>${n}</b><span>👥 ${g.p} · ⏱ ${g.t}</span></div></div>`;
+  return `<div class="game" data-n="${n}"><div class="cov"><img src="${COVERS[n]}" alt="${n}"><span class="rate"><span class="ic fill">star</span> ${g.r}</span>
+    <div class="acts"><button data-a="own" class="${owned.has(n) ? 'on' : ''}" title="Lo tengo"><span class="ic">check</span></button><button data-a="like" class="${liked.has(n) ? 'on' : ''}" title="Me gusta"><span class="ic fill">favorite</span></button></div>${st}</div>
+    <div class="info"><b>${n}</b><span><span class="ic">group</span> ${g.p} · <span class="ic">schedule</span> ${g.t}</span></div></div>`;
 }
 document.querySelectorAll('[data-games]').forEach(el => { el.innerHTML = rows[el.dataset.games].map(i => card(names[i])).join(''); });
 
@@ -159,12 +166,12 @@ function openGame(n) {
   const g = GAMES[n];
   document.getElementById('dImg').src = COVERS[n];
   document.getElementById('dName').textContent = n;
-  document.getElementById('dRate').textContent = '★ ' + g.r;
+  document.getElementById('dRate').innerHTML = '<span class="ic fill">star</span> ' + g.r;
   document.getElementById('dPlayers').textContent = g.p;
   document.getElementById('dTime').textContent = g.t;
   document.getElementById('dDesc').textContent = g.d;
-  document.getElementById('dOwn').textContent = owned.has(n) ? '✓ Lo tengo' : 'Lo tengo';
-  document.getElementById('dLike').textContent = liked.has(n) ? '♥ Me gusta' : '♡ Me gusta';
+  document.getElementById('dOwn').innerHTML = (owned.has(n) ? '<span class="ic">check</span>' : '<span class="ic">add</span>') + 'Lo tengo';
+  document.getElementById('dLike').innerHTML = (liked.has(n) ? '<span class="ic fill">favorite</span>' : '<span class="ic">favorite</span>') + 'Me gusta';
   const base = 38 + names.indexOf(n) * 3.7;
   document.getElementById('dPrices').innerHTML = [['juegosdelamesaredonda.com', 0, 4.9, true], ['dungeonmarvels.com', 4.03, 4.9, true], ['zacatrus.es', 6.5, 0, false]]
     .map(([s, d, sh, st], i) => `<div class="price ${i === 0 ? 'best' : ''}"><b>${s}</b><strong>${(base + d).toFixed(2)} €</strong><span>${sh ? 'Envío ' + sh + ' €' : 'Envío gratis'} · ${st ? 'En stock' : 'Sin stock'}${i === 0 ? ' · Mejor precio' : ''}</span></div>`).join('');

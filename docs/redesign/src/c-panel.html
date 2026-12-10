@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Meeplefy · Propuesta C · Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b7d0e5'/%3E%3Crect x='12' y='12' width='40' height='40' rx='9' fill='%231e3245'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='23' cy='23' r='4'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3Ccircle cx='41' cy='41' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&display=block" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -85,24 +87,28 @@
   .result .hint { color: var(--muted); font-size: 13px; }
   .row { display: flex; gap: 8px; margin-top: 12px; }
   @keyframes pop { from { transform: scale(.3); opacity: 0 } to { transform: none; opacity: 1 } }
+  .ic { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; display: inline-block; vertical-align: middle; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; font-variation-settings: 'FILL' 0, 'wght' 500; }
+  .ic.fill { font-variation-settings: 'FILL' 1, 'wght' 500; }
+  .btn .ic { font-size: 18px; margin: -2px 6px 0 -2px; }
+  .logo img { width: 34px; height: 34px; border-radius: 10px; }
 </style>
 </head>
 <body>
 <aside>
-  <div class="logo"><i>🎲</i>Meeplefy</div>
-  <a class="on" href="#">🏠 Tablero</a>
-  <a href="#">🧭 Explorar</a>
-  <a href="#">📚 Biblioteca</a>
+  <div class="logo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b7d0e5'/%3E%3Crect x='12' y='12' width='40' height='40' rx='9' fill='%231e3245'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='23' cy='23' r='4'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3Ccircle cx='41' cy='41' r='4'/%3E%3C/g%3E%3C/svg%3E" alt="">Meeplefy</div>
+  <a class="on" href="#"><span class="ic">space_dashboard</span>Tablero</a>
+  <a href="#"><span class="ic">explore</span>Explorar</a>
+  <a href="#"><span class="ic">collections_bookmark</span>Biblioteca</a>
   <div class="sep">Mis bibliotecas</div>
-  <a href="#">♟️ Para dos</a>
-  <a href="#">🍕 Noche de amigos</a>
-  <a href="#">⏳ Partidas largas</a>
+  <a href="#"><span class="ic">group</span>Para dos</a>
+  <a href="#"><span class="ic">celebration</span>Noche de amigos</a>
+  <a href="#"><span class="ic">hourglass_bottom</span>Partidas largas</a>
   <div class="user"><div class="avatar">L</div><div>Lucía<small>demo@meeplefy.dev</small></div></div>
 </aside>
 <main>
   <header>
     <div><h1>Tablero</h1><p>Miércoles, 10 de diciembre</p></div>
-    <div class="search"><input placeholder="Buscar juegos…"><button class="btn">＋ Añadir partida</button></div>
+    <div class="search"><input placeholder="Buscar juegos…"><button class="btn"><span class="ic">add</span>Añadir partida</button></div>
   </header>
 
   <div class="grid">
@@ -116,7 +122,7 @@
       <div class="in">
         <div><span class="pill">Última partida · 9 dic · 2 jugadores</span><h2>Emberleaf</h2><span style="opacity:.8">3 rondas · 52 min</span></div>
         <div class="score">
-          <div>🏆<div class="bar"><span style="width:100%"></span></div>Lucía · 74</div>
+          <div><span class="ic fill">emoji_events</span><div class="bar"><span style="width:100%"></span></div>Lucía · 74</div>
           <div>&nbsp;<div class="bar"><span style="width:82%;opacity:.6"></span></div>Nora · 61</div>
         </div>
         <div><button class="btn light">Ver partida</button></div>
