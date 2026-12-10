@@ -45,10 +45,11 @@ const actionSx = (on, onColor) => ({
 });
 
 // Cover card: square image, rating, quick "own" and "like" buttons, and details below.
-const GameCard = ({game, status, onViewMore}) => {
+// `corner` replaces the quick buttons (used for the remove button in a library).
+const GameCard = ({game, status, liked: likedProp, onViewMore, corner}) => {
     const {user} = useAuth();
     const [owned, setOwned] = useState((status ?? game.status) === 'owned');
-    const [liked, setLiked] = useState(!!game.liked);
+    const [liked, setLiked] = useState(!!(likedProp ?? game.liked));
     const shownStatus = status ?? null;
     const rating = parseFloat(game.average_rating);
 
@@ -87,8 +88,11 @@ const GameCard = ({game, status, onViewMore}) => {
                         <StarIcon sx={{fontSize: 14}}/>{rating.toFixed(1)}
                     </Box>
                 )}
+                {corner && (
+                    <Box sx={{position: 'absolute', right: 8, top: 8, zIndex: 2}} onClick={(e) => e.stopPropagation()}>{corner}</Box>
+                )}
                 <Box className="quick-actions"
-                     sx={{position: 'absolute', right: 8, top: 8, display: 'flex', gap: 0.75, opacity: {xs: 1, md: 0}, transition: 'opacity .15s'}}>
+                     sx={{position: 'absolute', right: 8, top: 8, display: corner ? 'none' : 'flex', gap: 0.75, opacity: {xs: 1, md: 0}, transition: 'opacity .15s'}}>
                     <Tooltip title={owned ? 'Lo tengo' : 'Marcar como «Lo tengo»'}>
                         <IconButton size="small" aria-pressed={owned} onClick={(e) => toggle(e, 'owned')} sx={actionSx(owned, colors.navy)}>
                             <CheckIcon/>
