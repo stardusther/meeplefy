@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
-import {Box, Divider,} from "@mui/material";
+import {Box, Button} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 import api from "../../axiosConfig";
 import {useSnackbar} from 'notistack';
 
@@ -10,8 +11,10 @@ import {useAuth} from "../../common/AuthContext.jsx";
 import DiceSelector from "../Dice/DiceSelector.jsx";
 import MetricsCards from "./MetricsCards.jsx";
 import GameDetailsDialog from "./GameDetailsDialog.jsx";
-import LatestGamesCarousel from "./LatestGamesCarrousel.jsx";
-import UserStats from "./UserStats.jsx";
+import LastPlayCard from "./LastPlayCard.jsx";
+import LatestPlaysList from "./LatestPlaysList.jsx";
+import {MostPlayedGamesCard, PlayedWithCard, PlaysPerMonthCard, useUserStats} from "./UserStats.jsx";
+import PageHeader from "../../common/PageHeader.jsx";
 import GameDialogStepper from "./GameDialog/GameDialogStepper.jsx"; // spanish locale
 dayjs.locale('es');
 
@@ -23,11 +26,11 @@ const Plays = () => {
     const [latestGames, setLatestGames] = useState([]);
     const [selectedGame, setSelectedGame] = useState(null);
     const [openDialog, setOpenDialog] = useState(false);
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [openAddDialog, setOpenAddDialog] = useState(false);
     const [wantsCalendarEvent, setWantsCalendarEvent] = useState(false);
     const [availablePlayers, setAvailablePlayers] = useState([]);
     const [statsRefreshKey, setStatsRefreshKey] = useState(0);
+    const stats = useUserStats(statsRefreshKey);
 
     const [newGame, setNewGame] = useState({
         boardgame: "",
@@ -316,9 +319,39 @@ const Plays = () => {
         setNewGame(getEmptyGame());
     };
 
+    const startNewPlay = () => {
+        setSelectedGame(null);
+        setSearchTerm("");
+        setOpenAddDialog(true);
+    };
+
+    const grid = (cols) => ({gridColumn: {xs: '1 / -1', lg: `span ${cols}`}, minWidth: 0});
+
     return (
-        <Box sx={{p: 3}}>
-            <MetricsCards metrics={metrics}/>
+        <Box>
+            <PageHeader
+                title="Tablero"
+                subtitle={dayjs().format('dddd, D [de] MMMM').replace(/^./, (c) => c.toUpperCase())}
+            >
+                <Button variant="contained" startIcon={<AddIcon/>} onClick={startNewPlay}>
+                    Añadir partida
+                </Button>
+            </PageHeader>
+
+            <MetricsCards metrics={{...metrics, winRate: stats.winRate}} playsPerMonth={stats.playsPerMonth}/>
+
+            <Box sx={{display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 2.25, mt: 2.25}}>
+                <Box sx={grid(6)}>
+                    <LastPlayCard game={latestGames[0]} onOpen={fetchGameDetails} onAdd={startNewPlay}/>
+                </Box>
+                <Box sx={grid(6)}>
+                    <LatestPlaysList games={latestGames.slice(1, 6)} userId={user.id} onOpen={fetchGameDetails}/>
+                </Box>
+                <Box sx={grid(7)}><PlaysPerMonthCard data={stats.playsPerMonth}/></Box>
+                <Box sx={grid(5)}><DiceSelector/></Box>
+                <Box sx={grid(7)}><MostPlayedGamesCard data={stats.mostPlayedGames}/></Box>
+                <Box sx={grid(5)}><PlayedWithCard data={stats.mostPlayedWith}/></Box>
+            </Box>
 
             <GameDialogStepper
                 open={openAddDialog}
@@ -342,13 +375,6 @@ const Plays = () => {
                 setWantsCalendarEvent={setWantsCalendarEvent}
             />
 
-            <LatestGamesCarousel latestGames={latestGames} fetchGameDetails={fetchGameDetails}
-                                 currentIndex={currentIndex} setOpenAddDialog={() => {
-                setSelectedGame(null);
-                setSearchTerm("");
-                setOpenAddDialog(true);
-            }}/>
-
             {selectedGame && (
                 <GameDetailsDialog
                     open={openDialog}
@@ -361,10 +387,6 @@ const Plays = () => {
                     onDelete={() => handleDeleteGame(selectedGame.id)}
                 />
             )}
-
-            <Divider sx={{marginTop: 10}}/>
-            <DiceSelector/>
-            <UserStats refreshTrigger={statsRefreshKey}/>
         </Box>
     );
 };

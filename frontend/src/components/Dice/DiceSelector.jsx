@@ -1,185 +1,110 @@
-import {useEffect, useRef, useState} from 'react';
+import {useState} from 'react';
+import {Box, Button, Typography} from '@mui/material';
 import AnimatedDiceShape from './AnimatedDiceShape';
 import {D10Icon, D12Icon, D20Icon, D4Icon, D6Icon, D8Icon} from './DiceIcons';
+import DashboardCard from '../../common/DashboardCard.jsx';
+import {colors} from '../../themes/theme.js';
 
 const DICE_TYPES = [
-    {sides: 4, color: '#f39c12', Icon: D4Icon, scale: 1},
-    {sides: 6, color: '#2ecc71', Icon: D6Icon, scale: 1},
-    {sides: 8, color: '#3498db', Icon: D8Icon, scale: 1},
-    {sides: 10, color: '#9b59b6', Icon: D10Icon, scale: 1},
-    {sides: 12, color: '#1abc9c', Icon: D12Icon, scale: 1},
-    {sides: 20, color: '#e74c3c', Icon: D20Icon, scale: 1},
+    {sides: 4, Icon: D4Icon},
+    {sides: 6, Icon: D6Icon},
+    {sides: 8, Icon: D8Icon},
+    {sides: 10, Icon: D10Icon},
+    {sides: 12, Icon: D12Icon},
+    {sides: 20, Icon: D20Icon},
 ];
 
+// Pick dice with a click (right click removes one), then roll them all.
 export default function DiceSelector() {
     const [diceCounts, setDiceCounts] = useState({});
     const [rollTrigger, setRollTrigger] = useState(0);
-    const [initializing, setInitializing] = useState(true);
-    const hasInteracted = useRef(false);
+    const [results, setResults] = useState({});
 
-    const addDie = (sides) => {
-        setDiceCounts((prev) => ({...prev, [sides]: (prev[sides] || 0) + 1}));
-        hasInteracted.current = true;
-    };
-
-    const removeDie = (sides) => {
+    const changeDie = (sides, delta) => {
         setDiceCounts((prev) => {
-            const current = prev[sides] || 0;
-            if (current <= 1) {
-                const {[sides]: _, ...rest} = prev;
-                return rest;
-            }
-            return {...prev, [sides]: current - 1};
+            const next = Math.max(0, (prev[sides] || 0) + delta);
+            const {[sides]: _, ...rest} = prev;
+            return next ? {...rest, [sides]: next} : rest;
         });
-        hasInteracted.current = true;
     };
 
     const clearAll = () => {
         setDiceCounts({});
+        setResults({});
     };
 
-    const handleRollAll = () => {
-        setRollTrigger((prev) => prev + 1);
-    };
-
-    useEffect(() => {
-        if (!initializing && !hasInteracted.current) {
-            setRollTrigger(0);
-        }
-        setInitializing(false);
-    }, [diceCounts]);
+    const dice = DICE_TYPES.flatMap(({sides}) =>
+        Array.from({length: diceCounts[sides] || 0}, (_, i) => ({sides, key: `${sides}-${i}`})));
+    const rolled = dice.filter((d) => results[d.key] !== undefined);
+    const total = rolled.reduce((sum, d) => sum + results[d.key], 0);
 
     return (
-        <div style={{padding: '2rem', maxWidth: 900, margin: '0 auto'}}>
-            <h2 style={{textAlign: 'center', marginBottom: '1rem'}}>
-                Selecciona los dados a lanzar
-            </h2>
-            <p style={{
-                textAlign: 'center',
-                fontSize: '0.85rem',
-                marginBottom: '1.5rem',
-                color: '#666'
-            }}>
-                Haz clic derecho para eliminar la selección
-            </p>
-
-            <div
-                style={{
-                    display: 'flex',
-                    gap: '1.5rem',
-                    justifyContent: 'center',
-                    marginBottom: '2rem',
-                    flexWrap: 'wrap',
-                }}
-            >
-                {DICE_TYPES.map(({sides, color, Icon, scale}) => (
-                    <div
+        <DashboardCard title="Dados" sx={{height: '100%'}}>
+            <Box sx={{display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 1}}>
+                {DICE_TYPES.map(({sides, Icon}) => (
+                    <Box
                         key={sides}
-                        onClick={() => addDie(sides)}
-                        onContextMenu={(e) => {
-                            e.preventDefault();
-                            removeDie(sides);
-                        }}
-                        style={{
-                            cursor: 'pointer',
+                        role="button"
+                        aria-label={`Añadir un dado de ${sides} caras`}
+                        title="Clic para añadir, clic derecho para quitar"
+                        onClick={() => changeDie(sides, 1)}
+                        onContextMenu={(e) => { e.preventDefault(); changeDie(sides, -1); }}
+                        sx={{
                             position: 'relative',
-                            transition: 'transform 0.2s',
-                            transform: `scale(${scale})`,
+                            cursor: 'pointer',
+                            userSelect: 'none',
+                            transition: 'transform .15s',
+                            '&:hover': {transform: 'translateY(-2px)'},
+                            '&:active': {transform: 'scale(.95)'},
+                            '& svg': {width: '100%', height: 'auto', display: 'block'},
                         }}
-                        onMouseDown={(e) => (e.currentTarget.style.transform = `scale(${scale * 1.1})`)}
-                        onMouseUp={(e) => (e.currentTarget.style.transform = `scale(${scale})`)}
-                        onMouseLeave={(e) => (e.currentTarget.style.transform = `scale(${scale})`)}
                     >
-                        <Icon size={60} fill={color}>
-                            <text
-                                x="50%"
-                                y="50%"
-                                fontSize="25"
-                                fill="white"
-                                fontWeight="bold"
-                            >
-                                {sides}
-                            </text>
+                        <Icon size={100} fill={colors.dice[sides]}>
+                            <text x="50%" y="50%" fontSize="30" fill="white" fontWeight="800">{sides}</text>
                         </Icon>
                         {diceCounts[sides] > 0 && (
-                            <div
-                                style={{
-                                    position: 'absolute',
-                                    top: '-10px',
-                                    right: '-10px',
-                                    background: '#333',
-                                    color: 'white',
-                                    borderRadius: '50%',
-                                    padding: '4px 8px',
-                                    fontSize: '0.8rem',
-                                }}
-                            >
-                                x{diceCounts[sides]}
-                            </div>
+                            <Box sx={{position: 'absolute', top: -6, right: -4, backgroundColor: colors.navy, color: '#fff',
+                                fontSize: 11, fontWeight: 600, borderRadius: 99, px: 0.75, lineHeight: '18px'}}>
+                                ×{diceCounts[sides]}
+                            </Box>
                         )}
-                    </div>
+                    </Box>
                 ))}
-            </div>
+            </Box>
 
-            <div style={{textAlign: 'center', marginBottom: '2rem'}}>
-                <button
-                    onClick={handleRollAll}
-                    style={{
-                        padding: '0.6rem 1.4rem',
-                        backgroundColor: '#6c5ce7',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '1rem',
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-                        marginRight: '1rem',
-                    }}
-                >
-                    Lanzar todos 🎲
-                </button>
-                <button
-                    onClick={clearAll}
-                    style={{
-                        padding: '0.6rem 1.4rem',
-                        backgroundColor: '#9f2223',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '1rem',
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-                    }}
-                >
-                    Borrar todos ❌
-                </button>
-            </div>
+            <Box sx={{mt: 1.75, minHeight: 64, backgroundColor: colors.surface, borderRadius: '12px', p: 1.25,
+                display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center'}}>
+                {dice.length === 0 ? (
+                    <Typography sx={{color: colors.muted, fontSize: 13, px: 0.5}}>
+                        Elige dados arriba. Clic derecho para quitar uno.
+                    </Typography>
+                ) : (
+                    <>
+                        {dice.map(({sides, key}, i) => (
+                            <AnimatedDiceShape
+                                key={key}
+                                sides={sides}
+                                size={48}
+                                color={colors.dice[sides]}
+                                rollingTrigger={rollTrigger}
+                                shouldPlaySound={i === 0}
+                                onFinalResult={(v) => setResults((r) => ({...r, [key]: v}))}
+                            />
+                        ))}
+                        {rolled.length > 0 && (
+                            <Typography sx={{ml: 'auto', fontWeight: 700, whiteSpace: 'nowrap', px: 0.5}}>Total {total}</Typography>
+                        )}
+                    </>
+                )}
+            </Box>
 
-            <div
-                style={{
-                    backgroundColor: 'white',
-                    padding: '1.5rem',
-                    borderRadius: '12px',
-                    boxShadow: '0 0 8px rgba(0,0,0,0.1)',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '1rem',
-                    justifyContent: 'center',
-                }}
-            >
-                {Object.entries(diceCounts).flatMap(([sides, count], groupIndex) => {
-                    const {color} = DICE_TYPES.find((d) => d.sides === parseInt(sides)) || {};
-                    return Array.from({length: count}).map((_, i) => (
-                        <AnimatedDiceShape
-                            key={`${sides}-${i}`}
-                            sides={parseInt(sides)}
-                            color={color}
-                            rollingTrigger={rollTrigger}
-                            shouldPlaySound={i === 0 && groupIndex === 0}
-                        />
-                    ));
-                })}
-            </div>
-        </div>
+            <Box sx={{display: 'flex', gap: 1, mt: 1.5}}>
+                <Button variant="contained" disabled={dice.length === 0} onClick={() => setRollTrigger((t) => t + 1)}>Lanzar</Button>
+                <Button onClick={clearAll} disabled={dice.length === 0}
+                        sx={{backgroundColor: colors.surfaceAlt, color: colors.ink, '&:hover': {backgroundColor: '#e2eaf2'}}}>
+                    Borrar
+                </Button>
+            </Box>
+        </DashboardCard>
     );
 }

@@ -2,56 +2,79 @@ import {useEffect, useState} from 'react';
 import {
     Box,
     Button,
-    Chip,
+    Card,
+    CircularProgress,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
     IconButton,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
+    InputAdornment,
+    ListItemIcon,
+    Menu,
+    MenuItem,
     TextField,
     Typography
 } from '@mui/material';
+import {useNavigate} from 'react-router-dom';
+import {useSnackbar} from 'notistack';
+import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import CollectionsBookmarkOutlinedIcon from '@mui/icons-material/CollectionsBookmarkOutlined';
+
 import {useAuth} from '../../common/AuthContext';
 import api from '../../axiosConfig';
-import {useSnackbar} from 'notistack';
-import EditIcon from '@mui/icons-material/Edit';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import AddIcon from '@mui/icons-material/Add';
-import CollectionsBookmarkTwoToneIcon from '@mui/icons-material/CollectionsBookmarkTwoTone';
-import DeleteIcon from '@mui/icons-material/Delete';
-import {useNavigate} from 'react-router-dom';
-import SearchBar from "../../common/SearchBar.jsx";
+import PageHeader from '../../common/PageHeader.jsx';
+import {colors} from '../../themes/theme.js';
+
+// Libraries the app creates for every user: they can't be renamed or deleted.
+export const AUTOMATIC_LIBRARIES = ['Juegos en mi colección', 'Juegos que me gustan'];
+
+export const searchFieldSx = {
+    width: {xs: '100%', sm: 280},
+    '& .MuiOutlinedInput-root': {backgroundColor: 'rgba(255,255,255,.85)', '& fieldset': {border: 0}},
+    '& .Mui-focused': {backgroundColor: '#fff', boxShadow: `0 0 0 2px ${colors.accent}`},
+};
+
+const Mosaic = ({games}) => {
+    const covers = games.map((g) => g.boardgame_data?.image).filter(Boolean).slice(0, 4);
+    if (covers.length === 0) {
+        return (
+            <Box sx={{aspectRatio: '1', borderRadius: '12px', backgroundColor: colors.surface, display: 'grid', placeItems: 'center', color: colors.accent}}>
+                <CollectionsBookmarkOutlinedIcon sx={{fontSize: 44}}/>
+            </Box>
+        );
+    }
+    const tiles = Array.from({length: 4}, (_, i) => covers[i % covers.length]);
+    return (
+        <Box sx={{display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: '1fr 1fr', gap: '3px', borderRadius: '12px', overflow: 'hidden', aspectRatio: '1'}}>
+            {tiles.map((src, i) => (
+                <Box key={i} component="img" src={src} alt="" loading="lazy" sx={{width: '100%', height: '100%', minHeight: 0, objectFit: 'cover', display: 'block'}}/>
+            ))}
+        </Box>
+    );
+};
 
 const LibraryList = () => {
     const {user} = useAuth();
-    const [libraries, setLibraries] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [open, setOpen] = useState(false);
-    const [selectedLibrary, setSelectedLibrary] = useState(null);
-    const [newLibraryName, setNewLibraryName] = useState('');
     const {enqueueSnackbar} = useSnackbar();
     const navigate = useNavigate();
+
+    const [libraries, setLibraries] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [searchText, setSearchText] = useState('');
-    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-    const [libraryToDelete, setLibraryToDelete] = useState(null);
 
-    const protectedTitles = ['Juegos en mi colección', 'Juegos que me gustan'];
+    const [editing, setEditing] = useState(null); // {library|null} when the name dialog is open
+    const [libraryName, setLibraryName] = useState('');
+    const [toDelete, setToDelete] = useState(null);
+    const [menu, setMenu] = useState(null); // {anchor, library}
 
-    const fetchLibraries = async (search = "") => {
+    const fetchLibraries = async (search = '') => {
         try {
-            const response = await api.get('/library/', {
-                params: {
-                    user: user.id,
-                    search: search || undefined,
-                },
-            });
+            const response = await api.get('/library/', {params: {user: user.id, search: search || undefined}});
             setLibraries(response.data.results);
         } catch (err) {
             console.error('Error fetching libraries:', err);
@@ -62,228 +85,153 @@ const LibraryList = () => {
     };
 
     useEffect(() => {
-        fetchLibraries(searchText);
+        const timer = setTimeout(() => fetchLibraries(searchText), 250);
+        return () => clearTimeout(timer);
     }, [user.id, searchText]);
 
-    const handleOpenDialog = (library) => {
-        setSelectedLibrary(library);
-        setNewLibraryName(library ? library.title : '');
-        setOpen(true);
-    };
+    // Automatic libraries first, then the rest in their original order.
+    const sorted = [...libraries].sort((a, b) =>
+        (AUTOMATIC_LIBRARIES.includes(b.title) ? 1 : 0) - (AUTOMATIC_LIBRARIES.includes(a.title) ? 1 : 0));
+    const totalGames = new Set(libraries.flatMap((l) => l.boardgames_data.map((g) => g.boardgame))).size;
 
-    const handleCloseDialog = () => {
-        setOpen(false);
-        setSelectedLibrary(null);
-        setNewLibraryName('');
+    const openNameDialog = (library) => {
+        setEditing({library});
+        setLibraryName(library ? library.title : '');
     };
 
     const handleSaveLibrary = async () => {
+        const title = libraryName.trim();
+        if (!title) return;
         try {
-            if (selectedLibrary) {
-                await api.patch(`/library/${selectedLibrary.id}/`, {
-                    title: newLibraryName,
-                });
-                enqueueSnackbar('Biblioteca actualizada con éxito', {variant: 'success'});
+            if (editing.library) {
+                await api.patch(`/library/${editing.library.id}/`, {title});
+                enqueueSnackbar('Biblioteca actualizada', {variant: 'success'});
             } else {
-                await api.post('/library/', {
-                    title: newLibraryName,
-                    user: user.id,
-                });
-                enqueueSnackbar('Biblioteca creada con éxito', {variant: 'success'});
+                await api.post('/library/', {title, user: user.id});
+                enqueueSnackbar('Biblioteca creada', {variant: 'success'});
             }
-
-            const response = await api.get('/library/', {
-                params: {user: user.id},
-            });
-            setLibraries(response.data.results);
-            handleCloseDialog();
+            setEditing(null);
+            fetchLibraries(searchText);
         } catch (err) {
             console.error('Error saving library:', err);
-            enqueueSnackbar('Error al guardar la librería', {variant: 'error'});
+            enqueueSnackbar('Error al guardar la biblioteca', {variant: 'error'});
         }
-    };
-
-    const confirmDeleteLibrary = (library) => {
-        if (protectedTitles.includes(library.title)) {
-            enqueueSnackbar('Esta biblioteca no se puede eliminar.', {variant: 'warning'});
-            return;
-        }
-        setLibraryToDelete(library);
-        setDeleteDialogOpen(true);
     };
 
     const handleDeleteLibrary = async () => {
-        if (!libraryToDelete) return;
-
+        if (!toDelete) return;
         try {
-            setLibraries(prev => prev.filter(lib => lib.id !== libraryToDelete.id)); // animación
-            await api.delete(`/library/${libraryToDelete.id}/`);
-            enqueueSnackbar('Biblioteca eliminada con éxito', {variant: 'success'});
+            await api.delete(`/library/${toDelete.id}/`);
+            setLibraries((prev) => prev.filter((lib) => lib.id !== toDelete.id));
+            enqueueSnackbar('Biblioteca eliminada', {variant: 'success'});
         } catch (err) {
             console.error('Error deleting library:', err);
             enqueueSnackbar('Error al eliminar la biblioteca', {variant: 'error'});
         } finally {
-            setDeleteDialogOpen(false);
-            setLibraryToDelete(null);
+            setToDelete(null);
         }
     };
 
-
-
-    if (loading) return <Typography>Loading libraries...</Typography>;
-
     return (
-        <Box sx={{mx: "auto", p: 2}}>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                <Box display="flex" alignItems="center">
-                    <CollectionsBookmarkTwoToneIcon fontSize="large"
-                                                    sx={{mr: 1, color: "primary.main"}}/>
-                    <Typography variant="h4">Mis Bibliotecas</Typography>
-                </Box>
-
-                <Button variant="contained" color="primary" onClick={() => handleOpenDialog(null)}>
-                    <AddIcon/> Añadir biblioteca
+        <Box>
+            <PageHeader
+                title="Biblioteca"
+                subtitle={loading ? ' ' : `${libraries.length} ${libraries.length === 1 ? 'biblioteca' : 'bibliotecas'} · ${totalGames} juegos`}
+            >
+                <TextField
+                    size="small"
+                    placeholder="Buscar bibliotecas…"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    InputProps={{startAdornment: <InputAdornment position="start"><SearchIcon sx={{color: colors.muted}}/></InputAdornment>}}
+                    sx={searchFieldSx}
+                />
+                <Button variant="contained" startIcon={<AddIcon/>} onClick={() => openNameDialog(null)} sx={{whiteSpace: 'nowrap'}}>
+                    Nueva biblioteca
                 </Button>
-            </Box>
+            </PageHeader>
 
-            <SearchBar
-                placeholder="Buscar por nombre de biblioteca..."
-                sx={{width: '50%'}}
-                onSearch={(text) => setSearchText(text)}
-            />
-
-            <TableContainer component={Paper} sx={{borderRadius: 2, boxShadow: 2}}>
-                <Table>
-                    <TableHead>
-                        <TableRow sx={{backgroundColor: "rgb(243,243,243)"}}>
-                            <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
-                                Nombre
-                            </TableCell>
-                            <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
-                                Núm. juegos
-                            </TableCell>
-                            <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
-                                Categorías
-                            </TableCell>
-                            <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
-                                Etiquetas
-                            </TableCell>
-                            <TableCell align="center" sx={{fontWeight: "bold", color: "black"}}>
-                                Acciones
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {libraries.map((library) => (
-                            <TableRow key={library.id} sx={{borderBottom: "1px solid #e0e0e0"}}>
-                                <TableCell align="center">{library.title}</TableCell>
-                                <TableCell
-                                    align="center">{library.boardgames_data.length}</TableCell>
-
-                                <TableCell align="center">
-                                    {library.categories?.map((cat, idx) => (
-                                        <Chip
-                                            key={`cat-${idx}`}
-                                            label={cat}
-                                            sx={{
-                                                mx: 0.25,
-                                                backgroundColor: 'primary.main',
-                                                color: 'white',
-                                                borderRadius: 1,
-                                                fontWeight: 'bold',
-                                                height: 24,
-                                                px: 1,
-                                            }}
-                                        />
-
-                                    ))}
-                                </TableCell>
-                                <TableCell align="center">
-                                    {library.tags?.map((tag, idx) => (
-                                        <Chip
-                                            key={`tag-${idx}`}
-                                            label={tag}
-                                            sx={{
-                                                mx: 0.25,
-                                                backgroundColor: 'secondary.main',
-                                                color: 'white',
-                                                borderRadius: 1,
-                                                fontWeight: 'bold',
-                                                height: 24,
-                                                px: 1,
-                                            }}
-                                        />
-
-                                    ))}
-                                </TableCell>
-                                <TableCell align="center">
-                                    <IconButton color="primary"
-                                                onClick={() => navigate(`/library/${library.id}`)}>
-                                        <VisibilityIcon/>
-                                    </IconButton>
-                                    {!protectedTitles.includes(library.title) && (
-                                        <IconButton color="secondary"
-                                                    onClick={() => handleOpenDialog(library)}>
-                                            <EditIcon/>
+            {loading ? (
+                <Box sx={{display: 'flex', justifyContent: 'center', py: 8}}><CircularProgress/></Box>
+            ) : sorted.length === 0 ? (
+                <Typography sx={{color: colors.subtle}}>
+                    {searchText ? 'No hay bibliotecas con ese nombre.' : 'Todavía no tienes bibliotecas.'}
+                </Typography>
+            ) : (
+                <Box sx={{display: 'grid', gap: 2, gridTemplateColumns: {xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(4, 1fr)', lg: 'repeat(5, 1fr)'}}}>
+                    {sorted.map((library) => {
+                        const automatic = AUTOMATIC_LIBRARIES.includes(library.title);
+                        const count = library.boardgames_data.length;
+                        return (
+                            <Card key={library.id} onClick={() => navigate(`/library/${library.id}`)}
+                                  sx={{p: 1.75, cursor: 'pointer', transition: 'transform .18s, box-shadow .18s',
+                                      '&:hover': {transform: 'translateY(-3px)', boxShadow: '0 12px 28px rgba(24,35,46,.12)'}}}>
+                                <Mosaic games={library.boardgames_data}/>
+                                <Box sx={{display: 'flex', alignItems: 'flex-start', gap: 0.5, mt: 1.25}}>
+                                    <Box sx={{minWidth: 0, flex: 1, px: 0.5}}>
+                                        <Typography noWrap title={library.title} sx={{fontWeight: 600, fontSize: 14}}>{library.title}</Typography>
+                                        <Typography sx={{color: colors.muted, fontSize: 13}}>
+                                            {count} {count === 1 ? 'juego' : 'juegos'}
+                                            {automatic && (
+                                                <Box component="span" sx={{ml: 1, fontSize: 10, fontWeight: 600, backgroundColor: colors.surfaceAlt, px: 0.9, py: 0.25, borderRadius: 99}}>
+                                                    Automática
+                                                </Box>
+                                            )}
+                                        </Typography>
+                                    </Box>
+                                    {!automatic && (
+                                        <IconButton size="small" aria-label={`Opciones de ${library.title}`}
+                                                    onClick={(e) => { e.stopPropagation(); setMenu({anchor: e.currentTarget, library}); }}>
+                                            <MoreHorizIcon fontSize="small"/>
                                         </IconButton>
                                     )}
+                                </Box>
+                            </Card>
+                        );
+                    })}
+                </Box>
+            )}
 
-                                    {!protectedTitles.includes(library.title) && (
-                                        <IconButton color="error"
-                                                    onClick={() => confirmDeleteLibrary(library)}>
+            <Menu anchorEl={menu?.anchor} open={!!menu} onClose={() => setMenu(null)}>
+                <MenuItem onClick={() => { openNameDialog(menu.library); setMenu(null); }}>
+                    <ListItemIcon><EditOutlinedIcon fontSize="small"/></ListItemIcon>Cambiar nombre
+                </MenuItem>
+                <MenuItem onClick={() => { setToDelete(menu.library); setMenu(null); }} sx={{color: 'error.main'}}>
+                    <ListItemIcon><DeleteOutlineIcon fontSize="small" color="error"/></ListItemIcon>Eliminar
+                </MenuItem>
+            </Menu>
 
-                                            <DeleteIcon/>
-                                        </IconButton>
-                                    )}
-
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-
-            <Dialog open={open} onClose={handleCloseDialog}>
-                <DialogTitle>{selectedLibrary ? "Editar Biblioteca" : "Añadir Nueva Biblioteca"}</DialogTitle>
+            <Dialog open={!!editing} onClose={() => setEditing(null)} fullWidth maxWidth="xs">
+                <DialogTitle>{editing?.library ? 'Cambiar nombre' : 'Nueva biblioteca'}</DialogTitle>
                 <DialogContent>
                     <TextField
+                        autoFocus
                         fullWidth
-                        variant="outlined"
                         label="Nombre de la biblioteca"
-                        value={newLibraryName}
-                        onChange={(e) => setNewLibraryName(e.target.value)}
+                        value={libraryName}
+                        onChange={(e) => setLibraryName(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') handleSaveLibrary(); }}
                         margin="dense"
-                        disabled={protectedTitles.includes(newLibraryName)}
                     />
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleCloseDialog}>Cancelar</Button>
-                    <Button onClick={handleSaveLibrary} variant="contained" color="primary">
-                        Guardar
-                    </Button>
+                <DialogActions sx={{px: 3, pb: 2}}>
+                    <Button onClick={() => setEditing(null)} color="inherit">Cancelar</Button>
+                    <Button onClick={handleSaveLibrary} variant="contained" disabled={!libraryName.trim()}>Guardar</Button>
                 </DialogActions>
             </Dialog>
 
-            <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-                <DialogTitle>Eliminar Biblioteca</DialogTitle>
+            <Dialog open={!!toDelete} onClose={() => setToDelete(null)} maxWidth="xs">
+                <DialogTitle>¿Eliminar «{toDelete?.title}»?</DialogTitle>
                 <DialogContent>
-                    <Typography>
-                        ¿Estás seguro de que deseas eliminar la biblioteca{' '}
-                        <strong>{libraryToDelete?.title}</strong>? Esta acción no se puede deshacer.
+                    <Typography sx={{color: colors.subtle}}>
+                        Se borra la biblioteca, no los juegos. Esta acción no se puede deshacer.
                     </Typography>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setDeleteDialogOpen(false)}>Cancelar</Button>
-                    <Button
-                        onClick={handleDeleteLibrary}
-                        variant="contained"
-                        color="error"
-                    >
-                        Eliminar
-                    </Button>
+                <DialogActions sx={{px: 3, pb: 2}}>
+                    <Button onClick={() => setToDelete(null)} color="inherit">Cancelar</Button>
+                    <Button onClick={handleDeleteLibrary} variant="contained" color="error">Eliminar</Button>
                 </DialogActions>
             </Dialog>
-
         </Box>
     );
 };

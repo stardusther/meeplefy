@@ -4,184 +4,99 @@ import {
     Dialog,
     DialogActions,
     DialogContent,
-    DialogTitle,
-    Paper,
-    Stack,
+    IconButton,
     Table,
     TableBody,
     TableCell,
-    TableContainer,
     TableHead,
     TableRow,
     Typography
 } from "@mui/material";
-import EventIcon from '@mui/icons-material/Event';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import dayjs from 'dayjs';
+import {colors} from '../../themes/theme.js';
 
-const podioEmojis = ["🥇", "🥈", "🥉"];
+const MEDALS = ['#f6c344', '#b9c3cc', '#d39a68'];
 
 const GameDetailsDialog = ({open, onClose, game, onEdit, onDelete}) => {
     if (!game) return null;
 
-    const playerIds = game.player_scores.map((p) => p.id);
-    const playerMap = game.player_scores.reduce((acc, p) => {
-        acc[p.id] = {
-            name: p.player_data?.name || "—",
-            totalScore: p.total_score,
-        };
-        return acc;
-    }, {});
+    const scoreFor = (round, playerScoreId) =>
+        round.round_scores.find((rs) => rs.player_score === playerScoreId)?.score ?? '—';
+    const sortedScores = [...game.player_scores].sort((a, b) => b.total_score - a.total_score);
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-            <DialogTitle sx={{textAlign: 'center'}}>Detalles de la partida </DialogTitle>
-            <DialogContent>
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+            <Box sx={{position: 'relative', height: 180, color: '#fff'}}>
+                <Box component="img" src={game.boardgame_data?.image} alt=""
+                     sx={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover'}}/>
+                <Box sx={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(14,24,34,.1) 20%, rgba(14,24,34,.88))'}}/>
+                <IconButton onClick={onClose} aria-label="Cerrar"
+                            sx={{position: 'absolute', top: 12, right: 12, backgroundColor: 'rgba(255,255,255,.9)', '&:hover': {backgroundColor: '#fff'}}}>
+                    <CloseIcon fontSize="small"/>
+                </IconButton>
+                <Box sx={{position: 'absolute', left: 24, right: 24, bottom: 16}}>
+                    <Typography variant="h3" component="h2">{game.boardgame_data?.name}</Typography>
+                    <Typography sx={{opacity: .85, mt: 0.5}}>
+                        {dayjs(game.date).format('D [de] MMMM [de] YYYY · HH:mm')}
+                    </Typography>
+                </Box>
+            </Box>
 
-                {/* Fecha y ganador juntos */}
-                <Stack direction="row" spacing={3} alignItems="center" justifyContent="center"
-                       mb={2}>
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                        <EventIcon color="action"/>
-                        <Typography variant="body1">
-                            {new Date(game.date).toLocaleDateString("es-ES", {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                            })}
-                        </Typography>
-                    </Stack>
-                    {/*<Stack direction="row" alignItems="center" spacing={1}>*/}
-                    {/*    <EmojiEventsIcon color="warning"/>*/}
-                    {/*    <Typography variant="body1">*/}
-                    {/*        Ganador: <strong>{game.winner?.name || "N/A"}</strong>*/}
-                    {/*    </Typography>*/}
-                    {/*</Stack>*/}
-                </Stack>
-
-                {/* Podio 🏆 */}
-                {game.podium && game.podium.length > 0 && (
-                    <Box textAlign="center" mb={4} sx={{mt: 6}}>
-                        {/*<Typography variant="h6" gutterBottom>Podio</Typography>*/}
-                        <Stack direction="row" justifyContent="center" spacing={4}>
-                            {game.podium.map((entry, index) => (
-                                <Box key={index} sx={{textAlign: 'center'}}>
-                                    <Typography variant="h3">{podioEmojis[index]}</Typography>
-                                    <Typography variant="subtitle1"
-                                                fontWeight="bold">{entry.name}</Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {entry.score} pts
-                                    </Typography>
-                                </Box>
-                            ))}
-                        </Stack>
+            <DialogContent sx={{pt: 3}}>
+                {game.podium?.length > 0 && (
+                    <Box sx={{display: 'grid', gridTemplateColumns: `repeat(${game.podium.length}, 1fr)`, gap: 1.25, mb: 3}}>
+                        {game.podium.map((entry, index) => (
+                            <Box key={index} sx={{backgroundColor: colors.surface, borderRadius: '12px', p: 1.5, textAlign: 'center'}}>
+                                <EmojiEventsIcon sx={{color: MEDALS[index], fontSize: 30}}/>
+                                <Typography noWrap sx={{fontWeight: 700}}>{entry.name}</Typography>
+                                <Typography sx={{color: colors.muted, fontSize: 14}}>{entry.score} pts</Typography>
+                            </Box>
+                        ))}
                     </Box>
                 )}
 
-                {/* Tabla: Total */}
-                <Typography variant="h6" align="center" gutterBottom sx={{mt: 6}}>
-                    Puntuaciones Totales
-                </Typography>
-                <Box display="flex" justifyContent="center" mb={4}>
-                    <TableContainer component={Paper} sx={{maxWidth: 600}}>
-                        <Table size="small">
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell><strong>Jugador</strong></TableCell>
-                                    <TableCell align="center"><strong>Puntuación
-                                        Total</strong></TableCell>
+                <Typography variant="h6" sx={{mb: 1}}>Puntuación por ronda</Typography>
+                <Box sx={{overflowX: 'auto', border: `1px solid ${colors.surfaceAlt}`, borderRadius: '12px'}}>
+                    <Table size="small" sx={{'& th': {fontWeight: 600, color: colors.muted, backgroundColor: colors.surface}}}>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>Jugador</TableCell>
+                                {game.rounds.map((_, i) => <TableCell key={i} align="center">R{i + 1}</TableCell>)}
+                                <TableCell align="right">Total</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {sortedScores.map((ps) => (
+                                <TableRow key={ps.id} sx={{'&:last-child td': {borderBottom: 0}}}>
+                                    <TableCell>{ps.player_data?.name || '—'}</TableCell>
+                                    {game.rounds.map((round, i) => <TableCell key={i} align="center">{scoreFor(round, ps.id)}</TableCell>)}
+                                    <TableCell align="right" sx={{fontWeight: 700}}>{ps.total_score}</TableCell>
                                 </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {game.player_scores.map((playerScore) => {
-                                    const roundsPlayed = game.rounds.reduce((count, round) => {
-                                        const hasScore = round.round_scores.some(
-                                            (rs) => rs.player_score === playerScore.id
-                                        );
-                                        return hasScore ? count + 1 : count;
-                                    }, 0);
-
-                                    return (
-                                        <TableRow key={playerScore.id}>
-                                            <TableCell>{playerScore.player_data?.name}</TableCell>
-                                            <TableCell
-                                                align="center">{playerScore.total_score}</TableCell>
-                                        </TableRow>
-                                    );
-                                })}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                </Box>
-
-                {/* Tabla: Por ronda */}
-                <Typography variant="h6" align="center" gutterBottom>
-                    Puntuación por ronda
-                </Typography>
-                <Box display="flex" justifyContent="center">
-                    <TableContainer component={Paper} sx={{maxWidth: 600}}>
-                        <Table size="small">
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell><strong>Jugador</strong></TableCell>
-                                    {game.rounds.map((_, i) => (
-                                        <TableCell key={i} align="center">
-                                            <strong>Ronda {i + 1}</strong>
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {playerIds.map((playerId) => (
-                                    <TableRow key={playerId}>
-                                        <TableCell>{playerMap[playerId].name}</TableCell>
-                                        {game.rounds.map((round, roundIdx) => {
-                                            const scoreObj = round.round_scores.find(
-                                                (rs) => rs.player_score === playerId
-                                            );
-                                            return (
-                                                <TableCell key={roundIdx} align="center">
-                                                    {scoreObj ? scoreObj.score : "—"}
-                                                </TableCell>
-                                            );
-                                        })}
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </Box>
             </DialogContent>
 
-            <DialogActions sx={{justifyContent: "right", px: 3, pb: 2}}>
-
+            <DialogActions sx={{px: 3, pb: 2.5, gap: 1}}>
                 <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => {
-                        onClose();
-                        onEdit();
-                    }}
-                    startIcon={<EditIcon/>}
-                >
-                    Editar
-                </Button>
-                <Button
-                    variant="outlined"
                     color="error"
                     onClick={() => {
-                        if (confirm("¿Estás seguro de que quieres eliminar esta partida?")) {
-                            onDelete();
-                        }
+                        if (confirm("¿Seguro que quieres eliminar esta partida?")) onDelete();
                     }}
-                    sx={{ml: 1}}
+                    sx={{mr: 'auto'}}
                 >
                     Eliminar
                 </Button>
-                <Button onClick={onClose} color="inherit" startIcon={<CloseIcon/>}>
-                    Cerrar
+                <Button
+                    variant="contained"
+                    onClick={() => { onClose(); onEdit(); }}
+                    startIcon={<EditIcon/>}
+                >
+                    Editar
                 </Button>
             </DialogActions>
         </Dialog>

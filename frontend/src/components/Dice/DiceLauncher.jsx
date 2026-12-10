@@ -52,7 +52,7 @@ const DiceLauncher = () => {
                 </label>
 
                 <button onClick={() => setRolling(prev => !prev)}>
-                    Lanzar todos 🎲
+                    Lanzar todos
                 </button>
             </div>
 

@@ -1,174 +1,155 @@
 import {useEffect, useState} from 'react';
 import api from "../../axiosConfig.js";
-import {Box, Typography, Button, CircularProgress, TextField} from '@mui/material';
+import {Box, Button, CircularProgress, InputAdornment, TextField, Typography} from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
-import GameCarousel from "./GamesCarousel";
+import GameSection from "./GameSection.jsx";
+import PageHeader from "../../common/PageHeader.jsx";
+import {colors} from '../../themes/theme.js';
+
+const results = (res) => res.data.results ?? res.data ?? [];
 
 const ExplorePage = () => {
-  const [trendingGames, setTrendingGames] = useState([]);
-  const [userGames, setUserGames] = useState([]);
-  const [newGames, setNewGames] = useState([]);
-  const [randomGames, setRandomGames] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [userGamesLoading, setUserGamesLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [hasRequestedRecommendations, setHasRequestedRecommendations] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
-  const [searching, setSearching] = useState(false);
+    const [sections, setSections] = useState({popular: [], random: [], thisYear: []});
+    const [catalogSize, setCatalogSize] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-  const handleSearchChange = async (e) => {
-    const query = e.target.value;
-    setSearchQuery(query);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchResults, setSearchResults] = useState(null);
+    const [searching, setSearching] = useState(false);
 
-    if (query.trim().length >= 2) {
-      setSearching(true);
-      try {
-        const response = await api.get(`/boardgame/?search=${encodeURIComponent(query)}`);
-        setSearchResults(response.data.results);
-      } catch (err) {
-        console.error("Error searching games", err);
-        setSearchResults([]);
-      } finally {
-        setSearching(false);
-      }
-    } else {
-      setSearchResults(null); // Volvemos a null si el input queda vacío o menor de 2 caracteres
-    }
-  };
+    const [recommended, setRecommended] = useState(null);
+    const [recommendedLoading, setRecommendedLoading] = useState(false);
+    const [recommendedError, setRecommendedError] = useState(false);
 
+    useEffect(() => {
+        Promise.allSettled([
+            api.get('/boardgame/get_most_played_games'),
+            api.get('/boardgame/get_random_games'),
+            api.get('/boardgame/get_newly_added_games'),
+            api.get('/boardgame/', {params: {limit: 1}}),
+        ]).then(([popular, random, thisYear, catalog]) => {
+            const ok = (r) => (r.status === 'fulfilled' ? results(r.value) : []);
+            setSections({popular: ok(popular), random: ok(random), thisYear: ok(thisYear)});
+            if (catalog.status === 'fulfilled') setCatalogSize(catalog.value.data.count ?? null);
+            if ([popular, random, thisYear].every((r) => r.status === 'rejected')) setError('No se han podido cargar los juegos.');
+            setLoading(false);
+        });
+    }, []);
 
+    // Search as the user types, after a short pause.
+    useEffect(() => {
+        const query = searchQuery.trim();
+        if (query.length < 2) {
+            setSearchResults(null);
+            return;
+        }
+        setSearching(true);
+        const timer = setTimeout(async () => {
+            try {
+                const res = await api.get('/boardgame/', {params: {search: query, limit: 20}});
+                setSearchResults(results(res));
+            } catch (err) {
+                console.error('Error searching games', err);
+                setSearchResults([]);
+            } finally {
+                setSearching(false);
+            }
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
 
-  useEffect(() => {
-    const fetchTrendingGames = async () => {
-      try {
-        const response = await api.get('/boardgame/get_most_played_games');
-        setTrendingGames(response.data.results);
-      } catch (err) {
-        setError('Error fetching popular games');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
+    const fetchRecommendations = async () => {
+        setRecommendedLoading(true);
+        setRecommendedError(false);
+        try {
+            const res = await api.get('/boardgame/get_user_recommended_games');
+            setRecommended(res.data || []);
+        } catch (err) {
+            console.error('Error fetching recommendations', err);
+            setRecommended([]);
+            setRecommendedError(true);
+        } finally {
+            setRecommendedLoading(false);
+        }
     };
 
-    const fetchLatestGames = async () => {
-      try {
-        const response = await api.get('/boardgame/get_newly_added_games');
-        setNewGames(response.data.results);
-      } catch (err) {
-        setError('Error fetching latest games');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
+    return (
+        <Box>
+            <PageHeader
+                title="Explorar"
+                subtitle={catalogSize ? `${catalogSize.toLocaleString('es-ES')} juegos en el catálogo` : 'Descubre tu próximo juego'}
+            >
+                <TextField
+                    placeholder="Buscar juegos…"
+                    size="small"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><SearchIcon sx={{color: colors.muted}}/></InputAdornment>,
+                        endAdornment: searching ? <CircularProgress size={16}/> : null,
+                    }}
+                    sx={{
+                        width: {xs: '100%', sm: 300},
+                        '& .MuiOutlinedInput-root': {backgroundColor: 'rgba(255,255,255,.85)', '& fieldset': {border: 0}},
+                        '& .Mui-focused': {backgroundColor: '#fff', boxShadow: `0 0 0 2px ${colors.accent}`},
+                    }}
+                />
+            </PageHeader>
 
-    const fetchSerendipityGames = async () => {
-      try {
-        const response = await api.get('/boardgame/get_random_games');
-        setRandomGames(response.data.results);
-      } catch (err) {
-        setError('Error fetching random games');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
+            {searchResults !== null && (
+                <GameSection
+                    title={`Resultados de «${searchQuery.trim()}»`}
+                    games={searchResults}
+                    empty={<Typography sx={{color: colors.subtle}}>No hay juegos con ese nombre.</Typography>}
+                />
+            )}
 
-    fetchTrendingGames();
-    fetchLatestGames();
-    fetchSerendipityGames();
-  }, []);
-
-  const handleFetchUserGames = async () => {
-    setUserGamesLoading(true);
-    setHasRequestedRecommendations(true);
-    try {
-      const response = await api.get('/boardgame/get_user_recommended_games');
-      setUserGames(response.data || []);
-    } catch (err) {
-      setError('Error fetching user recommended games');
-      console.error(err);
-    } finally {
-      setUserGamesLoading(false);
-    }
-  };
-
-  if (loading) {
-    return <Typography variant="h6">Loading games...</Typography>;
-  }
-
-  if (error) {
-    return <Typography variant="h6" color="error">{error}</Typography>;
-  }
-
-  return (
-      <>
-        <Box sx={{p: 4, textAlign: 'center'}}>
-          <TextField
-              placeholder="Buscar juegos"
-              variant="standard" // o 'outlined' si prefieres
-              fullWidth
-              value={searchQuery}
-              onChange={handleSearchChange}
-              InputProps={{
-                disableUnderline: true,
-                sx: {
-                  backgroundColor: 'white',
-                  borderRadius: 2,
-                  px: 2,
-                  py: 1,
-                  boxShadow: 1,
-                }
-              }}
-              sx={{
-                mb: 4,
-              }}
-          />
-
-
-          {searching && <CircularProgress sx={{mb: 2}}/>}
-          {searchResults?.length > 0 && (
-              <GameCarousel title={`Resultados de "${searchQuery}"`} games={searchResults}
-                            visibleCards={4}/>
-          )}
-
-        </Box>
-
-        <GameCarousel title="Populares hoy" games={trendingGames} visibleCards={4}/>
-        <GameCarousel title="Serendipia" games={newGames} visibleCards={4}/>
-        <GameCarousel title="Juegos publicados este año" games={randomGames} visibleCards={4}/>
-
-        <Box sx={{p: 4, textAlign: 'center'}}>
-          {userGamesLoading ? null : userGames.length > 0 ? (
-            <GameCarousel title="Nuestra selección para ti" games={userGames} visibleCards={4}/>
-          ) : hasRequestedRecommendations ? (
-            <>
-              <Typography variant="h6" gutterBottom>
-                Aún no podemos recomendarte juegos 😔
-              </Typography>
-              <Typography variant="body1">
-                Marca más juegos como favoritos o indícanos cuáles te gustan para mejorar tus
-                recomendaciones.
-              </Typography>
-            </>
-          ) : (
-            <Typography variant="h6" gutterBottom>
-              ¿Buscando algo nuevo?
-            </Typography>
-          )}
-
-            {userGamesLoading ? (
-                <CircularProgress sx={{mt: 2}}/>
-            ) : (
-                <Button variant="contained" onClick={handleFetchUserGames}>
-                    ¡Recomiéndame algo!
+            <Box sx={{mt: searchResults !== null ? 3.5 : 0, display: 'flex', alignItems: 'center', gap: 2.25, flexWrap: 'wrap',
+                p: {xs: 2.25, md: 2.75}, borderRadius: '18px', color: '#fff',
+                background: `linear-gradient(120deg, ${colors.navy}, #33536f)`}}>
+                <AutoAwesomeIcon sx={{fontSize: 34, color: '#f6c344'}}/>
+                <Box sx={{flex: 1, minWidth: 220}}>
+                    <Typography sx={{fontWeight: 700}}>Recomendaciones para ti</Typography>
+                    <Typography sx={{color: '#c9d8e6', fontSize: 14, mt: 0.25}}>
+                        Basadas en lo que tienes, lo que te gusta y a qué juegas más.
+                    </Typography>
+                </Box>
+                <Button variant="contained" onClick={fetchRecommendations} disabled={recommendedLoading}
+                        sx={{backgroundColor: colors.background, color: colors.ink, '&:hover': {backgroundColor: '#fff'}}}>
+                    {recommendedLoading ? 'Buscando…' : recommended ? 'Actualizar' : 'Ver recomendaciones'}
                 </Button>
+            </Box>
+
+            {recommended !== null && (
+                <GameSection
+                    title="Nuestra selección para ti"
+                    games={recommended}
+                    empty={
+                        <Typography sx={{color: colors.subtle}}>
+                            {recommendedError
+                                ? 'No se han podido cargar las recomendaciones. Prueba de nuevo más tarde.'
+                                : 'Aún no podemos recomendarte juegos. Marca algunos como «Me gusta» o «Lo tengo» y vuelve a probar.'}
+                        </Typography>
+                    }
+                />
+            )}
+
+            {loading ? (
+                <Box sx={{display: 'flex', justifyContent: 'center', py: 8}}><CircularProgress/></Box>
+            ) : error ? (
+                <Typography sx={{mt: 4}} color="error">{error}</Typography>
+            ) : (
+                <>
+                    <GameSection title="Populares hoy" subtitle="Lo más jugado en Meeplefy" games={sections.popular}/>
+                    <GameSection title="Serendipia" subtitle="Juegos al azar para descubrir" games={sections.random}/>
+                    <GameSection title="Publicados este año" subtitle="Novedades del catálogo" games={sections.thisYear}/>
+                </>
             )}
         </Box>
-      </>
-  );
+    );
 };
 
 export default ExplorePage;

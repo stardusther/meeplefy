@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 import os
 
 from pathlib import Path
-from decouple import config
+from decouple import Csv, config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -235,6 +235,14 @@ AUTHENTICATION_BACKENDS = (
 
 # BoardGameGeek XML API token: https://boardgamegeek.com/applications
 BGG_ACCESS_TOKEN = config("BGG_ACCESS_TOKEN", default="")
+
+# OpenRouter models for game recommendations, tried in order until one answers.
+# Free models come and go: see https://openrouter.ai/models?max_price=0
+OPENROUTER_MODELS = config(
+    "OPENROUTER_MODELS",
+    default="meta/muse-ember-1.1:free,nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free",
+    cast=Csv(),
+)
 
 SOCIAL_AUTH_GOOGLE_OAUTH2_KEY =config("GOOGLE_OAUTH2_CLIENT_ID", default="")
 SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = config("GOOGLE_OAUTH2_CLIENT_SECRET", default="")
