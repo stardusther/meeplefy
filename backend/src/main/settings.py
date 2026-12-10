@@ -233,7 +233,10 @@ AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
 )
 
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = config("GOOGLE_OAUTH2_CLIENT_ID", default="")
+# BoardGameGeek XML API token: https://boardgamegeek.com/applications
+BGG_ACCESS_TOKEN = config("BGG_ACCESS_TOKEN", default="")
+
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY =config("GOOGLE_OAUTH2_CLIENT_ID", default="")
 SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = config("GOOGLE_OAUTH2_CLIENT_SECRET", default="")
 
 # LOGIN_URL = 'login'

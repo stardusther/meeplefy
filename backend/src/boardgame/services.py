@@ -1,11 +1,12 @@
 import logging
 
 from boardgamegeek import BGGClient
+from django.conf import settings
 
 from . import choices as boardgame_choices
 from . import models as boardgame_models
 
-bgg = BGGClient()
+bgg = BGGClient(access_token=settings.BGG_ACCESS_TOKEN or None)
 logger = logging.getLogger(__name__)
 
 

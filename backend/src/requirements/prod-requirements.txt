@@ -40,9 +40,9 @@ babel==2.17.0 \
     --hash=sha256:0c54cffb19f690cdcc52a3b50bcbf71e07a808d1c80d549f2459b9d2cf0afb9d \
     --hash=sha256:4d0b53093fdfb4b21c92b5213dba5a1b23885afa8383709427046b21c366e5f2
     # via meeplefy (pyproject.toml)
-bgg-api==1.1.10 \
-    --hash=sha256:0ecce2e7eb14939cca91419d01d3249bb9ad1bd47f33dd2f36f3a49f25b8acab \
-    --hash=sha256:5c872fe40e56513d30af6704956b7c05e1cee567c22007361bac5ae7cd2d9b8b
+bgg-api==1.1.20 \
+    --hash=sha256:c5bc13d1d99e31f55f9a1faebc4a1e14b7b7f3d4d33fb38ec4dd107d7d76488f \
+    --hash=sha256:e72fac8f3bda2b5620017897e3e0eedab1fc742eca42fe1c74a99b58a365c9e2
     # via meeplefy (pyproject.toml)
 billiard==4.2.1 \
     --hash=sha256:12b641b0c539073fc8d3f5b8b7be998956665c4233c7c1fcd66a7e677c4fb36f \

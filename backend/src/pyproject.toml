@@ -42,7 +42,7 @@ dependencies = [
 
     # Board Game Geek API
     # ------------------------------------------------------------------------------
-    "bgg-api >= 1.1.10",  # https://github.com/SukiCZ/boardgamegeek
+    "bgg-api >= 1.1.20",  # https://github.com/SukiCZ/boardgamegeek
 
     # Celery
     # ------------------------------------------------------------------------------

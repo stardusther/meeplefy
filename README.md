@@ -56,6 +56,7 @@ You need [Docker](https://docs.docker.com/get-docker/) and `make`.
    | Variable | What it is for |
    | --- | --- |
    | `VITE_API_URL` | Backend address. Locally, `http://localhost:8000`. |
+   | `BGG_ACCESS_TOKEN` | Game catalog, covers and the Explore page. Request one at [boardgamegeek.com/applications](https://boardgamegeek.com/applications). |
    | `OPENROUTER_API_KEY` | Game recommendations. Free at [openrouter.ai](https://openrouter.ai) (Profile → API Keys). |
    | `GOOGLE_OAUTH2_CLIENT_ID`, `GOOGLE_OAUTH2_CLIENT_SECRET` | Optional: Google Calendar sync. Create them in [Google Cloud Console](https://console.cloud.google.com/apis/credentials). |
    | `DJANGO_SECRET_KEY` | Required in production. Can stay empty locally. |
@@ -99,3 +100,9 @@ backend/        Django API
 frontend/       React app
 docs/screenshots/  screenshots used in this README
 ```
+
+## License
+
+Copyright © 2025 Esther García. All rights reserved.
+
+This code is published as a portfolio piece so it can be read. It may not be copied, modified, distributed or used, in whole or in part, without written permission. See [LICENSE](LICENSE).

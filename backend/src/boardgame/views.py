@@ -7,6 +7,7 @@ from openai import OpenAI
 import drf_yasg.utils
 import requests
 from boardgamegeek import BGGClient
+from django.conf import settings
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg.utils import swagger_auto_schema
@@ -28,7 +29,7 @@ from .filters import UserBoardgameFilter
 from plays.models import Play, Player
 
 
-bgg = BGGClient()
+bgg = BGGClient(access_token=settings.BGG_ACCESS_TOKEN or None)
 
 # Create your views here.
 class BoardGameView(

@@ -1,6 +1,7 @@
 # Django imports
 from boardgame import models as boardgame_models
 from boardgamegeek import BGGClient
+from django.conf import settings
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_yasg.utils import swagger_auto_schema
 from library import choices as library_choices
@@ -15,7 +16,7 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-bgg = BGGClient()
+bgg = BGGClient(access_token=settings.BGG_ACCESS_TOKEN or None)
 
 class LibraryView(
     mixins.CreateModelMixin,
