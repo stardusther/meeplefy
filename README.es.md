@@ -4,7 +4,7 @@
 
 Meeplefy es una aplicación web para llevar el registro de tu afición a los juegos de mesa: tu colección, las partidas que juegas y las estadísticas que salen de ellas.
 
-![Estadísticas de Meeplefy](docs/screenshots/charts.png)
+![Tablero de Meeplefy](docs/screenshots/dashboard.png)
 
 ## Qué puedes hacer
 
@@ -17,13 +17,15 @@ Meeplefy es una aplicación web para llevar el registro de tu afición a los jue
 
 ## Capturas
 
-| Registrar una partida | Lanzador de dados |
+| Explorar | Ficha del juego y precios en tiendas |
 | --- | --- |
-| ![Registrar una partida](docs/screenshots/add-play.png) | ![Lanzador de dados](docs/screenshots/dice.png) |
-| **Bibliotecas** | **Perfil** |
-| ![Bibliotecas](docs/screenshots/library.png) | ![Perfil](docs/screenshots/profile.png) |
-| **Inicio de sesión** | |
-| ![Inicio de sesión](docs/screenshots/login.png) | |
+| ![Explorar](docs/screenshots/explore.png) | ![Ficha del juego y precios en tiendas](docs/screenshots/game-detail.png) |
+| **Estadísticas** | **Registrar una partida** |
+| ![Estadísticas](docs/screenshots/charts.png) | ![Registrar una partida](docs/screenshots/add-play.png) |
+| **Lanzador de dados** | **Bibliotecas** |
+| ![Lanzador de dados](docs/screenshots/dice.png) | ![Bibliotecas](docs/screenshots/library.png) |
+| **Perfil** | **Inicio de sesión** |
+| ![Perfil](docs/screenshots/profile.png) | ![Inicio de sesión](docs/screenshots/login.png) |
 
 ## Tecnología
 
@@ -56,7 +58,7 @@ Necesitas [Docker](https://docs.docker.com/get-docker/) y `make`.
    | Variable | Para qué sirve |
    | --- | --- |
    | `VITE_API_URL` | Dirección del backend. En local, `http://localhost:8000`. |
-   | `BGG_ACCESS_TOKEN` | Catálogo de juegos, portadas y la página Explorar. Se pide en [boardgamegeek.com/applications](https://boardgamegeek.com/applications). |
+   | `BGG_ACCESS_TOKEN` | Opcional: importar juegos de BoardGameGeek y su lista en directo de «Populares hoy». Sin ella, Explorar usa los juegos que ya hay en tu base de datos. Se pide en [boardgamegeek.com/applications](https://boardgamegeek.com/applications). |
    | `OPENROUTER_API_KEY` | Recomendaciones de juegos. Gratis en [openrouter.ai](https://openrouter.ai) (Perfil → API Keys). |
    | `GOOGLE_OAUTH2_CLIENT_ID`, `GOOGLE_OAUTH2_CLIENT_SECRET` | Opcional: sincronización con Google Calendar. Se crean en [Google Cloud Console](https://console.cloud.google.com/apis/credentials). |
    | `DJANGO_SECRET_KEY` | Obligatoria en producción. En local puede quedar vacía. |

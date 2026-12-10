@@ -135,11 +135,36 @@ class BGGService:
         Returns:
             list[Boardgame]: List of boardgames either retrieved or created locally.
         """
-        games = []
-        hot_games = bgg.hot_items('boardgame')
-        for game in hot_games:
-            games.append(self.get_or_create_game(game.id))
-        return games
+        try:
+            hot_games = bgg.hot_items('boardgame')
+            return [self.get_or_create_game(game.id) for game in hot_games]
+        except Exception as e:
+            # BGG requires an access token; without one (or if BGG is down) use local data.
+            logger.warning('BGG hot items unavailable (%s); using local most played games', e)
+            return self.get_local_most_played()
+
+    @staticmethod
+    def get_local_most_played(limit=50):
+        """
+        Most played boardgames in Meeplefy, topped up with the best rated ones.
+        """
+        from django.db.models import Count
+
+        played = list(
+            boardgame_models.Boardgame.objects
+            .annotate(num_plays=Count('plays'))
+            .filter(num_plays__gt=0)
+            .order_by('-num_plays')[:limit]
+        )
+        if len(played) < limit:
+            played += list(
+                boardgame_models.Boardgame.objects
+                .filter(type=boardgame_choices.TYPE_BOARDGAME_KEY)
+                .exclude(id__in=[g.id for g in played])
+                .exclude(average_rating__isnull=True)
+                .order_by('-average_rating')[:limit - len(played)]
+            )
+        return played
 
     @staticmethod
     def search_bgg(boardgame_name: str):

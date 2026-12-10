@@ -4,7 +4,7 @@
 
 Meeplefy is a web app for keeping track of your board game hobby: your collection, the games you play and the stats that come out of them.
 
-![Meeplefy stats](docs/screenshots/charts.png)
+![Meeplefy dashboard](docs/screenshots/dashboard.png)
 
 ## Features
 
@@ -19,13 +19,15 @@ Meeplefy is a web app for keeping track of your board game hobby: your collectio
 
 ## Screenshots
 
-| Log a play | Dice roller |
+| Explore | Game details and shop prices |
 | --- | --- |
-| ![Log a play](docs/screenshots/add-play.png) | ![Dice roller](docs/screenshots/dice.png) |
-| **Libraries** | **Profile** |
-| ![Libraries](docs/screenshots/library.png) | ![Profile](docs/screenshots/profile.png) |
-| **Sign in** | |
-| ![Sign in](docs/screenshots/login.png) | |
+| ![Explore](docs/screenshots/explore.png) | ![Game details and shop prices](docs/screenshots/game-detail.png) |
+| **Stats** | **Log a play** |
+| ![Stats](docs/screenshots/charts.png) | ![Log a play](docs/screenshots/add-play.png) |
+| **Dice roller** | **Libraries** |
+| ![Dice roller](docs/screenshots/dice.png) | ![Libraries](docs/screenshots/library.png) |
+| **Profile** | **Sign in** |
+| ![Profile](docs/screenshots/profile.png) | ![Sign in](docs/screenshots/login.png) |
 
 ## Tech stack
 
@@ -58,7 +60,7 @@ You need [Docker](https://docs.docker.com/get-docker/) and `make`.
    | Variable | What it is for |
    | --- | --- |
    | `VITE_API_URL` | Backend address. Locally, `http://localhost:8000`. |
-   | `BGG_ACCESS_TOKEN` | Game catalog, covers and the Explore page. Request one at [boardgamegeek.com/applications](https://boardgamegeek.com/applications). |
+   | `BGG_ACCESS_TOKEN` | Optional: importing games from BoardGameGeek and its live "popular today" list. Without it, Explore uses the games already in your database. Request one at [boardgamegeek.com/applications](https://boardgamegeek.com/applications). |
    | `OPENROUTER_API_KEY` | Game recommendations. Free at [openrouter.ai](https://openrouter.ai) (Profile → API Keys). |
    | `GOOGLE_OAUTH2_CLIENT_ID`, `GOOGLE_OAUTH2_CLIENT_SECRET` | Optional: Google Calendar sync. Create them in [Google Cloud Console](https://console.cloud.google.com/apis/credentials). |
    | `DJANGO_SECRET_KEY` | Required in production. Can stay empty locally. |
