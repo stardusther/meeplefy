@@ -1,121 +1,156 @@
-import { useState } from 'react';
-import { Drawer, Box, IconButton, List, ListItem, ListItemIcon, ListItemText, Typography } from '@mui/material';
-import { styled, useTheme } from '@mui/material/styles';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../../common/AuthContext';
-// Icons
-import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
-import CasinoIcon from '@mui/icons-material/Casino';
-import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard';
+import {useEffect, useState} from 'react';
+import {Link, useLocation, useNavigate} from 'react-router-dom';
+import {Box, ListItemIcon, Menu, MenuItem, Typography} from '@mui/material';
+import SpaceDashboardOutlinedIcon from '@mui/icons-material/SpaceDashboardOutlined';
+import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
+import CollectionsBookmarkOutlinedIcon from '@mui/icons-material/CollectionsBookmarkOutlined';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import LogoutIcon from '@mui/icons-material/Logout';
+import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 
-const drawerWidth = 210;
-const miniDrawerWidth = 60;
+import api from '../../axiosConfig.js';
+import {useAuth} from '../../common/AuthContext';
+import UserAvatar from '../Users/UserAvatar.jsx';
+import {colors} from '../../themes/theme.js';
 
-const openedMixin = (theme) => ({
-  width: drawerWidth,
-  transition: theme.transitions.create('width', {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.enteringScreen,
-  }),
-  overflowX: 'hidden',
-});
+export const SIDEBAR_WIDTH = 240;
 
-const closedMixin = (theme) => ({
-  width: miniDrawerWidth,
-  transition: theme.transitions.create('width', {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  overflowX: 'hidden',
-});
+// Libraries the app creates for every user; they are listed on the Library page.
+const AUTOMATIC_LIBRARIES = ['Juegos en mi colección', 'Juegos que me gustan'];
 
-const DrawerStyled = styled(Drawer, { shouldForwardProp: (prop) => prop !== 'open' })(
-  ({ theme, open }) => ({
-    width: open ? drawerWidth : miniDrawerWidth,
-    flexShrink: 0,
+const NAV = [
+    {label: 'Tablero', path: '/dashboard', icon: SpaceDashboardOutlinedIcon, match: (p) => p === '/' || p.startsWith('/dashboard')},
+    {label: 'Explorar', path: '/explore', icon: ExploreOutlinedIcon, match: (p) => p.startsWith('/explore')},
+    {label: 'Biblioteca', path: '/library', icon: CollectionsBookmarkOutlinedIcon, match: (p) => p === '/library'},
+];
+
+const linkSx = (active) => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: 1.5,
+    px: 1.5,
+    py: 1.25,
+    borderRadius: '10px',
+    color: active ? colors.ink : 'inherit',
+    backgroundColor: active ? colors.background : 'transparent',
+    fontWeight: active ? 600 : 500,
+    fontSize: 15,
+    textDecoration: 'none',
     whiteSpace: 'nowrap',
-    boxSizing: 'border-box',
-    ...(open && {
-      ...openedMixin(theme),
-      '& .MuiDrawer-paper': openedMixin(theme),
-    }),
-    ...(!open && {
-      ...closedMixin(theme),
-      '& .MuiDrawer-paper': closedMixin(theme),
-    }),
-  })
-);
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    transition: 'background-color .15s, color .15s',
+    '&:hover': active ? {} : {backgroundColor: colors.navyLight, color: '#fff'},
+    '& svg': {fontSize: 21, flexShrink: 0},
+});
 
-function Sidebar() {
-  const theme = useTheme();
-  const [open, setOpen] = useState(true);
-  const { isAuthenticated } = useAuth();
+function Sidebar({onLogout}) {
+    const {user} = useAuth();
+    const {pathname} = useLocation();
+    const navigate = useNavigate();
+    const [libraries, setLibraries] = useState([]);
+    const [menuAnchor, setMenuAnchor] = useState(null);
 
-  if (!isAuthenticated) {
-      return null;
-  }
+    useEffect(() => {
+        if (!user) return;
+        api.get('/library/', {params: {user: user.id}})
+            .then((res) => setLibraries((res.data.results || res.data).filter((l) => !AUTOMATIC_LIBRARIES.includes(l.title))))
+            .catch(() => setLibraries([]));
+    }, [user, pathname]);
 
-  const handleDrawerToggle = () => {
-    setOpen(!open);
-  };
-
-  return (
-    <DrawerStyled variant="permanent" open={open} sx={{boxShadow: '2px 0 5px rgba(0, 0, 0, 0.2)', }}>
-      {/*<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: open ? 'flex-start' : 'center', p: 2 }}>*/}
-      {/*      <Typography variant="h6" component="div">*/}
-      {/*        /!* Optional Logo *!/*/}
-      {/*        <img src="/path/to/logo.png" alt="Logo" style={{ width: '80%' }} />*/}
-      {/*      </Typography>*/}
-      {/*</Box>*/}
-
-      {/* Lista de opciones */}
-      <List>
-      {[
-        { text: 'Dashboard', icon: <SpaceDashboardIcon />, link: '/dashboard' },
-        { text: 'Explore', icon: <SpaceDashboardIcon />, link: '/explore' },
-        { text: 'Library', icon: <CasinoIcon />, link: '/library' },
-        { text: 'Profile', icon: <ListItemIcon />, link: '/profile' },
-      ].map((item) => (
-        <ListItem
-          key={item.text}
-          component={Link}
-          to={item.link}
-          sx={{
-            textDecoration: 'none', // Sin subrayado
-            color: 'inherit', // Hereda el color de su contenedor
-            '&:visited': {
-              color: 'inherit', // Mantiene el color original
-            },
-            '&:hover': {
-              backgroundColor: 'rgba(0, 0, 0, 0.08)', // Efecto hover si deseas uno
-            },
-          }}
+    return (
+        <Box
+            component="aside"
+            sx={{
+                width: SIDEBAR_WIDTH,
+                flexShrink: 0,
+                position: 'sticky',
+                top: 0,
+                height: '100vh',
+                backgroundColor: colors.navy,
+                color: '#c9d8e6',
+                px: 2,
+                py: 3,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.5,
+            }}
         >
-          <ListItemIcon>{item.icon}</ListItemIcon>
-          <ListItemText primary={item.text} sx={{ opacity: open ? 1 : 0 }} />
-        </ListItem>
-      ))}
-    </List>
+            <Box component={Link} to="/dashboard"
+                 sx={{display: 'flex', alignItems: 'center', gap: 1.25, px: 1.25, pb: 2.75, color: '#fff', textDecoration: 'none'}}>
+                <Box component="img" src="/favicon.svg" alt="" sx={{width: 34, height: 34}}/>
+                <Typography sx={{fontWeight: 800, fontSize: 22, letterSpacing: '-0.02em'}}>Meeplefy</Typography>
+            </Box>
 
-      {/* Colapse button */}
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: 0,
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'center',
-          pb: 1,
-        }}
-      >
-        <IconButton onClick={handleDrawerToggle}>
-          {open ? <ArrowBackIosNewIcon sx={{fontSize: 20 }}/> : <ArrowForwardIosIcon sx={{fontSize: 20 }}/>} {/* Changes icon depending on state */}
-        </IconButton>
-      </Box>
+            {NAV.map(({label, path, icon: Icon, match}) => (
+                <Box key={path} component={Link} to={path} sx={linkSx(match(pathname))}>
+                    <Icon/>{label}
+                </Box>
+            ))}
 
-    </DrawerStyled>
-  );
+            {libraries.length > 0 && (
+                <>
+                    <Typography sx={{fontSize: 11, textTransform: 'uppercase', letterSpacing: '.12em', color: '#7e93a7', px: 1.5, pt: 2.25, pb: 0.75}}>
+                        Mis bibliotecas
+                    </Typography>
+                    <Box sx={{overflowY: 'auto', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 0.5}}>
+                        {libraries.map((lib) => (
+                            <Box key={lib.id} component={Link} to={`/library/${lib.id}`} title={lib.title}
+                                 sx={linkSx(pathname === `/library/${lib.id}`)}>
+                                <BookmarkBorderIcon/>{lib.title}
+                            </Box>
+                        ))}
+                    </Box>
+                </>
+            )}
+
+            {user && (
+                <Box
+                    component="button"
+                    onClick={(e) => setMenuAnchor(e.currentTarget)}
+                    sx={{
+                        mt: 'auto',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.25,
+                        p: 1.5,
+                        border: 0,
+                        borderRadius: '12px',
+                        backgroundColor: colors.navyLight,
+                        color: '#fff',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        font: 'inherit',
+                        '&:hover': {backgroundColor: colors.navyHover},
+                    }}
+                >
+                    <UserAvatar imageUrl={user.picture} userName={user.first_name || user.username} userIdentifier={user.email} size={36}/>
+                    <Box sx={{minWidth: 0, flex: 1}}>
+                        <Typography noWrap sx={{fontSize: 15, fontWeight: 500}}>{user.first_name || user.username || 'Mi cuenta'}</Typography>
+                        <Typography noWrap sx={{fontSize: 12, color: '#8fa5b8'}}>{user.email}</Typography>
+                    </Box>
+                    <UnfoldMoreIcon sx={{fontSize: 18, color: '#8fa5b8'}}/>
+                </Box>
+            )}
+
+            <Menu
+                anchorEl={menuAnchor}
+                open={Boolean(menuAnchor)}
+                onClose={() => setMenuAnchor(null)}
+                anchorOrigin={{vertical: 'top', horizontal: 'left'}}
+                transformOrigin={{vertical: 'bottom', horizontal: 'left'}}
+                slotProps={{paper: {sx: {width: SIDEBAR_WIDTH - 32, mt: -1}}}}
+            >
+                <MenuItem onClick={() => { setMenuAnchor(null); navigate('/profile'); }}>
+                    <ListItemIcon><PersonOutlineIcon fontSize="small"/></ListItemIcon>Perfil
+                </MenuItem>
+                <MenuItem onClick={() => { setMenuAnchor(null); onLogout(); }}>
+                    <ListItemIcon><LogoutIcon fontSize="small"/></ListItemIcon>Cerrar sesión
+                </MenuItem>
+            </Menu>
+        </Box>
+    );
 }
 
 export default Sidebar;

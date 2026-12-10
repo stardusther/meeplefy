@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {motion, useAnimation} from 'framer-motion';
 import useSound from 'use-sound';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import diceSound from '../../sounds/dice-roll.mp3';
 
 import {D10Icon, D12Icon, D20Icon, D4Icon, D6Icon, D8Icon,} from './DiceIcons';
@@ -93,9 +94,9 @@ const AnimatedDiceShape = ({
               y="50%"
               textAnchor="middle"
               dominantBaseline="middle"
-              fontSize={size * 0.3}
+              fontSize={size < 80 ? 36 : 30}
+              fontWeight="800"
               fill="white"
-              fontWeight="bold"
 
           >
             {result}
@@ -127,7 +128,7 @@ const AnimatedDiceShape = ({
                     filter: 'drop-shadow(0 0 4px gold)',
                   }}
               >
-                ✨
+                <AutoAwesomeIcon sx={{fontSize: size * 0.5, color: 'gold'}}/>
               </motion.div>
             </div>
         )}
