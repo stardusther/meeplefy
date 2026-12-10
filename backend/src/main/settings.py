@@ -21,10 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-REMOVED'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config("DJANGO_DEBUG", cast=bool, default=True)
+
+# In development a throwaway key is fine; production must set DJANGO_SECRET_KEY.
+SECRET_KEY = config("DJANGO_SECRET_KEY", default="django-insecure-dev-only" if DEBUG else None)
 # DEBUG = True  # Set to False in production
 
 ALLOWED_HOSTS = [
@@ -208,10 +210,11 @@ CSRF_COOKIE_SAMESITE = 'None'
 CSRF_COOKIE_SECURE = False
 CORS_ALLOW_CREDENTIALS = True
 # https://pypi.org/project/django-cors-headers/
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://galeon.ugr.es:10060",
-]
+CORS_ALLOWED_ORIGINS = config(
+    "CORS_ALLOWED_ORIGINS",
+    default="http://localhost:3000,http://galeon.ugr.es:10060",
+    cast=lambda v: [o.strip() for o in v.split(",") if o.strip()],
+)
 
 # Media settings
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -230,8 +233,8 @@ AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
 )
 
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = 'REMOVED.apps.googleusercontent.com'
-SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = 'REMOVED'
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = config("GOOGLE_OAUTH2_CLIENT_ID", default="")
+SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = config("GOOGLE_OAUTH2_CLIENT_SECRET", default="")
 
 # LOGIN_URL = 'login'
 # LOGIN_REDIRECT_URL = '/'

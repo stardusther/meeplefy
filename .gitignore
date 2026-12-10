@@ -49,10 +49,14 @@ Thumbs.db
 *.wmv
 
 # Backend media files
-./backend/src/media/
-./frontend/src/media/
+backend/src/media/
 
 .env.local
 .env.prod
 
-./backend/credentials/
+backend/credentials/
+
+# Deploy bundle and local state
+*.tar.gz
+backend/src/celerybeat-schedule
+.claude/

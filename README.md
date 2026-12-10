@@ -1,58 +1,96 @@
-# Ejecución local de Meeplefy
+# Meeplefy
 
-Para poner en marcha el proyecto Meeplefy en tu entorno local, sigue estos pasos:
+Meeplefy es una aplicación web para llevar el registro de tu afición a los juegos de mesa: tu colección, las partidas que juegas y las estadísticas que salen de ellas.
 
----
+![Tablero de Meeplefy](docs/screenshots/dashboard.png)
 
-## 1. Clonar el repositorio
+## Qué puedes hacer
+
+- **Registrar partidas** con sus jugadores, puntuación por rondas y ganador. Las partidas pueden aparecer en tu Google Calendar.
+- **Ver tus estadísticas**: partidas jugadas, partidas ganadas, mejor puntuación y tus últimas partidas.
+- **Organizar tu colección** en bibliotecas: juegos que tienes, que quieres, que has prestado o que te gustan, y bibliotecas propias como «Para dos» o «Noche de amigos».
+- **Explorar juegos** del catálogo de [BoardGameGeek](https://boardgamegeek.com), con su ficha y precios en tiendas españolas (vía [preciosjuegosdemesa.es](https://preciosjuegosdemesa.es)).
+- **Recibir recomendaciones** de juegos según lo que tienes, lo que te gusta y lo que más juegas, generadas con un modelo de lenguaje a través de [OpenRouter](https://openrouter.ai).
+- **Lanzar dados** de varios tipos (d4, d6, d8, d10, d12, d20) desde el propio tablero.
+
+## Capturas
+
+| Inicio de sesión | Bibliotecas |
+| --- | --- |
+| ![Inicio de sesión](docs/screenshots/login.png) | ![Bibliotecas](docs/screenshots/library.png) |
+| **Explorar** | **Perfil** |
+| ![Explorar](docs/screenshots/explore.png) | ![Perfil](docs/screenshots/profile.png) |
+
+## Tecnología
+
+| Parte | Herramientas |
+| --- | --- |
+| Frontend | React 18, Vite, Material UI |
+| Backend | Django 5.1, Django REST Framework |
+| Tareas en segundo plano | Celery y Redis (importación del catálogo y precios) |
+| Base de datos | MariaDB |
+| Servicios externos | API XML de BoardGameGeek, Google Calendar, OpenRouter |
+| Despliegue | Docker Compose |
+
+## Cómo ejecutarlo en local
+
+Necesitas [Docker](https://docs.docker.com/get-docker/) y `make`.
+
+1. Clona el repositorio:
+
+   ```bash
+   git clone <url-del-repositorio>
+   cd meeplefy
+   ```
+
+2. Crea tu archivo de configuración a partir del ejemplo y rellénalo:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   | Variable | Para qué sirve |
+   | --- | --- |
+   | `VITE_API_URL` | Dirección del backend. En local, `http://localhost:8000`. |
+   | `OPENROUTER_API_KEY` | Recomendaciones de juegos. Gratis en [openrouter.ai](https://openrouter.ai) (Perfil → API Keys). |
+   | `GOOGLE_OAUTH2_CLIENT_ID`, `GOOGLE_OAUTH2_CLIENT_SECRET` | Opcional: sincronización con Google Calendar. Se crean en [Google Cloud Console](https://console.cloud.google.com/apis/credentials). |
+   | `DJANGO_SECRET_KEY` | Obligatoria en producción. En local puede quedar vacía. |
+
+3. Construye y arranca los contenedores:
+
+   ```bash
+   make build
+   make up
+   ```
+
+4. Abre la aplicación:
+
+   - Frontend: <http://localhost:3000>
+   - API: <http://localhost:8000>
+
+5. (Opcional) Carga el catálogo de juegos de BoardGameGeek:
+
+   ```bash
+   make api-populate-dev
+   ```
+
+Para ver todos los comandos disponibles: `make help`.
+
+### Tests
 
 ```bash
-git clone git@bitbucket.org:meeplefy/meeplefy.git
-cd meeplefy
+make api-test
 ```
 
----
+## Estructura
 
-## 2. Crear archivo `.env.local`
-
-En la raíz del proyecto, crea un archivo llamado `.env.local` con el siguiente contenido:
-
-```env
-VITE_API_URL=http://localhost:8000
-OPENROUTER_API_KEY=tu_clave_aquí
 ```
-
-### ¿Dónde consigo la `OPENROUTER_API_KEY`?
-
-Debes registrarte gratuitamente en [https://openrouter.ai](https://openrouter.ai) y generar tu API
-Key desde tu perfil.  
-Una vez generada, copia y pégala en el valor de `OPENROUTER_API_KEY`.
-
----
-
-## 3. Construir los contenedores
-
-Ejecuta el siguiente comando para construir los servicios en modo desarrollo:
-
-```bash
-make build
+backend/        API en Django
+  src/boardgame       catálogo de juegos, precios y recomendaciones
+  src/plays           partidas, jugadores, rondas y puntuaciones
+  src/library         bibliotecas de cada usuario
+  src/user            cuentas, perfil y estadísticas
+  src/google_calendar_api  sincronización con Google Calendar
+frontend/       aplicación en React
+docs/screenshots/  capturas de este README
 ```
-
----
-
-## 4. Levantar los servicios
-
-Una vez construidos los contenedores, levanta los servicios:
-
-```bash
-make up
-```
-
-Esto iniciará todos los servicios necesarios (backend, frontend, base de datos, etc.) y el proyecto
-estará disponible en tu navegador, normalmente en:
-
-- Frontend: [http://localhost:3000](http://localhost:3000)
-- Backend (API): [http://localhost:8000](http://localhost:8000)
-
----
-
