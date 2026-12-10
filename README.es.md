@@ -4,6 +4,8 @@
 
 Meeplefy es una aplicación web para llevar el registro de tu afición a los juegos de mesa: tu colección, las partidas que juegas y las estadísticas que salen de ellas.
 
+> Meeplefy fue mi Trabajo Fin de Grado (TFG), calificado con Matrícula de Honor.
+
 ![Tablero de Meeplefy](docs/screenshots/dashboard.png)
 
 ## Qué puedes hacer
@@ -20,12 +22,14 @@ Meeplefy es una aplicación web para llevar el registro de tu afición a los jue
 | Explorar | Ficha del juego y precios en tiendas |
 | --- | --- |
 | ![Explorar](docs/screenshots/explore.png) | ![Ficha del juego y precios en tiendas](docs/screenshots/game-detail.png) |
-| **Estadísticas** | **Registrar una partida** |
-| ![Estadísticas](docs/screenshots/charts.png) | ![Registrar una partida](docs/screenshots/add-play.png) |
-| **Lanzador de dados** | **Bibliotecas** |
-| ![Lanzador de dados](docs/screenshots/dice.png) | ![Bibliotecas](docs/screenshots/library.png) |
+| **Recomendaciones** | **Bibliotecas** |
+| ![Recomendaciones](docs/screenshots/recommendations.png) | ![Bibliotecas](docs/screenshots/libraries.png) |
+| **Una biblioteca** | **Detalle de una partida** |
+| ![Una biblioteca](docs/screenshots/library.png) | ![Detalle de una partida](docs/screenshots/play.png) |
 | **Perfil** | **Inicio de sesión** |
 | ![Perfil](docs/screenshots/profile.png) | ![Inicio de sesión](docs/screenshots/login.png) |
+
+La interfaz se rediseñó en 2026. Puedes ver [las capturas del diseño original](docs/original-design/).
 
 ## Tecnología
 

@@ -4,6 +4,8 @@
 
 Meeplefy is a web app for keeping track of your board game hobby: your collection, the games you play and the stats that come out of them.
 
+> Meeplefy was my bachelor's thesis (TFG), awarded the highest distinction (Matrícula de Honor).
+
 ![Meeplefy dashboard](docs/screenshots/dashboard.png)
 
 ## Features
@@ -22,12 +24,14 @@ Meeplefy is a web app for keeping track of your board game hobby: your collectio
 | Explore | Game details and shop prices |
 | --- | --- |
 | ![Explore](docs/screenshots/explore.png) | ![Game details and shop prices](docs/screenshots/game-detail.png) |
-| **Stats** | **Log a play** |
-| ![Stats](docs/screenshots/charts.png) | ![Log a play](docs/screenshots/add-play.png) |
-| **Dice roller** | **Libraries** |
-| ![Dice roller](docs/screenshots/dice.png) | ![Libraries](docs/screenshots/library.png) |
+| **Recommendations** | **Libraries** |
+| ![Recommendations](docs/screenshots/recommendations.png) | ![Libraries](docs/screenshots/libraries.png) |
+| **A library** | **Play details** |
+| ![A library](docs/screenshots/library.png) | ![Play details](docs/screenshots/play.png) |
 | **Profile** | **Sign in** |
 | ![Profile](docs/screenshots/profile.png) | ![Sign in](docs/screenshots/login.png) |
+
+The interface was redesigned in 2026. See [screenshots of the original design](docs/original-design/).
 
 ## Tech stack
 
